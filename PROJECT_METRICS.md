@@ -1,0 +1,82 @@
+# Verified metrics ledger
+
+Updated: 2026-12-10. Only the amount baseline has measured research outcomes; ML candidates and PostgreSQL loading remain **Not measured**. Twenty control rules have qualified offline measurements below. Synthetic file generation has qualified measurements below. Six frontend behavior tests have passed as recorded below. A planned definition, directory, stub, mocked business response or test collection is not an achieved business capability. No production performance, savings, comprehensive coverage or real-world accuracy claim is made.
+
+| Metric | Development target | Verified result | Counting rule and required evidence |
+| --- | ---: | --- | --- |
+| Synthetic transactions | 100,000 | 100,000 generated/exported invoice headers with controlled test names; SQL acceptance not measured | COUNT of accepted posted invoice headers in one ready benchmark dataset; SQL, dataset ID, manifest and checksum; exclude lines, rejected rows, payments and duplicate imports |
+| Automated controls | 20 | 20 RC definitions executed offline; PostgreSQL/API acceptance pending | Distinct implemented RC-001–RC-020 with versioned definitions, positive/negative/boundary tests and completed run evidence |
+| KRIs | 15 | Not measured | Distinct implemented K01–K15 computed from persisted facts with reconciled numerator/denominator and no-data tests |
+| Meaningful business endpoints | At least 25 | Not measured | Unique implemented HTTP method + canonical path in business OpenAPI inventory with authorization/contract tests; exclude health/readiness/docs, aliases, OPTIONS and generated framework routes |
+| Roles | 4 | Not measured | Admin/analyst/auditor/viewer have enforced distinct permissions and passing access-matrix tests; role names in a file are insufficient |
+| Automated tests | At least 50 | 252 available Python cases passed, 4 skipped; separate generation scale case passed; 6 historical frontend cases passed. API/DB tests unrun | `npm test`: two files, six distinct behaviors; mocked fetch, not backend/DB integration. See docs/verification-phase-1.md. Generator tests use stubbed display names with real NumPy/Pandas; normal real-Faker case skipped. No combined full-suite/coverage claim. Backend tests unexecuted |
+| RAG evaluation questions | 30 | Not measured | Unique reviewed question IDs, expected sources/abstentions/denials, corpus versions and retained evaluation run; tests alone do not establish answer quality |
+| API p95 response time | Proposed at most 1 s | Not measured | NF07 benchmark scope, hardware, concurrency, sample count, latency distribution and errors |
+| Full control run wall time | Proposed at most 5 min | 40.397939500 s offline detection; DB/complete-coverage NF08 gate open | NF08 fixed dataset, hardware, complete coverage and peak memory |
+| Model precision/recall, PR-AUC, precision at review capacity | No result target yet | Baseline only: precision 0.122967, recall 0.348703, AP 0.152137; candidates/capacity unmeasured | Frozen holdout, baseline comparison, split manifest, labels, threshold/capacity, slices, MLflow run and artifact hash |
+| RAG support, retrieval relevance and abstention quality | Thresholds set before phase 5 evaluation | Not measured | Reviewer rubric, accessible evidence, provider/prompt/embedding versions and per-question outcomes; all must-deny cases must pass |
+| Security, accessibility, coverage, provider cost and recovery | Report evidence; no achieved claim | Not measured | Exact scan/review/measurement method, limitations and artifacts; no assertion of complete security or conformance |
+| Application table definitions | Schema scope | 46 in source | AST model table names match frozen 0002 + 0005 + 0006 + 0007 CREATE TABLE inventory; excludes Alembic ledger; installed DB count not measured |
+| FK relationships / explicit indexes | Schema scope | 132 / 143 in source | FK constraints count once per composite; indexes exclude implicit PK/unique indexes. Source check, not live introspection |
+
+## Recording a measurement
+
+Append an evidence entry with date, commit ID (or file manifest until Git exists), tool versions, environment/hardware, exact command/query, dataset/corpus/model IDs and hashes, expected and actual result, failures/skips, artifact path and reviewer. Never overwrite an unsuccessful run to imply it passed. Generated evidence belongs in ignored reports/generated/; publish only curated, redacted summaries with verifiable reproduction instructions in docs/.
+
+| Date | Scope | Evidence | Limit |
+| --- | --- | --- | --- |
+| 2026-12-10 | Initial frontend behavior tests | `npm test` exit 0, two files/six tests; Node 26.0.0, npm 12.2.2, root package-lock.json, uncommitted phase 1 scaffold; details in docs/verification-phase-1.md | Mocked API; no backend, DB, business controls, AI or performance validation |
+| 2026-12-10 | Schema source inventory | `.venv/bin/python tests/test_schema_source.py` exit 0 on Python 3.12.13: 40 tables, 116 FKs, 127 indexes; files and blockers in docs/verification-database.md | Not a passing PyTest or PostgreSQL integrity/migration test; runtime counts/precision/rollback unmeasured |
+
+Phase 0 documentation checks and environment observations live in docs/environment.md and are not application tests. The standalone environment-generator self-check is separate from PyTest and excluded from the six-test metric.
+
+## Qualified generator measurements — 2026-12-10
+
+These are synthetic file-generation results with an explicit display-name stub, real NumPy 2.5.4/Pandas 3.1.1 and Python 3.12.13, not PostgreSQL insertion or real-Faker results. Source snapshot, exact command, row breakdown, hashes and limitations: [generation verification](docs/verification-generation.md).
+
+| Measured scope | Actual result |
+| --- | ---: |
+| Invoice headers / vendors / employees / departments | 100,000 / 500 / 1,000 / 10 |
+| Operational rows (15 tables, including invoices) | 1,125,724 |
+| Financial generation | 7.503705667 s |
+| Validation | 6.814416750 s; 0 errors |
+| CSV export and checksums | 9.194818083 s |
+| Distinct affected invoices | 5,295 (5.295%) |
+| Label rows / scenario kinds / injection groups | 9,058 / 16 / 4,370 |
+| SQL inserted row counts | Not measured |
+| PostgreSQL loading time | Not measured |
+| Normal real-Faker CLI | Not verified; missing dependency, exit 2 |
+
+Dataset `12cd4b0f-60d5-5d8b-9fb8-e0b677b78b46`, generator 1.0.1. Ignored local report: reports/generated/generator-controlled-benchmark.json. Generator source SHA-256 `c3f4dedb46d717106d0593d19f4225b796297be4569e5f9f315ff90e6d5ebd60`. The requested 5% is an injection budget, not exact affected-invoice prevalence. Core PyTest: 27 passed / 2 skipped in 0.97 s; scale ran separately. No exhaustive fraud-label or performance guarantee is implied.
+
+## Qualified control measurements — 2026-12-10
+
+All **20 controls** executed on the unchanged retained 100,000-invoice synthetic artifact, using standard-library Python rule logic and Decimal. Detection took **40.397939500 s**; end-to-end offline reading/context/evaluation/exposure took **45.855271167 s**. Across controls, **1,808,320** eligible record evaluations overlap; they are not distinct financial transactions. **133 available Python tests passed / 2 skipped**. PostgreSQL execution, API behavior/authentication, migration/rollback and strict type checking remain unverified.
+
+Per-control precision, recall, TP/FP/FN, populations, unavailable evidence and duration are retained in [control verification](docs/verification-controls.md). Sixteen controls have positive recipe references; four remain unscored. Examples: RC-006 recall 0.500000 (312 FN), RC-007 precision 0.471186 / recall 0.891026 (312 provisional FP / 34 FN), RC-010 precision 0.917647 (56 provisional FP). Additional detections are not adjudicated false alarms because injection labels are incomplete policy truth. Detector parameters and the dataset were not tuned to manufacture perfect results.
+
+Unique gross obligations flagged across controls: **5,989**, USD **18170983.8900**. This deduplicated gross population at risk is not fraud, financial loss, saved money or recoverable cash. Do not sum per-control exposures.
+
+Report: reports/generated/controls-evaluation-release.json, SHA-256 `1d567ecee9ec91aa15a010736eb8c8f96c8d393ec7d937b1de34684fae8f6c87`. Source snapshot: reports/generated/controls-release-source/. SQL inserted exception/review counts, worker/DB execution duration and API latency: **Not measured**.
+
+## Data quality and governance measurements — 2026-12-10
+
+**18 implemented validation rules across all eight requested dimensions** executed in the bounded invoice CSV pipeline. On the original deterministic **10,000-row synthetic fixture**, validation detected **520 failed rule-row checks** across **378 distinct rejected rows**; 9622 rows had no failures. Validator/score duration: **0.124039375 s**; end-to-end fixture construction, parsing, validation and source hashing: **0.292486167 s**, excluding report serialization/write. Quality score **99.70/100**, evaluation coverage **99.91%**. The score is not detection accuracy or assurance; unavailable checks and overlapping failures are reported separately.
+
+The committed seven-row sample validated separately: **17 errors / 6 rejected rows**, score 86.62, coverage 97.62%; rule duration 0.000187625 s, CLI end-to-end 0.001943583 s. Do not combine these fixtures with the earlier 100k generator/control benchmark or infer SQL inserts.
+
+Available regression command: **225 passed / 3 skipped in 1.02 s**; separate opt-in 10k case: **1 passed in 0.33 s**. Ruff/style (83 files) and syntax passed. PostgreSQL persisted rows/load time, live upload/review APIs, migration/rollback, strict type checking, authentication and multi-user performance remain **Not measured/unverified**. Source schema inventory now 44 tables / 125 FKs / 136 explicit indexes, not a deployed count.
+
+Evidence and reproduction: [data quality verification](docs/verification-data-quality.md). Report reports/generated/quality-scale-verified.json, SHA-256 `16f985a66661eb56fcb0556e5eeab546509dcde54a79e1cd89bd16ff92299fcc`. Sample report SHA-256 `bd2c84e668459120cf3bb2b05ead8bfca1d1aa3c6279c6791601acbaded36cd2`. Code/check snapshot: reports/generated/quality-source-verified/ and reports/generated/quality-checks.json. No real client or organization data was used.
+
+## ML research slice — 2026-12-10
+
+The unchanged controlled-name 100k source artifact was read, not loaded into SQL or regenerated. Seventeen features have effective-time replay tests; real ERP point-in-time availability remains an assumption. Chronological splits, connected-group purging and simulated 30-day label maturation are documented in [ML_MODEL_EVALUATION.md](ML_MODEL_EVALUATION.md) and [MODEL_CARD.md](MODEL_CARD.md).
+
+Eligible sizes: train 53,530 (2,761 positives), validation 9,982 (334), test 10,221 (347). 809 group-overlap and 25,458 immature exclusions. Baseline held-out precision **0.122967480**, recall **0.348703170**, F1 **0.181818182**, AP **0.152136501**, ROC-AUC **0.631309543**, FPR **0.087401256**. Confusion matrix TN/FP/FN/TP = 9011/863/226/121. Provisional recipe-reference errors, not adjudicated fraud.
+
+Baseline latency (preprocessing/scoring only): 100 single calls, p50 0.003166000 ms / p95 0.003756250 ms; batch 10,221 in 0.000630375000 s. Full research pipeline 10.859767041 s. Feature computation/SQL/API/explanations excluded from inference timing. Environment Python 3.12.13, actual cached NumPy 2.5.4, macOS arm64; not the newly declared scientific pin set.
+
+Isolation Forest, novelty LOF, XGBoost, SHAP and MLflow: **Not measured**, package installation failed DNS; training CLI exited 2 and retained the valid baseline plus explicit blocked entries. No model approved/deployed. Source migration 0007 extends inventory to **46 tables / 132 FKs / 143 indexes / 69 uniques / 107 checks**; PostgreSQL and authenticated inference/review acceptance remain open. Selected available suite: **252 passed / 4 skipped**, including **27 ML passes / one ML skip**; not the backend suite.
+
+Retained report `reports/generated/ml-models/final-run/evaluation.json` SHA-256 `a67643a25fb67e962d0db5db2e3f0148a77fcdeec853df01667e41125376f1a8`; manifest `bc91dcfadcdb27bd0e0ab4c0f4bd5ddceb1c0f5749ec595b11bcc942ebbc62f3`; split `139355cca2961a3fe520976849bbeecd84ada91872800ab5b103f33f2dca18d3`. Earlier runs are retained to show the maturity and latency-scope corrections. No real-world fraud-performance guarantee.

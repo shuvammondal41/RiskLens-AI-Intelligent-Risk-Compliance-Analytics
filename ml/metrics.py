@@ -1,0 +1,59 @@
+"""Deterministic binary metrics, including grouped score ties; no sklearn requirement."""
+
+from typing import Any
+
+import numpy as np
+
+
+def metrics(y: Any, scores: Any, threshold: Any) -> Any:
+    y, scores = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
+    if (
+        y.ndim != 1
+        or y.size == 0
+        or y.shape != scores.shape
+        or not np.isfinite(scores).all()
+        or not np.isin(y, [0, 1]).all()
+    ):
+        raise ValueError("Finite scores and nonempty binary truth required")
+    predicted = scores >= threshold
+    tp, fp = int(np.sum(predicted & (y == 1))), int(np.sum(predicted & (y == 0)))
+    fn, tn = int(np.sum(~predicted & (y == 1))), int(np.sum(~predicted & (y == 0)))
+    positives, negatives = tp + fn, tn + fp
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / positives if positives else None
+    order = np.argsort(-scores, kind="stable")
+    ordered_y, ordered_scores = y[order], scores[order]
+    ends = np.r_[np.flatnonzero(np.diff(ordered_scores)), len(y) - 1]
+    hits = np.cumsum(ordered_y)[ends]
+    totals = ends + 1
+    pr_auc = (
+        float(np.sum(np.diff(np.r_[0, hits]) / positives * hits / totals)) if positives else None
+    )
+    roc_auc = (
+        float(np.trapezoid(np.r_[0, hits / positives], np.r_[0, (totals - hits) / negatives]))
+        if positives and negatives
+        else None
+    )
+    return {
+        "records": len(y),
+        "positives": positives,
+        "precision": precision,
+        "recall": recall,
+        "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0,
+        "pr_auc_average_precision": pr_auc,
+        "roc_auc": roc_auc,
+        "false_positive_rate": fp / negatives if negatives else None,
+        "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
+    }
+
+
+def tune(y: Any, scores: Any) -> Any:
+    """Max validation F1; ties select highest threshold (fewest alerts)."""
+    y, scores = np.asarray(y), np.asarray(scores)
+    if not len(y) or set(y) != {0, 1} or not np.isfinite(scores).all():
+        raise ValueError("Validation needs both classes and finite scores")
+    order = np.argsort(-scores, kind="stable")
+    ends = np.r_[np.flatnonzero(np.diff(scores[order])), len(y) - 1]
+    tp = np.cumsum(y[order])[ends]
+    f1 = 2 * tp / (ends + 1 + y.sum())
+    return float(scores[order][ends[int(np.argmax(f1))]])

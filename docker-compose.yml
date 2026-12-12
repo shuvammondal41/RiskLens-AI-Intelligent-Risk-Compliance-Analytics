@@ -1,0 +1,96 @@
+name: risklens-ai
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment: &backend-env
+    ENVIRONMENT: development
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    DB_HOST: db
+    DB_PORT: 5432
+    DB_NAME: risklens
+    DB_USER: risklens_app
+    DB_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+    CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_DB: risklens
+      POSTGRES_USER: risklens_bootstrap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env first}
+      DB_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Generate .env first}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/10-risklens.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U risklens_bootstrap -d risklens"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+  migrate:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      MIGRATION_USER: risklens_owner
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Generate .env first}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  backend:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      backend: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  database-tests:
+    <<: *backend
+    profiles: [test]
+    environment:
+      <<: *backend-env
+      MIGRATION_USER: risklens_owner
+      MIGRATION_PASSWORD: ${MIGRATION_PASSWORD:?Generate .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env first}
+      RUN_DB_TESTS: '1'
+      RUN_MIGRATION_TESTS: '1'
+      RUN_GENERATOR_DB_TESTS: '1'
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    command: ["python", "-m", "pytest", "tests/backend/integration", "-q"]
+    restart: "no"
+
+volumes:
+  postgres_data:

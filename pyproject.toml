@@ -1,0 +1,58 @@
+[project]
+name = "risklens-ai"
+version = "0.1.0"
+description = "RiskLens AI development foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi==0.141.1",
+  "uvicorn==0.56.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "SQLAlchemy==2.0.48",
+  "psycopg[binary]==3.3.3",
+  "alembic==1.18.4",
+  "pgvector==0.4.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "httpx==0.28.1", "ruff==0.16.4", "mypy==1.19.1"]
+data = ["Faker==37.12.0", "numpy==2.2.6", "pandas==3.1.1"]
+
+ml = ["scikit-learn==1.7.2", "xgboost==3.0.5", "shap==0.49.1", "joblib==1.5.2", "scipy==1.15.3"]
+tracking = ["mlflow-skinny==3.5.1"]
+
+[project.scripts]
+risklens-data = "data_generation.cli:main"
+
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["backend", "."]
+include = ["app*", "data_generation*", "ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/backend", "tests/data_generation", "tests/controls", "tests/governance", "tests/ml", "tests/test_env_setup.py", "tests/test_schema_source.py"]
+pythonpath = ["backend"]
+markers = ["integration: requires a migrated PostgreSQL/pgvector database"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "backend"
+packages = ["app"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["pgvector.*"]
+ignore_missing_imports = true

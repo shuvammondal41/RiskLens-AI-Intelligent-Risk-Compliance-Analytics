@@ -1,0 +1,87 @@
+# RiskLens AI
+
+AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
+
+**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 46 tables and 132 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication, PostgreSQL control execution, trained ML candidates and RAG remain unverified or unimplemented. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
+
+RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
+
+This independent portfolio project targets the skills relevant to a PwC Senior Analyst – Risk & Compliance role. It has no PwC affiliation and provides neither audit assurance nor legal or regulatory certification.
+
+## Development targets
+
+| Deliverable | Target | Verified result |
+| --- | ---: | --- |
+| Synthetic posted invoice transactions | 100,000 | 100,000 generated/exported with controlled test names; SQL unverified |
+| Automated controls | 20 | 20 executed offline; SQL/API acceptance pending |
+| Defined and computed KRIs | 15 | Not measured |
+| Meaningful business API endpoints | 25 or more | Not measured |
+| Access roles | 4 | Not measured |
+| Automated tests | 50 or more | 252 available Python cases passed, 4 skipped; backend/API/DB tests blocked; 6 historical frontend cases passed |
+| RAG evaluation questions | 30 | Not measured |
+
+Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
+
+## Intended stack
+
+- React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, TanStack Table, Recharts.
+- Python, FastAPI, SQLAlchemy, Alembic, Pydantic; PostgreSQL with pgvector.
+- Pandas, NumPy, Scikit-learn, XGBoost, SHAP; MLflow for experiment and model governance evidence.
+- Configurable Gemini or OpenAI generation and embeddings, RAG, permission-filtered vector retrieval.
+- JWT, RBAC, Argon2id password hashing, audit events; PyTest, Vitest, Playwright; Docker Compose and GitHub Actions.
+
+React/Router/Query, Tailwind/shadcn configuration and frontend testing are installed with exact dependency versions and a root npm workspace lockfile. Backend direct dependencies are pinned in pyproject.toml, but installation and backend transitive locking are blocked. Scientific baseline research and ML candidate source now exist; full ML execution, RAG and identity acceptance remain open. See [development commands](docs/development.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
+
+## Repository organization
+
+```text
+risklens-ai/
+├── AGENTS.md                 # permanent engineering rules
+├── PROJECT_PLAN.md           # phased acceptance gates
+├── ARCHITECTURE.md           # components, workflows, boundaries
+├── REQUIREMENTS.md           # functional and nonfunctional contracts
+├── DECISIONS.md              # decision history
+├── PROJECT_METRICS.md        # evidence ledger, initially unmeasured
+├── SECURITY.md               # security design and threat model
+├── pyproject.toml            # Python 3.12 backend/dev pins and check configuration
+├── package-lock.json         # resolved frontend workspace dependency graph
+├── docker-compose.yml        # PostgreSQL, migration task, API, frontend
+├── frontend/src/             # connectivity UI, routing, Query, API client
+├── backend/app/              # API factory, settings, sessions, health and ready
+├── backend/alembic/          # vector baseline, frozen 40-table schema and role seed
+├── data_generation/          # seeded generator, isolated labels, CLI and batch loader
+├── ml/                       # training, evaluation, feature definitions
+├── rag/                      # ingestion, retrieval, provider integration, evaluations
+├── tests/{backend,frontend,e2e}/
+├── data/{raw,processed}/      # ignored generated payloads
+├── reports/{templates,generated}/
+├── docs/                     # contracts, catalogs, testing and environment record
+├── infra/                    # safe local credential generation and DB bootstrap
+└── .github/workflows/        # CI definition; not executed in this session
+```
+
+Unimplemented module directories retain .gitkeep placeholders. Runtime artifacts, credentials, model binaries, and generated financial records are excluded from source control. Local Git is initialized; no commit or external publication has been created.
+
+## Start here
+
+1. Read [AGENTS.md](AGENTS.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
+2. Review [ARCHITECTURE.md](ARCHITECTURE.md), [REQUIREMENTS.md](REQUIREMENTS.md), and [SECURITY.md](SECURITY.md).
+3. Follow [docs/development.md](docs/development.md) for start/stop/migrate/test/rebuild commands. With Docker/Compose available, the intended startup is:
+
+   ```bash
+   python3 infra/create_env.py
+   docker compose up --build --wait --wait-timeout 180
+   ```
+
+   The credential command refuses to overwrite an existing .env. Open http://localhost:5173/status and http://localhost:8000/docs after startup. This Docker flow could not be executed on the inspected machine.
+4. Use [docs/environment.md](docs/environment.md) for original observations and [phase 1 verification](docs/verification-phase-1.md) for current results and unresolved gates.
+
+Database contracts: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [complete Mermaid ER source](docs/database-er.mmd). Other contracts: [controls and KRIs](docs/control-catalog.md), [API](docs/api-contract.md), [testing strategy](docs/testing-strategy.md). Existing sibling projects are outside this repository's scope.
+
+Synthetic data commands and assumptions: [DATA_GENERATION.md](DATA_GENERATION.md). After installing `.[data]`, use `.venv/bin/python -m data_generation generate`. Full generation requires real Faker; the CLI reports missing dependencies instead of substituting unverified output. All generated records are synthetic and do not represent a real client or organization.
+
+Automated controls: [risk-control matrix](RISK_CONTROL_MATRIX.md), [execution/API/worker commands](docs/controls.md), and [measured control evaluation](docs/verification-controls.md). Business endpoints currently deny access until the planned authentication layer supplies a trusted identity. Human review is required for all investigative conclusions.
+
+Data governance: [CSV/XLSX staging, 18 rules, scores, review and sample workflow](DATA_QUALITY.md). [Measured offline results](docs/verification-data-quality.md) cover the bounded parser/validator; PostgreSQL persistence and authorized HTTP acceptance remain open. Migration head is 0007.
+
+ML: [model card](MODEL_CARD.md), [actual baseline evaluation and candidate blockers](ML_MODEL_EVALUATION.md), [training/scoring/registration commands and seven API paths](docs/ml-development.md). On 10,221 mature held-out synthetic invoice records, the amount baseline measured precision 12.30%, recall 34.87%, F1 18.18%. Candidate models/SHAP/MLflow could not run because dependency installation failed DNS. No model is approved or deployed; synthetic results do not establish real-world fraud detection. Migration source head is 0007.

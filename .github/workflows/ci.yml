@@ -1,0 +1,52 @@
+name: Foundation checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: '3.12.13'
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - name: Install backend dependencies
+        run: python -m pip install '.[dev,data,ml,tracking]'
+      - name: Backend static and unit checks
+        run: |
+          ruff check backend tests/backend data_generation tests/data_generation tests/controls tests/governance ml tests/ml infra/create_env.py tests/test_env_setup.py tests/test_schema_source.py
+          ruff format --check backend tests/backend data_generation tests/data_generation tests/controls tests/governance ml tests/ml infra/create_env.py tests/test_env_setup.py tests/test_schema_source.py
+          mypy
+          pytest -m 'not integration'
+      - name: Frontend checks
+        run: |
+          npm ci
+          npm run lint
+          npm test
+          npm run build
+      - name: Scan repository for secrets
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact
+      - name: Generate private local credentials
+        run: python infra/create_env.py
+      - name: Validate and start Compose
+        run: |
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+      - name: Exercise database, migrations and proxy
+        run: |
+          curl --fail http://localhost:8000/api/v1/health
+          curl --fail http://localhost:8000/api/v1/ready
+          curl --fail http://localhost:8000/docs
+          curl --fail http://localhost:5173/api/v1/health
+          docker compose --profile test run --rm database-tests
+          curl --fail http://localhost:8000/api/v1/ready
+      - name: Stop isolated services
+        if: always()
+        run: docker compose down

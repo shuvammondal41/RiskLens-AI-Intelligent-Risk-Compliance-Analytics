@@ -1,0 +1,147 @@
+# Database schema
+
+Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
+
+## Source inventory
+
+| Domain | Tables | Model module under backend/app/modules/ |
+| --- | ---: | --- |
+| Identity and access | 4 | identity/models.py |
+| Procurement | 14 | p2p/models.py |
+| Risk and controls | 7 | risk/models.py |
+| Audit | 5 | findings/models.py |
+| AI and compliance | 7 | intelligence/models.py |
+| System | 4 | system/models.py |
+| Data governance | 3 | governance/models.py |
+| ML inference extension | 2 | Bounded scoring jobs and independent reviews |
+| Total | **46** | Registered by backend/app/models.py |
+
+The frozen schema contains **132 named foreign-key constraints**, 132 view-only ORM associations, **143 explicit B-tree indexes**, **69 unique constraints**, **107 CHECK constraints**, and 46 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+
+Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 132 edges; this compact view omits common dataset/actor references.
+
+```mermaid
+erDiagram
+    DEPARTMENTS ||--o{ USERS : administers
+    USERS ||--o| USER_ROLES : current_assignment
+    ROLES ||--o{ USER_ROLES : grants
+    DATASET_GENERATION_RUNS ||--o{ VENDORS : snapshots
+    DATASET_GENERATION_RUNS ||--o{ EMPLOYEES : snapshots
+    VENDORS ||--o{ VENDOR_BANK_ACCOUNT_HISTORY : observes
+    VENDORS ||--o{ VENDOR_STATUS_EVENTS : records
+    VENDORS ||--o{ PURCHASE_ORDERS : supplies
+    PURCHASE_ORDERS ||--o{ PURCHASE_ORDER_ITEMS : contains
+    PURCHASE_ORDERS ||--o{ GOODS_RECEIPTS : receives
+    GOODS_RECEIPTS ||--o{ GOODS_RECEIPT_ITEMS : contains
+    PURCHASE_ORDER_ITEMS ||--o{ GOODS_RECEIPT_ITEMS : matches
+    VENDORS ||--o{ INVOICES : issues
+    INVOICES ||--o{ INVOICE_ITEMS : contains
+    PURCHASE_ORDER_ITEMS o|--o{ INVOICE_ITEMS : matches
+    PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : allocates
+    INVOICES ||--o{ PAYMENT_ALLOCATIONS : settles
+    EMPLOYEES ||--o{ EXPENSE_CLAIMS : submits
+    CONTROL_DEFINITIONS ||--o{ CONTROL_EXECUTION_RUNS : versions
+    CONTROL_EXECUTION_RUNS ||--o{ CONTROL_VIOLATIONS : detects
+    RISK_REGISTER ||--o{ RISK_ASSESSMENTS : assessed
+    RISK_REGISTER ||--o{ RISK_CONTROL_MAPPINGS : mitigated
+    CONTROL_DEFINITIONS ||--o{ RISK_CONTROL_MAPPINGS : covers
+    AUDIT_ENGAGEMENTS ||--o{ AUDIT_FINDINGS : reports
+    AUDIT_FINDINGS o|--o{ EVIDENCE_RECORDS : supports
+    AUDIT_FINDINGS ||--o{ REMEDIATION_ACTIONS : addresses
+    AUDIT_FINDINGS ||--o{ MANAGEMENT_RESPONSES : responds
+    COMPLIANCE_DOCUMENTS ||--o{ DOCUMENT_CHUNKS : contains
+    COMPLIANCE_DOCUMENTS ||--o{ DOCUMENT_ROLE_ACCESS : authorizes
+    ROLES ||--o{ DOCUMENT_ROLE_ACCESS : permits
+    MODEL_REGISTRY ||--o{ MODEL_VERSIONS : versions
+    MODEL_VERSIONS ||--o{ MODEL_EVALUATIONS : evaluates
+    MODEL_VERSIONS ||--o{ DRIFT_REPORTS : monitors
+```
+
+## Normalization and lineage
+
+One PostgreSQL/public schema, owned through the migration role. Domain modules own their tables. UUID defaults are Python uuid4 and PostgreSQL gen_random_uuid. Every table has UTC-aware created_at/updated_at; a DB trigger refreshes updated_at for raw SQL as well as ORM writes.
+
+dataset_generation_runs is both a reproducibility manifest and one source snapshot's identity. dataset_id references its UUID. Name/version, seed, generator/schema/config versions, reporting window, hashes and state preserve lineage. For the benchmark, record_count means accepted invoice headers, not the sum of lifecycle records. The schema does not generate data or reconcile that count: the future publication service must lock the manifest, validate structural integrity and reconcile counts before ready.
+
+Procurement FKs pair dataset_id with the referenced ID. `(dataset_id, id)` alternate keys deliberately support scope-qualified references despite globally unique UUID PKs. Original source_record_id is unique per table/dataset; business invoice numbers, tax identifiers and account tokens are not unique.
+
+Header/line and allocation tables replace arrays of related IDs. Approval records have six typed optional targets with `num_nonnulls(...) = 1`. Evidence findings must belong to their evidence engagement; remediation completion evidence must belong to its finding; management-response action references must belong to that response's finding. Audit logs retain generic object type/UUID snapshots because security history can describe absent or denied objects; these are not evidence ownership FKs.
+
+Each control execution run references **one exact control-definition version**. A suite will orchestrate several runs rather than store relationship IDs in JSON or duplicate control versions on violation rows. Risk-control mappings and payment allocations are normalized junctions. JSONB holds heterogeneous parameters, manifests, metrics and safe observations, not core relational financial facts.
+
+Departments/users are organization-level identities. Employees belong to snapshots and may map to users. A financial document's charged department may differ from its requester's home department. user_roles permits one current assignment per user; audit_logs stores the actor_role at action time. Table/seed creation does not implement authentication or RBAC.
+
+## Essential integrity and business exceptions
+
+| Scenario | Representation |
+| --- | --- |
+| Duplicate invoice number, shared tax ID/account token | Allowed canonical records with distinct source IDs |
+| Missing PO/approval, self-approval, late approval, blocked vendor paid | Allowed source facts; provided references must exist |
+| Price/quantity variance, negative/zero observed amounts, header/line mismatch, due date before invoice date, overpayment or cross-currency business mismatch | Finite typed source observations allowed for control/quality tests; no claim that these are valid operational workflows |
+| Orphan or cross-dataset references, missing required identity, unknown status, NaN/Infinity/overflow currency value | Rejected from canonical tables; preserve malformed synthetic input/errors in staging_records |
+| Self-approved audit/model decision; completed remediation without evidence | Rejected governance-integrity violations |
+
+Canonical means structurally valid, not policy-compliant. This refines phase 0's stricter publication assumptions: reconciliation and approval/payment limits belong to controls so bad business records remain discoverable. Credit-note processing, FX conversion and service/milestone matching are unimplemented. Returns are represented by receipt kind and PO-line quantities; original receipt-to-return allocation is not implemented.
+
+## Decimal types, enums and vectors
+
+Money is NUMERIC(20,4)/Decimal; quantities and unit prices are NUMERIC(20,6)/Decimal. Explicit finite checks reject numeric NaN as well as infinities. PostgreSQL rounds excess fractional digits to the declared scale; ingestion must validate/quantize supported currency precision. Currency fields check three uppercase letters, not membership in an authoritative ISO list. Vector components/model metrics do not represent monetary arithmetic.
+
+Python StrEnum maps to CHECK-backed VARCHAR enums, enforcing states without orphan native enum types on downgrade. Valid states do not by themselves implement transition authorization.
+
+Documents are versioned by logical key/version, chunks by document/index, and permissions by document/role junction rows. Embeddings use official pgvector SQLAlchemy types, nullable unconstrained-dimension vectors, and required model/dimension metadata when populated. vector_dims must match the stored dimension. Search must filter compatible model spaces and permissions. No provider dimension or ANN index is hardcoded before provider selection and profiling. Chunk content/embeddings are append-only for runtime; a different embedding space requires new versioned records. No ingestion, provider call or retrieval feature is claimed.
+
+## Immutability and runtime privileges
+
+Bootstrap separates migration-owner, runtime and read-only roles. Migration 0002 narrows runtime CRUD defaults:
+
+- audit_logs, evidence_records, management_responses, control_violations, model_evaluations, drift_reports and document_chunks permit runtime append/read only.
+- Control-definition contents are append-only; is_active/updated_at may change. Compliance-document contents are append-only; status/updated_at may change. Model artifact/training/submitter fields are append-only; approval state/actor/time/updated_at may change.
+- Ready manifests and 15 source/staging tables reject mutation, including insertion into already-ready snapshots. Manifest row-share locks coordinate source writes with publication. Derived investigations remain writable after publication.
+- FKs use DELETE RESTRICT, runtime cannot CREATE schema objects or edit Alembic's ledger, and no cascade silently destroys evidence. Owners/superusers can bypass application protections; no tamper-proof claim is made.
+
+DB checks prevent self-reviewed finding closure/model approval and require role snapshots for identified audit actors. Services must still enforce current authorization, authority at event time, safe metadata, publication validation and atomic audit insertion.
+
+## Repositories and transactions
+
+Import through app.models so every relationship target is registered. InvoiceRepository provides bounded, parameterized, dataset-scoped lookup/list operations and stable date/ID ordering. It is not an authorization boundary; callers authorize the dataset. Other entities have no unused CRUD wrappers.
+
+Existing request sessions roll back uncommitted work on close. Use SQLAlchemy's native Session.begin() and begin_nested() for atomic writes/savepoints. Financial writes and audit inserts share a session/transaction; the repository never commits. ORM associations are view-only to avoid competing composite-FK assignments: write IDs explicitly and flush new parents before dependents. A real-DB test covers invoice/audit-row rollback.
+
+## Migration and verification
+
+With package access and Docker established:
+
+```bash
+docker compose up --build --wait --wait-timeout 180
+docker compose run --rm migrate alembic current
+docker compose run --rm migrate alembic upgrade head
+docker compose run --rm backend python -m pytest -m 'not integration'
+docker compose --profile test run --rm database-tests
+```
+
+database-tests is an opt-in, one-shot task. It receives bootstrap credentials only for creating/dropping a generated-name risklens_test_UUID database; the API receives no bootstrap password. Tests install vector in that disposable DB, apply the chain, compare schema/FKs/indexes/checks, downgrade to 0001, and re-upgrade. They never downgrade the application DB. Other integrity fixtures use outer transactions that roll back. Use a dedicated development server, not production.
+
+0002 downgrade drops all 40 tables/data in reverse dependency order and retains vector. Seed rollback refuses to delete referenced roles. For populated deployments, use backups and reviewed forward repairs. There is no populated-table backfill in this migration; production-size behavior is unmeasured.
+
+0004 preserves runtime immutability while permitting an explicitly confirmed reset by risklens_owner with a transaction-local token equal to the target dataset UUID. Queries use public-qualified manifests and a fixed search path. The generator loader/reset code never disables all constraints or truncates the database. Reference rows/audit history remain, and downstream FKs refuse unsafe removal. Readiness and the generator now require 0004; real enforcement is still unverified. See [reset design](DATA_GENERATION.md).
+
+Source-only checks are `.venv/bin/python tests/test_schema_source.py` and Python compileall. See [actual verification](docs/verification-database.md) and [development commands](docs/development.md). References: [SQLAlchemy composite constraints](https://docs.sqlalchemy.org/en/20/core/constraints.html), [PostgreSQL numeric values](https://www.postgresql.org/docs/18/datatype-numeric.html), [pgvector Python integration](https://github.com/pgvector/pgvector-python).
+
+## Control execution extension (0005)
+
+A nullable unique `control_execution_runs.fingerprint` deduplicates identical dataset checksum, implementation version/hash, normalized parameters and scope across actors. Old run rows may retain NULL. `employees.bank_account_token` is an optional pseudonymous destination token; missing values are not evidence of no match. The generator is unchanged and does not populate it.
+
+`control_exception_reviews` adds two RESTRICT FKs: (dataset_id, violation_id) → control_violations(dataset_id,id), and reviewer_id → users.id. B-tree indexes cover both. Reviews are append-only for runtime credentials; independent auditor and optimistic previous-review checks are enforced by the service. No finding is automatically created from an exception. Migration downgrade discards reviews/token/fingerprint columns and is appropriate only for disposable testing; back up evidence before any operational repair. PostgreSQL enforcement remains unverified.
+
+See [control execution](docs/controls.md) and [matrix](RISK_CONTROL_MATRIX.md).
+
+## Data governance extension (0006)
+
+Three append-only tables preserve bounded upload bytes/parsed staging rows, immutable validation reports, and independent per-row reviews. This is a staging document boundary: JSONB retains malformed source values without forcing them into canonical NUMERIC/FK columns. No operational financial writes or automatic promotion occur. Each upload references a ready immutable dataset, uploading user and optional department. Each run references its upload/requester; each review references its run/reviewer with a bounded source row number checked against actual exceptions by the service. Foreign keys use RESTRICT; attempted dataset reset remains blocked by retained governance evidence.
+
+Seven named FKs and seven matching indexes cover these relationships. Fingerprint uniqueness deduplicates unchanged validation runs. Ten checks bound file hashes/bytes/formats/JSON shapes, fingerprint, review row/decision/rationale. Runtime UPDATE/DELETE is revoked on all three tables; actual grants, clean upgrade, mapper parity, rollback and privilege tests remain unverified. Migration downgrade discards preserved uploads/reports/reviews and is only tested on disposable databases. Production recovery must use forward repair and backups.
+
+## ML scoring extension (0007)
+
+Two tables, seven RESTRICT FKs, seven explicit indexes, six checks and one fingerprint unique constraint extend the schema to 46/132/143 tables/FKs/indexes. Existing model_registry/model_versions/model_evaluations own trained-model lineage; no parallel registry. Durable jobs lock with SKIP LOCKED, publish results/audit atomically, and recover from process death by transaction rollback. Queue state is mutable by the runtime worker; scoring history is application-preserved, not tamper-proof. Reviews revoke runtime UPDATE/DELETE. Replayed successful/failed fingerprints return the original run; failed runs require correcting context/new model or another explicitly versioned request, with no implicit retry loop. New source IDs/model checksum changes create a different fingerprint. Downgrade destroys scoring/review evidence and is tested only in a disposable DB. No migration has run here.
