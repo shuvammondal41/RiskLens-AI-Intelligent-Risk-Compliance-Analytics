@@ -1224,3 +1224,85 @@ Standard UUID PK/UTC timestamps. `turn_id` required indexed FK copilot_turns.id 
 Revision 0011 extends compliance_documents with nullable department FK/index, filename, MIME, original bounded bytes, parser/page/security metadata JSON, category, sensitivity, external_allowed default false and ingestion_version. The context CHECK requires complete v1 metadata; legacy rows stay null and are excluded from copilot retrieval. Restricted documents cannot opt into external processing. content_checksum is the original file SHA-256; content is extracted page text joined by form-feed. Document content/metadata stay immutable; status is the existing mutable column. document_role_access remains the normalized mutable role grant table; ACL service serializes grants through the parent document lock.
 
 Document chunks add page_number, section, char_start/char_end (page-local Unicode character offsets), pair unique(document_id,id) and all-null legacy versus valid new offsets CHECK. SHA-256 covers the exact chunk text. Chunker version and offsets never imply OCR completeness or policy truth. New embedding/history tables use Python onupdate timestamp declarations. Only conversations have a timestamp-only UPDATE grant for row locking; turn/source/embedding data remain append-only.
+
+## model_governance
+
+Revision 0012. Original illustrative AI governance; not a certification record. Shared UUID/time fields follow the dictionary conventions.
+
+| Column | PostgreSQL declaration |
+| --- | --- |
+| model_version_id | UUID NOT NULL |
+| owner_id | UUID NOT NULL |
+| department_id | UUID NOT NULL |
+| state | VARCHAR(24) NOT NULL |
+| revision | INTEGER NOT NULL |
+| card | JSONB NOT NULL |
+| policy | JSONB NOT NULL |
+| next_review | DATE |
+| approved_digest | VARCHAR(64) |
+
+Foreign keys (all ON DELETE RESTRICT):
+
+- `model_version_id` → `model_versions.id`.
+- `owner_id` → `users.id`.
+- `department_id` → `departments.id`.
+
+Indexes: `ix_model_governance_01`, `ix_model_governance_02`, `ix_model_governance_03`.
+
+Unique constraints: model_version_id.
+
+Checks: state, revision, card, policy, digest, approval. See frozen migration for exact expressions.
+
+## model_governance_events
+
+Revision 0012. Original illustrative AI governance; not a certification record. Shared UUID/time fields follow the dictionary conventions.
+
+| Column | PostgreSQL declaration |
+| --- | --- |
+| governance_id | UUID NOT NULL |
+| actor_id | UUID NOT NULL |
+| revision | INTEGER NOT NULL |
+| action | VARCHAR(64) NOT NULL |
+| rationale | TEXT NOT NULL |
+| snapshot | JSONB NOT NULL |
+
+Foreign keys (all ON DELETE RESTRICT):
+
+- `governance_id` → `model_governance.id`.
+- `actor_id` → `users.id`.
+
+Indexes: `ix_model_governance_events_01`, `ix_model_governance_events_02`.
+
+Unique constraints: (governance_id, revision).
+
+Checks: revision, snapshot. See frozen migration for exact expressions.
+
+## model_issues
+
+Revision 0012. Original illustrative AI governance; not a certification record. Shared UUID/time fields follow the dictionary conventions.
+
+| Column | PostgreSQL declaration |
+| --- | --- |
+| governance_id | UUID NOT NULL |
+| owner_id | UUID NOT NULL |
+| opened_by_id | UUID NOT NULL |
+| closed_by_id | UUID |
+| kind | VARCHAR(16) NOT NULL |
+| severity | VARCHAR(16) NOT NULL |
+| status | VARCHAR(16) NOT NULL |
+| title | VARCHAR(200) NOT NULL |
+| details | JSONB NOT NULL |
+| due_date | DATE NOT NULL |
+
+Foreign keys (all ON DELETE RESTRICT):
+
+- `governance_id` → `model_governance.id`.
+- `owner_id` → `users.id`.
+- `opened_by_id` → `users.id`.
+- `closed_by_id` → `users.id`.
+
+Indexes: `ix_model_issues_01`, `ix_model_issues_02`, `ix_model_issues_03`, `ix_model_issues_04`.
+
+Unique constraints: none beyond UUID PK.
+
+Checks: kind, severity, status, details, closure, title. See frozen migration for exact expressions.

@@ -37,6 +37,9 @@ def bundle(session: Any, actor: Any, version_id: Any) -> Any:
     version = session.get(models.ModelVersion, version_id)
     if not version or version.status != "approved":
         raise PermissionError("An approved model version is required")
+    from app.modules.model_governance.service import inference_guard
+
+    inference_guard(session, actor, version)
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", version.artifact_key):
         raise ValueError("Invalid operator artifact key")
     from ml.features import FEATURES

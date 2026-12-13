@@ -1,6 +1,6 @@
 # System architecture
 
-Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 59 SQLAlchemy tables, 164 FK relationships and frozen migrations through 0011. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
+Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 62 SQLAlchemy tables, 173 FK relationships and frozen migrations through 0012. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
 
 dataset_generation_runs identifies a source snapshot. Each control run references one exact definition version; a future suite orchestrates multiple runs. Relationally valid but anomalous P2P records remain representable for controls. Ready source rows are guarded in SQL; derived findings remain mutable. Normalized role, evidence, document and model registry tables do not imply implemented authentication, control execution or AI services.
 
@@ -208,3 +208,7 @@ Pure RAG boundaries live in rag/; identity/ACL/transaction/provider orchestratio
 ## Evaluation boundary
 
 The offline benchmark in rag/benchmark.py and rag/evaluation.py loads sealed synthetic source/case versions, sends only runtime inputs through existing ACL/retrieval/response helpers and scores outcomes against independent annotations. It exports private local artifacts; it neither writes operational tables nor invokes providers. Optional generated-response imports require exact question/context hashes and separate run-bound human reviews. Evaluation fixtures never enter the application seed. See [RAG_EVALUATION.md](RAG_EVALUATION.md); authenticated PostgreSQL/vector and provider execution remain separate runtime gates.
+
+## AI model governance boundary
+
+The model_governance module supplements the existing intelligence registry with explicit per-version context, owner, policy and review history. It reuses evaluation/drift tables and independent anomaly review, exposes thirteen authenticated route contracts, and gates the existing artifact inference path. Root lock order is model_versions → model_governance; child issue/evidence changes and immutable events/audit share the transaction. Canonical source monitoring computes three bounded feature distributions locally; no new worker/service, model upload path or MLflow server is added. [AI_GOVERNANCE.md](AI_GOVERNANCE.md) documents lifecycle, framework mapping, source ER extension and unverified runtime boundaries.

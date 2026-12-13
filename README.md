@@ -2,7 +2,7 @@
 
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
-**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 59 tables and 164 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication source is now implemented; real authenticated HTTP, PostgreSQL execution, trained ML candidates remain unverified; the Compliance Copilot source and offline research flow are now implemented, with live semantic/provider/SQL acceptance still open. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
+**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 62 tables and 173 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication source is now implemented; real authenticated HTTP, PostgreSQL execution, trained ML candidates remain unverified; the Compliance Copilot source and offline research flow are now implemented, with live semantic/provider/SQL acceptance still open. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
 
 RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
 
@@ -17,7 +17,7 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 676 available Python cases passed, 5 skipped; backend/API/DB tests blocked; 14 frontend cases passed |
+| Automated tests | 50 or more | 753 available Python cases passed, 5 skipped; backend/API/DB tests blocked; 14 frontend cases passed |
 | RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -130,3 +130,7 @@ Open `/copilot` after signing in to research authorized policies, select version
 ## Compliance Copilot benchmark
 
 [RAG_EVALUATION.md](RAG_EVALUATION.md) contains executable commands, exact-source annotations, metric definitions, measured results and the human-review rubric. The final offline run measured macro recall@6 82.67% and fixed-slot precision@6 24%; prompt-input blocking was 1/2. Generated-answer quality remains unmeasured; no external model was called.
+
+## AI model governance
+
+[AI_GOVERNANCE.md](AI_GOVERNANCE.md) covers the NIST-inspired ownership/card/lifecycle review module, AI risks/incidents, feature PSI and human anomaly review. Three additive schema tables and thirteen API contracts are authored; full backend/SQL/type acceptance remains open. The measured synthetic drift demo flagged both deliberately shifted features, with performance degradation explicitly unmeasured. [Model card template](reports/templates/model-card.md); [verification](docs/verification-ai-governance.md).

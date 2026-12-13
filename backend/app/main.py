@@ -23,6 +23,7 @@ from app.modules.governance.api import router as governance_router
 from app.modules.identity.api import router as identity_router
 from app.modules.intelligence.anomalies.api import router as anomalies_router
 from app.modules.intelligence.copilot.api import router as copilot_router
+from app.modules.model_governance.api import router as model_governance_router
 from app.modules.risk.controls.api import router as controls_router
 from app.modules.risk.erm.api import router as erm_router
 
@@ -84,7 +85,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 headers=security_headers(config.environment, request.url.path),
             )
         if (
-            request.url.path.startswith(("/api/v1/auth/", "/api/v1/users"))
+            request.url.path.startswith(
+                ("/api/v1/auth/", "/api/v1/users", "/api/v1/model-governance/")
+            )
             or (
                 request.url.path.startswith("/api/v1/copilot/")
                 and request.url.path != "/api/v1/copilot/documents"
@@ -145,4 +148,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(erm_router)
     app.include_router(audit_router)
     app.include_router(copilot_router)
+    app.include_router(model_governance_router)
     return app

@@ -1,6 +1,6 @@
 # Database schema
 
-Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security → `0011` Compliance Copilot. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
+Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security → `0011` Compliance Copilot → `0012` AI model governance. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
 ## Source inventory
 
@@ -14,11 +14,12 @@ Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` r
 | System | 4 | system/models.py |
 | Data governance | 3 | governance/models.py |
 | ML inference extension | 2 | Bounded scoring jobs and independent reviews |
-| Total | **59** | Registered by backend/app/models.py |
+| AI model governance | 3 | Version enrollment, immutable review events, risks/incidents |
+| Total | **62** | Registered by backend/app/models.py |
 
-The frozen schema contains **164 named foreign-key constraints**, 164 view-only ORM associations, **178 explicit B-tree indexes**, **83 unique constraints**, **153 CHECK constraints**, and 59 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+The frozen schema contains **173 named foreign-key constraints**, 173 view-only ORM associations, **187 explicit B-tree indexes**, **85 unique constraints**, **167 CHECK constraints**, and 62 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
 
-Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 164 edges; this compact view omits common dataset/actor references.
+Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 173 edges; this compact view omits common dataset/actor references.
 
 ```mermaid
 erDiagram
@@ -175,3 +176,11 @@ Current source: **59 tables / 164 FKs and view-only relationships / 178 explicit
 Authorized document IDs are selected using role-grant EXISTS plus department, publication, ingestion-version and caller metadata filters. Parent FOR SHARE locks precede vector/context selection and remain through outbound processing/publication; ACL writers lock the same parent FOR UPDATE. Exact pgvector cosine ranking then considers only eligible chunk/profile/dimension rows. No vector ANN index is added to the variable-dimension column. Offline corpus scanning is bounded to 1000 authorized chunks; document selection is capped at 100 with explicit errors instead of silent truncation.
 
 Indexing atomically inserts offline chunks/optional external profile embeddings, publishes document status and appends an audit event. Failure rolls back all derived publication; outbound provider processing cannot be undone. Immutable existing chunk/profile rows make reruns idempotent. Administrator access changes are audited and serialized. Conversation ownership and current document ACLs are checked before history; any revoked source redacts the complete turn. Empty rollback is supported; downgrade refuses copilot-ingested documents, embeddings or conversation history. PostgreSQL execution/concurrency/grant checks remain acceptance gates.
+
+## AI model governance extension — revision 0012
+
+Current source inventory: **62 tables / 173 FKs and view-only relationships / 187 indexes / 85 uniques / 167 checks**. Three additive tables: model_governance (one enrollment/version), model_governance_events (unique revision/history), model_issues (owned AI risks/incidents with independent closure). Existing model_registry, model_versions, model_evaluations, drift_reports and anomaly_reviews remain the canonical artifact/evidence/oversight stores. No status backfill or legacy approval is invented.
+
+Lock model_versions then model_governance for all mutations and inference; expected revisions reject stale writes. Model ownership, policy, card and artifact context are bound to approval. Risk/incident and distribution evidence can suspend approval; outdated reviews also deny inference. ModelStatus remains compatible with the older CHECK enum: Experimental/Under Review → registered, Approved → approved, Deprecated/Retired → retired. Lifecycle meaning resides in the governance enrollment, not an ambiguous rewrite of historical status.
+
+New indexes are on empty new tables; no existing large-table index build. Upgrade bounds lock acquisition to three seconds. Runtime cannot update/delete governance events or drift reports, delete enrollments/issues, or read through the reporting DB role. App-owner privileges and direct privileged DB writes remain outside this application guarantee. Downgrade to 0011 works only while governance enrollment is empty, and leaves the existing drift grants unchanged. Once history exists, it refuses destructive downgrade; use reviewed forward recovery/export instead. All earlier revisions are immutable. **Migration, grants, mapper parity, locking and rollback are authored but not executed locally**; the backend/PostgreSQL environment remains unavailable.

@@ -174,3 +174,29 @@ Latency includes local ACL/ranking/offline response assembly, including fast den
 Source corrections target the user-reported **43 errors / 15 files / 68 checked source files**; those counts are external CI input, not a new local mypy measurement. Requested Ruff scope passed; format check passed with 153 files. Available selected Python regression run: **676 passed, five skipped in 2.31 s**. New mocked multi-page parser test passed; two missing-evidence-run backend tests are authored but unexecuted. Syntax and whitespace checks passed.
 
 **Remaining mypy errors: Not measured.** Local `python -m mypy` exited 1 (module absent); full nonintegration PyTest exited 4 (FastAPI absent); dependency installation exited 2 (PyPI DNS failure). No green-CI, real SQL, live provider/model, generation-quality or new RAG latency claim. The parser annotation change postdates the retained final benchmark's code identity; historical metrics are preserved. Control definitions now use version 3 because source hashes changed, without rule/threshold changes. See [type-safety verification](docs/verification-type-safety-43.md).
+
+## AI model governance — 2026-12-14
+
+Evidence: [AI_GOVERNANCE.md](AI_GOVERNANCE.md), [verification](docs/verification-ai-governance.md), retained `reports/generated/ai-governance-drift-v1-final/report.json` and its checksummed CSVs. This is original synthetic feature data, not real client observations or new financial transaction counts.
+
+| Measurement | Verified result |
+| --- | --- |
+| Pure governance tests | 64 passed; lifecycle, approval, PSI/missingness, reproducibility and permissions |
+| Available selected Python suite | **753 passed / five skipped in 2.26 s** |
+| New route contracts | 13 authored/allowlisted; live HTTP **Not measured** |
+| Source schema | 62 tables / 173 FKs and ORM relationships / 187 indexes / 85 uniques / 167 checks, head 0012; live SQL **Not measured** |
+| Drift demonstration | Seed 42; reference/stable/shifted 2,000 rows each; 6,000 synthetic feature observations |
+| Stable approval_duration_hours PSI | 0.014433271527846929 |
+| Stable log_amount PSI | 0.032071535282086526 |
+| Shifted approval_duration_hours PSI | 3.633899076932293 |
+| Shifted log_amount PSI | 3.419854636903975 |
+| Drift flags at configured 0.25 | Both shifted features / neither stable feature |
+| Shifted duration missingness | 200/2,000 = 10% |
+| Demo generation/comparison/CSV hashing duration | 0.026652957996702753 s; local CLI, not API latency |
+| Actual model performance degradation / fairness / production drift rates | **Not measured** |
+| Enrolled/approved SQL models / MLflow execution | **Not measured** |
+| Mypy / full backend tests | Blocked: missing mypy / missing FastAPI; no passing type/runtime claim |
+
+Existing training/held-out model and RAG metrics remain historical; no retraining or provider call occurred. Current suite totals include newly covered cases from existing route parametrizations; counts do not establish security or regulatory assurance. Feature drift flags do not establish actual model degradation, fraud or compliance failures.
+
+Drift-run environment: Python 3.12.13 / cached NumPy 2.5.4 (declared project NumPy pin 2.2.6). The seed, source hashes, file hashes and environment are retained; reproduction on the clean pinned stack remains unverified.

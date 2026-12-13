@@ -40,6 +40,7 @@ from app.modules.intelligence.models import (
     ModelRegistry,
     ModelVersion,
 )
+from app.modules.model_governance.models import ModelGovernance, ModelGovernanceEvent, ModelIssue
 from app.modules.p2p.models import (
     ApprovalRecord,
     Employee,
@@ -77,6 +78,9 @@ from app.modules.system.models import (
 
 __all__ = [
     "Base",
+    "ModelGovernance",
+    "ModelGovernanceEvent",
+    "ModelIssue",
     "AnomalyScoringRun",
     "AnomalyReview",
     "IngestionUpload",

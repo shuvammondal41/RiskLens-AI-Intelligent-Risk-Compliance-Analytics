@@ -36,7 +36,7 @@ where = ["backend", "."]
 include = ["app*", "data_generation*", "ml*", "rag*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/backend", "tests/data_generation", "tests/controls", "tests/governance", "tests/ml", "tests/erm", "tests/audit", "tests/security", "tests/rag", "tests/test_env_setup.py", "tests/test_schema_source.py"]
+testpaths = ["tests/model_governance", "tests/backend", "tests/data_generation", "tests/controls", "tests/governance", "tests/ml", "tests/erm", "tests/audit", "tests/security", "tests/rag", "tests/test_env_setup.py", "tests/test_schema_source.py"]
 pythonpath = ["backend"]
 markers = ["integration: requires a migrated PostgreSQL/pgvector database"]
 

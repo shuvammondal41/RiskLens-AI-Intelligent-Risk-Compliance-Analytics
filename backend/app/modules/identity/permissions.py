@@ -119,6 +119,25 @@ ROUTE_ROLES = {
 }
 
 
+# Model governance remains department-scoped; viewers have no policy/model source access.
+for _method, _suffix, _roles in (
+    ("GET", "/models", ("admin", "analyst", "auditor")),
+    ("GET", "/models/{model_id}/versions", ("admin", "analyst", "auditor")),
+    ("GET", "/versions/{version_id}/card", ("admin", "analyst", "auditor")),
+    ("POST", "/versions/{version_id}/enrollment", ("admin", "analyst")),
+    ("PUT", "/versions/{version_id}/card", ("admin", "analyst")),
+    ("POST", "/versions/{version_id}/actions", ("admin", "analyst", "auditor")),
+    ("GET", "/versions/{version_id}/evaluations", ("admin", "analyst", "auditor")),
+    ("GET", "/versions/{version_id}/drift", ("admin", "analyst", "auditor")),
+    ("POST", "/versions/{version_id}/drift", ("admin", "analyst")),
+    ("GET", "/versions/{version_id}/approvals", ("admin", "analyst", "auditor")),
+    ("GET", "/versions/{version_id}/risks", ("admin", "analyst", "auditor")),
+    ("POST", "/versions/{version_id}/risks", ("admin", "analyst", "auditor")),
+    ("POST", "/versions/{version_id}/risks/{issue_id}/actions", ("admin", "analyst", "auditor")),
+):
+    ROUTE_ROLES[_method, "/api/v1/model-governance" + _suffix] = _roles
+
+
 def authorize_route(role: str, method: str, path: str) -> None:
     if role not in ROUTE_ROLES.get((method, path), ()):
         raise PermissionError("Route permission denied")

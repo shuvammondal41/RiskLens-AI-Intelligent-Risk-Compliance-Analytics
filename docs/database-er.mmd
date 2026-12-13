@@ -169,3 +169,12 @@ erDiagram
     COPILOT_CONVERSATIONS ||--o{ COPILOT_TURNS : conversation_id
     COPILOT_TURNS ||--o{ COPILOT_TURN_SOURCES : turn_id
     DOCUMENT_CHUNKS ||--o{ COPILOT_TURN_SOURCES : document_id_chunk_id
+    model_versions ||--o{ model_governance : "model_version_id"
+    users ||--o{ model_governance : "owner_id"
+    departments ||--o{ model_governance : "department_id"
+    model_governance ||--o{ model_governance_events : "governance_id"
+    users ||--o{ model_governance_events : "actor_id"
+    model_governance ||--o{ model_issues : "governance_id"
+    users ||--o{ model_issues : "owner_id"
+    users ||--o{ model_issues : "opened_by_id"
+    users ||--o{ model_issues : "closed_by_id"
