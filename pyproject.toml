@@ -51,6 +51,7 @@ select = ["E", "F", "I", "UP", "B"]
 known-first-party = ["app"]
 
 [tool.mypy]
+plugins = ["pydantic.mypy"]
 python_version = "3.12"
 mypy_path = "backend"
 packages = ["app"]
@@ -58,4 +59,13 @@ strict = true
 
 [[tool.mypy.overrides]]
 module = ["pgvector.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_typed = true
+
+# These installed scientific libraries do not ship PEP 561 typing metadata.
+# Only their import boundaries are untyped; application strict checking remains enabled.
+[[tool.mypy.overrides]]
+module = ["shap", "joblib", "sklearn.ensemble", "sklearn.neighbors"]
 ignore_missing_imports = true

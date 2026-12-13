@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from app.modules.findings.workflow import domain, files
@@ -14,12 +15,12 @@ from app.modules.risk.controls.engine import Scope, Snapshot, execute
 from app.modules.risk.controls.registry import REGISTRY
 
 
-def generate(seed: int = 42) -> dict:
+def generate(seed: int = 42) -> dict[str, Any]:
     def identifier(key: str) -> str:
         return str(uuid5(NAMESPACE_URL, f"risklens:audit-sample:{seed}:{key}"))
 
     department = identifier("department")
-    invoices = [
+    invoices: list[dict[str, Any]] = [
         {
             "id": identifier(f"invoice-{i}"),
             "department_id": department,
@@ -33,7 +34,7 @@ def generate(seed: int = 42) -> dict:
         }
         for i in range(3)
     ]
-    source = {
+    source: dict[str, list[dict[str, Any]]] = {
         "invoices": invoices,
         "purchase_orders": [
             {

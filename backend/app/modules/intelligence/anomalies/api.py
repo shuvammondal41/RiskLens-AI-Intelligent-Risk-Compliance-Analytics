@@ -89,7 +89,7 @@ def results(run_id: UUID, actor: Actor = PRINCIPAL, session: Session = SESSION) 
             models.AnomalyReview.id.desc(),
         )
     ).all()
-    latest = {}
+    latest: dict[str, str] = {}
     for review in reviews:
         latest.setdefault(str(review.invoice_id), review.decision)
     if run.status == "succeeded":

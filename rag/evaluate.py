@@ -92,12 +92,58 @@ def evaluate() -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument(
+        "--output",
+        type=Path,
+        help="Legacy 30-question document-hit JSON; retained for compatibility",
+    )
+    output.add_argument("--output-dir", type=Path, help="New exclusive benchmark report directory")
+    parser.add_argument("--split", choices=("development", "final"), default="development")
+    parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--ks", default="1,3,6")
+    parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--warmups", type=int, default=1)
+    parser.add_argument(
+        "--responses", type=Path, help="Optional hash-bound operator-supplied generated responses"
+    )
+    parser.add_argument(
+        "--reviews", type=Path, help="Optional bound human-review rubric; never an LLM judge"
+    )
     args = parser.parse_args()
-    result = evaluate()
-    with args.output.open("x") as stream:
-        json.dump(result, stream, indent=2)
-    print(json.dumps({k: v for k, v in result.items() if k != "cases"}))
+    if args.output_dir:
+        from rag.benchmark import DEFAULT_BENCHMARK, load
+        from rag.evaluation import evaluate as run_benchmark
+        from rag.evaluation import export
+
+        try:
+            benchmark = load(args.benchmark or DEFAULT_BENCHMARK, args.split)
+            ks = [int(k) for k in args.ks.split(",")]
+            report = run_benchmark(
+                benchmark, ks, args.repeats, args.warmups, args.responses, args.reviews
+            )
+            export(report, args.output_dir)
+        except (ValueError, KeyError, OSError) as exc:
+            parser.error(str(exc))
+        print(
+            json.dumps(
+                {
+                    "run_identity": report["run_identity"],
+                    "split": args.split,
+                    "questions": report["questions"],
+                    "external_calls": report["external_calls_executed"],
+                    "metrics": report["metrics"],
+                },
+                indent=2,
+            )
+        )
+    else:
+        if args.responses or args.reviews or args.benchmark or args.split != "development":
+            parser.error("Benchmark, split and response/review options require --output-dir")
+        result = evaluate()
+        with args.output.open("x") as stream:
+            json.dump(result, stream, indent=2)
+        print(json.dumps({k: v for k, v in result.items() if k != "cases"}))
 
 
 if __name__ == "__main__":

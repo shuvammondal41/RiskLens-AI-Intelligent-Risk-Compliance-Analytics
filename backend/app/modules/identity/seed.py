@@ -8,6 +8,7 @@ import secrets
 from pathlib import Path
 from uuid import uuid4
 
+from pydantic import SecretStr
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -105,7 +106,7 @@ def main() -> None:
                 password = getpass.getpass("New administrator password (15–128 characters): ")
                 if password != getpass.getpass("Repeat password: "):
                     raise ValueError("Passwords differ")
-                body = LoginRequest(email=args.email, password=password)
+                body = LoginRequest(email=args.email, password=SecretStr(password))
                 user = User(
                     id=uuid4(),
                     email=body.email,

@@ -17,8 +17,8 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 653 available Python cases passed, 5 skipped; backend/API/DB tests blocked; 14 frontend cases passed |
-| RAG evaluation questions | 30 | 30 offline lexical cases executed; no generated-answer evaluation |
+| Automated tests | 50 or more | 676 available Python cases passed, 5 skipped; backend/API/DB tests blocked; 14 frontend cases passed |
+| RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
 
@@ -126,3 +126,7 @@ Choose either new-file creation or the existing-file upgrade; do not run both bl
 Open `/copilot` after signing in to research authorized policies, select versions/tasks and inspect source excerpts. Offline mode is the default and explicitly returns retrieved excerpts rather than generated conclusions. External Gemini/OpenAI operation requires server-side configuration, request consent and approved non-restricted documents. No provider keys or successful AI responses are embedded in the frontend.
 
 [Architecture, API, secure upload/indexing walkthrough and original-policy seed](COMPLIANCE_COPILOT.md) · [Actual verification and limits](docs/verification-copilot.md). Ten original synthetic policies are in data/policies/. Run `PYTHONPATH=backend .venv/bin/python -m rag.demo --question 'What purchase order approval is required?' --output reports/generated/my-demo.json` for a real local retrieval-only demonstration without a backend, database or API key. Full backend/PDF/provider/migration/type-check acceptance remains open.
+
+## Compliance Copilot benchmark
+
+[RAG_EVALUATION.md](RAG_EVALUATION.md) contains executable commands, exact-source annotations, metric definitions, measured results and the human-review rubric. The final offline run measured macro recall@6 82.67% and fixed-slot precision@6 24%; prompt-input blocking was 1/2. Generated-answer quality remains unmeasured; no external model was called.

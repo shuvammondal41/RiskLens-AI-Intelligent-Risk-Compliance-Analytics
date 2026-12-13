@@ -12,7 +12,7 @@ class Control:
     severity: str = "high"
     conclusion: str = "policy_violation"
     parameters: dict[str, Any] = field(default_factory=dict)
-    version: int = 2
+    version: int = 3
     classification: str = "Automated application / financial monitoring"
     operation: str = "detective"
     implementation: str = "Python Decimal rules over indexed PostgreSQL snapshot rows"
@@ -26,7 +26,7 @@ class Control:
         return asdict(self)
 
 
-_ROWS = [
+_ROWS: list[tuple[str, str, str, str, str, dict[str, Any]]] = [
     (
         "Duplicate invoice detection",
         "Pay each obligation once",

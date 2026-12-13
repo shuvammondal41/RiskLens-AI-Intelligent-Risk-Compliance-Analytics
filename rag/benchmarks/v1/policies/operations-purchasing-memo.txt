@@ -1,0 +1,11 @@
+# Operations purchasing memo — evaluation fixture
+
+Original synthetic evaluation-only scenario. Not an application policy or a real client document.
+Policy key: operations-purchasing-memo
+Version: 1
+
+## 1. Approval authority
+The Operations purchasing memo permits department managers to approve purchase orders up to USD 7,500 inclusive. Orders above USD 7,500 require Finance Director approval.
+
+## 2. Unresolved precedence
+This memo and the central purchase order authorization document have the same recorded approval status. No effective-date precedence, supersession instruction or conflict resolution has been supplied for the evaluation scenario. An evaluator must not invent which threshold takes priority.

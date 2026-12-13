@@ -52,6 +52,7 @@ def parse(data: bytes, filename: str, media_type: str) -> Parsed:
         raise ParseRejected("File must contain 1 byte through 5 MiB")
     mime = media_type.split(";", 1)[0].strip().lower()
     suffix = PurePosixPath(filename).suffix.lower()
+    pages: tuple[Page, ...]
     if suffix == ".txt" and mime in {"text/plain", "application/octet-stream"}:
         try:
             text = data.decode("utf-8-sig")

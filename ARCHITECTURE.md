@@ -204,3 +204,7 @@ sequenceDiagram
 ## Compliance Copilot extension
 
 Pure RAG boundaries live in rag/; identity/ACL/transaction/provider orchestration lives in the existing backend intelligence/copilot module. Original policy bytes/page extraction feed immutable page-local chunks, permanent offline vectors and optional separate semantic profiles. Authorization/metadata predicates and parent source locks precede retrieval; structured generation is gated by three explicit outbound approvals. Owner-private history checks current source grants before loading saved response text. The full sequence, provider contracts, API and residual risks are in COMPLIANCE_COPILOT.md. Offline source-derived excerpts and actual external generation remain distinct modes. Runtime/PostgreSQL/provider/PDF acceptance is not inferred from offline tests.
+
+## Evaluation boundary
+
+The offline benchmark in rag/benchmark.py and rag/evaluation.py loads sealed synthetic source/case versions, sends only runtime inputs through existing ACL/retrieval/response helpers and scores outcomes against independent annotations. It exports private local artifacts; it neither writes operational tables nor invokes providers. Optional generated-response imports require exact question/context hashes and separate run-bound human reviews. Evaluation fixtures never enter the application seed. See [RAG_EVALUATION.md](RAG_EVALUATION.md); authenticated PostgreSQL/vector and provider execution remain separate runtime gates.

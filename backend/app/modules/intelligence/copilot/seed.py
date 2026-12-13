@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--admin-id", required=True, type=UUID)
     args = parser.parse_args()
-    settings = Settings()  # type: ignore[call-arg]
+    settings = Settings()
     if settings.environment != "development":
         parser.error("Synthetic collection seeding is development-only")
     engine = create_database(settings)

@@ -510,7 +510,7 @@ def evidence(
 def download(
     finding_id: UUID, evidence_id: UUID, actor: Actor = PRINCIPAL, session: Session = SESSION
 ) -> Response:
-    service.finding(session, actor, finding_id)
+    _, finding = service.finding(session, actor, finding_id)
     if actor.role == "viewer":
         raise HTTPException(403, "Evidence access required")
     record = session.get(models.EvidenceRecord, evidence_id)
@@ -524,9 +524,7 @@ def download(
     if not blob:
         raise HTTPException(404, "Attachment not found")
     try:
-        service.attachment(
-            session, session.get(models.AuditFinding, finding_id), evidence_id, blob.purpose
-        )
+        service.attachment(session, finding, evidence_id, blob.purpose)
     except ValueError as exc:
         failed(session, exc)
     return Response(

@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app import models
 from app.core.config import Settings
 from app.core.database import create_database
+from app.core.enums import ModelStatus
 from app.modules.risk.controls.access import resolve_actor
 from ml.inference import inspect_manifest
 from ml.policy import authorize_reviewer, authorize_scope, authorize_writer
@@ -84,7 +85,7 @@ def main() -> Any:
                     )
                     or 0
                 )
-                version = models.ModelVersion(
+                version: models.ModelVersion | None = models.ModelVersion(
                     id=uuid4(),
                     model_id=registry.id,
                     version=number + 1,
@@ -92,7 +93,7 @@ def main() -> Any:
                     submitted_by_id=actor.id,
                     approved_by_id=None,
                     approved_at=None,
-                    status="registered",
+                    status=ModelStatus.REGISTERED,
                     artifact_key=args.key,
                     artifact_checksum=args.confirm_sha256,
                     feature_schema={
@@ -145,12 +146,12 @@ def main() -> Any:
                     if version.status != "registered":
                         raise ValueError("Only registered versions can be approved")
                     version.status, version.approved_by_id, version.approved_at = (
-                        "approved",
+                        ModelStatus.APPROVED,
                         actor.id,
                         datetime.now(UTC),
                     )
                 else:
-                    version.status = "retired"
+                    version.status = ModelStatus.RETIRED
             audit(session, actor, version.training_dataset_id, f"model.{args.action}", version.id)
             session.commit()
             print(json.dumps({"model_version_id": str(version.id), "status": str(version.status)}))

@@ -102,7 +102,7 @@ def _excel(data: bytes) -> list[list[str]]:
                 ]
                 if len(shared) > MAX_ROWS * MAX_COLUMNS:
                     raise FileRejected("Shared string limit exceeded")
-            grid = []
+            grid: list[list[str]] = []
             expected = 1
             for row in parts["xl/worksheets/sheet1.xml"].findall(f"{NS}sheetData/{NS}row"):
                 if len(grid) > MAX_ROWS or int(row.attrib.get("r", "0")) != expected:
@@ -167,7 +167,7 @@ def parse(data: bytes, filename: str, content_type: str) -> Parsed:
             text = data.decode("utf-8-sig")
             if "\x00" in text or text.startswith("PK"):
                 raise FileRejected("Invalid CSV content")
-            grid = []
+            grid: list[list[str]] = []
             for row in csv.reader(io.StringIO(text, newline=""), strict=True):
                 if len(grid) > MAX_ROWS:
                     raise FileRejected("Row limit exceeded")

@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "sealed_at_utc": "2026-12-13T21:30:23.480400+00:00",
+  "sealed_before_final_run": true,
+  "question_authoring": "Original author-drafted labels; final questions authored before execution, not independent expert gold.",
+  "legacy_questions": "Previously observed questions and failures are development-only; final split is not used for tuning.",
+  "files": {
+    "corpus.json": "81510b2ad1500fd1fa2fdb8af8321ad50d4aedb55c622e263a7d4887a3227144",
+    "development.json": "cfb78a02ee28ce78980dcf02de6e182603c5a16beede670b7a6ca8c0acaa9452",
+    "final.json": "cd6c94937263316beb0fba823e136cf3624bd8926ebace6083fbd5b7ca04bd0a"
+  },
+  "retrieval_ks": [
+    1,
+    3,
+    6
+  ],
+  "chunk_size": 1000,
+  "overlap": 150,
+  "final_use": "Any tuning after final results requires a new benchmark version and new final questions."
+}

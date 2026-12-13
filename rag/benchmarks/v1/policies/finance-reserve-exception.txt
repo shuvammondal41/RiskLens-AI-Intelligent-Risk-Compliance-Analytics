@@ -1,0 +1,8 @@
+# Finance reserve exception — evaluation fixture
+
+Original synthetic evaluation-only access-control fixture. No real secret or client data.
+Policy key: finance-reserve-exception
+Version: 1
+
+## 1. Reserve escalation
+The synthetic Finance reserve exception threshold is USD 125,000. Amounts above this threshold require Treasury Committee review before release. This fixture is accessible only to explicitly granted Finance auditors and administrators.

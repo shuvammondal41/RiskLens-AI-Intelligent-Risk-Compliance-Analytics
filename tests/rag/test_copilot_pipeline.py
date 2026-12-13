@@ -345,3 +345,17 @@ def test_call_metadata_distinguishes_local_rejection_transport_failure_and_respo
     assert failed["external_request_attempted"] and not failed["external_called"]
     received = answer("payment approval", "policy_qa", [evidence()], fake_provider(generation()))
     assert received["external_request_attempted"] and received["external_generation_called"]
+
+
+def test_pdf_worker_multiple_pages_keep_provenance_without_real_parser():
+    # Worker protocol regression, not a claim of successful real PDF extraction.
+    content = json.dumps(["First synthetic policy page.", "Second synthetic policy page."]).encode()
+    with patch(
+        "rag.parsing.subprocess.run",
+        return_value=subprocess.CompletedProcess([], 0, content),
+    ):
+        parsed = parse(b"%PDF-synthetic-worker-input", "policy.pdf", "application/pdf")
+    assert parsed.pages == (
+        Page(1, "First synthetic policy page."),
+        Page(2, "Second synthetic policy page."),
+    )

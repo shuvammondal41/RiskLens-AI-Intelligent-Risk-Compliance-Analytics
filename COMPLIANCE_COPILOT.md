@@ -140,3 +140,7 @@ Outputs are exclusive files; choose a fresh path rather than overwriting retaine
 ## Remaining release gates
 
 Run real PDF fixtures, clean PostgreSQL migration/rollback/metadata parity, runtime grants, ACL/owner isolation/revocation races, vector profile/precision behavior, failed-audit rollback, authenticated HTTP, provider live contracts/failure/load tests, dependency/secret scans, mypy and browser E2E. Existing type-check acceptance remains unresolved. General quotas, retention/erasure procedures, malware scanning, isolated PDF sandboxing, scanned-document OCR, calibrated retrieval thresholds, a larger independently judged RAG evaluation and provider data governance remain outside current acceptance. No real-client use or production assurance is claimed.
+
+## Reproducible split evaluation
+
+[RAG_EVALUATION.md](RAG_EVALUATION.md) documents the new sealed 64-question benchmark (32 development / 32 final), exact source annotations, span/citation/guard metrics, local timing, safe JSON/CSV/Markdown exports and human-review rubric. Run `PYTHONPATH=backend .venv/bin/python -m rag.evaluate --split development --output-dir reports/generated/my-split-evaluation` with a new output directory. The earlier 30-case `--output` document-hit evaluator remains historical and compatible. Generated-answer metrics are unmeasured; final guard blocking was 1/2, so this benchmark does not establish production safety.

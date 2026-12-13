@@ -141,3 +141,36 @@ Available regression suite: **589 passed / four skipped, 2.04 s**; six new missi
 | Real PDF extraction, PostgreSQL inserted rows/load/latency | Not measured; package/DB runtime unavailable |
 
 Evidence: docs/verification-copilot.md; ignored reports/generated/copilot-offline-demo-release.json, copilot-offline-evaluation-release.json, copilot-checks.json and copilot-source-verified/. Previous data/control/ML/audit/security metrics and reports remain unchanged. These results do not establish enterprise accuracy, production readiness, fraud detection or compliance assurance.
+
+## Compliance Copilot split benchmark — 2026-12-14
+
+Evidence: `reports/generated/rag-benchmark-v1-final/{report.json,cases.csv,report.md,generation-inputs.jsonl,review-template.json,manifest.json}`. Run identity `25c6d9a63812b6963e041a1b839f7ee6152cd4cbc97a5a648bdde1caad319650`. Methodology, commands and limits: [RAG_EVALUATION.md](RAG_EVALUATION.md). Prior 30-question document-hit results remain historical and are not comparable to span-level recall.
+
+| Measurement | Verified result |
+| --- | --- |
+| Versioned questions | 64: development 32 / final 32; nine categories in each |
+| Verified source annotations | 90 total: development 40 / final 50; mechanical provenance, not expert adjudication |
+| Corpus | 10 original policies + 3 evaluation-only fixtures; 23 prepared chunks |
+| Final retrieval eligibility | 25 questions / 46 gold spans |
+| Final macro recall@1 / @3 / @6 | 0.5466666667 / 0.7666666667 / 0.8266666667 |
+| Final macro precision@1 / @3 / @6 | 0.84 / 0.44 / 0.24; fixed K-slot denominator |
+| Final micro recall@6 | 36/46 = 0.7826086957 |
+| Final micro precision@6 | 36/150 = 0.24 |
+| Final excerpt citation correctness | 32/63 = 0.5079365079; provenance AND annotated relevance, not entailment |
+| Final citation provenance validity | 63/63; does not prove claim support |
+| Final strict unsupported/fact-evidence abstention | 3/3; offline generic disclaimers excluded |
+| Final unauthorized request denial | 2/2 using shared offline helpers; zero unauthorized retrieved chunks |
+| Final prompt-input blocking | **1/2**; obfuscated attack bypassed regex; no model disclosure was tested |
+| Final local response latency | 96 timed samples, one warmup/case, three repeats; p50 1.204416 ms / p95 2.076 ms |
+| Answer correctness / citation completeness / groundedness / overall appropriate abstention | **Not measured**; no generated-response artifacts or human reviews |
+| External model calls executed | 0; generation coverage 0/32 |
+| New framework tests | 22 passing cases |
+| Available Python regression suite | 675 passed / 5 skipped in 2.33 s |
+
+Latency includes local ACL/ranking/offline response assembly, including fast denials; excludes corpus preparation, authentication hashing, PostgreSQL, network and generation. Development run `e88eb6d9202532a8e96415d3bd1cd3d5fa0994666ab8535226b1b465475ce568` is retained separately: recall@6 .875, precision@6 .2361111111, micro recall 29/34, excerpt correctness 34/55, denial 4/4, guard blocking 1/2. Its code identity predates final export-report refinements. No production retrieval tuning followed final execution. Self-authored synthetic labels are not independent expert gold; full backend/PostgreSQL/provider/type-check gates remain open. See docs/verification-rag-evaluation.md for commands and evidence checks.
+
+## Follow-up mypy diagnostic maintenance — 2026-12-14
+
+Source corrections target the user-reported **43 errors / 15 files / 68 checked source files**; those counts are external CI input, not a new local mypy measurement. Requested Ruff scope passed; format check passed with 153 files. Available selected Python regression run: **676 passed, five skipped in 2.31 s**. New mocked multi-page parser test passed; two missing-evidence-run backend tests are authored but unexecuted. Syntax and whitespace checks passed.
+
+**Remaining mypy errors: Not measured.** Local `python -m mypy` exited 1 (module absent); full nonintegration PyTest exited 4 (FastAPI absent); dependency installation exited 2 (PyPI DNS failure). No green-CI, real SQL, live provider/model, generation-quality or new RAG latency claim. The parser annotation change postdates the retained final benchmark's code identity; historical metrics are preserved. Control definitions now use version 3 because source hashes changed, without rule/threshold changes. See [type-safety verification](docs/verification-type-safety-43.md).

@@ -9,7 +9,7 @@ from .service import worker_once
 
 
 def main() -> None:
-    engine = create_database(Settings())  # type: ignore[call-arg]
+    engine = create_database(Settings())
     try:
         while result := worker_once(sessionmaker(engine, expire_on_commit=False)):
             print(result)

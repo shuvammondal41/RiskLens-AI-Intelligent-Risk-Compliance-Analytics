@@ -36,7 +36,9 @@ def evaluate(
     snapshot: Snapshot, results: list[Result], labels: list[dict[str, Any]]
 ) -> dict[str, Any]:
     """Invoice-level projection; extra detections are provisional FPs, not adjudicated errors."""
-    by_po, by_vendor, by_payment = {}, {}, {}
+    by_po: dict[str, set[str]] = {}
+    by_vendor: dict[str, set[str]] = {}
+    by_payment: dict[str, set[str]] = {}
     universe = {str(i["id"]) for i in snapshot.eligible("invoices")}
     for i in snapshot.eligible("invoices"):
         by_po.setdefault(str(i.get("purchase_order_id")), set()).add(str(i["id"]))
@@ -45,7 +47,7 @@ def evaluate(
         by_payment.setdefault(str(a["payment_id"]), set()).add(str(a["invoice_id"]))
     metrics = {}
     for result in results:
-        predictions = set()
+        predictions: set[str] = set()
         for exception in result.exceptions:
             table, rid = exception["target_table"], exception["target_id"]
             predictions |= (

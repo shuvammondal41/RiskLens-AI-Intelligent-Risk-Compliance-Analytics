@@ -436,25 +436,27 @@ def link_evidence(
         violation = session.get(models.ControlViolation, data["violation_id"])
         if not violation or violation.dataset_id != risk.dataset_id:
             raise PermissionError("Control violation not accessible")
-        run = session.get(models.ControlExecutionRun, violation.run_id)
-        allowed_run(actor, run)
-        if run.parameters["scope"].get("department_id") != str(risk.department_id):
+        control_run = session.get(models.ControlExecutionRun, violation.run_id)
+        if control_run is None:
+            raise PermissionError("Control run not accessible")
+        allowed_run(actor, control_run)
+        if control_run.parameters["scope"].get("department_id") != str(risk.department_id):
             raise PermissionError("Risk links require department-scoped evidence")
         snapshot.update(
-            violation_id=str(violation.id), run_id=str(run.id), evidence=violation.evidence
+            violation_id=str(violation.id), run_id=str(control_run.id), evidence=violation.evidence
         )
     elif kind == "anomaly":
-        run = session.get(models.AnomalyScoringRun, data["anomaly_run_id"])
-        if run is None:
+        anomaly_run = session.get(models.AnomalyScoringRun, data["anomaly_run_id"])
+        if anomaly_run is None:
             raise PermissionError("Department anomaly run not accessible")
         captured = anomaly_evidence(
             {
-                "id": str(run.id),
-                "dataset_id": str(run.dataset_id),
-                "department_id": str(run.department_id),
-                "status": run.status,
-                "result": run.result,
-                "model_version_id": str(run.model_version_id),
+                "id": str(anomaly_run.id),
+                "dataset_id": str(anomaly_run.dataset_id),
+                "department_id": str(anomaly_run.department_id),
+                "status": anomaly_run.status,
+                "result": anomaly_run.result,
+                "model_version_id": str(anomaly_run.model_version_id),
             },
             str(risk.dataset_id),
             str(risk.department_id),

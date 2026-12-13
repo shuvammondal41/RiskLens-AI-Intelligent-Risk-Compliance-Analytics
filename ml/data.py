@@ -69,7 +69,8 @@ def targets_and_groups(tables: Any, invoices: Any, labels: Any) -> Any:
         )
     for members in duplicates.values():
         join(members)
-    positive, recipes = set(), defaultdict(set)
+    positive: set[str] = set()
+    recipes: defaultdict[str, set[str]] = defaultdict(set)
     unsupported = set()
     for label in labels:
         related = index[label["entity_table"], str(label["entity_id"])]
@@ -93,7 +94,7 @@ def split(invoices: Any, groups: Any, train_end: date, validation_end: date) -> 
         0 if r["invoice_date"] <= train_end else 1 if r["invoice_date"] <= validation_end else 2
         for r in invoices
     ]
-    first = {}
+    first: dict[str, int] = {}
     for group, partition in zip(groups, assigned, strict=True):
         first[group] = min(partition, first.get(group, partition))
     masks = [

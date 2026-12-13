@@ -86,9 +86,12 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
                 events.append((when, "approval", iid))
     events.sort()
     cursor = 0
-    vendor_history, department_history = {}, {}
-    recent = defaultdict(deque)
-    last, payment_history, approval_history = {}, {}, {}
+    vendor_history: dict[str, tuple[int, Decimal]] = {}
+    department_history: dict[str, tuple[int, Decimal]] = {}
+    recent: defaultdict[str, deque[datetime]] = defaultdict(deque)
+    last: dict[str, datetime] = {}
+    payment_history: dict[str, tuple[int, Decimal]] = {}
+    approval_history: dict[str, tuple[int, Decimal]] = {}
     output = []
 
     def update(store: Any, key: Any, value: Any) -> Any:
@@ -99,8 +102,8 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
         count, total = store.get(key, (0, Decimal(0)))
         return total / count if count else None
 
-    for when, daily in groupby(invoices, arrival):
-        daily = list(daily)
+    for when, daily_rows in groupby(invoices, arrival):
+        daily = list(daily_rows)
         while cursor < len(events) and events[cursor][0] < when:
             event_time, kind, iid = events[cursor]
             source = by_id[iid]

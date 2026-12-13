@@ -125,7 +125,7 @@ def train(
     observation_end = date.fromisoformat(
         meta.get("config", {}).get("end", str(max(r["invoice_date"] for r in invoices)))
     )
-    latest = {}
+    latest: dict[str, date] = {}
     payment_times = {
         str(r["id"]): stamp(r["executed_at"]).date() for r in tables.get("payments", [])
     }
@@ -206,7 +206,7 @@ def train(
         "models": {},
         "mlflow": "not_requested",
     }
-    models = {"baseline": None}
+    models: dict[str, Any] = {"baseline": None}
     blocked = []
     if not baseline_only:
         for name in ("isolation_forest", "lof", "xgboost"):

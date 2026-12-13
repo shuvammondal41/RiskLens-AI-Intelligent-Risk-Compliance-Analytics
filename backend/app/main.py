@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    config = settings if settings is not None else Settings()  # type: ignore[call-arg]
+    config = settings if settings is not None else Settings()
     configure_logging(config.log_level)
 
     @asynccontextmanager

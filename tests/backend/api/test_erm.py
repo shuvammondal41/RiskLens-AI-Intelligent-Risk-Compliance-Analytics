@@ -76,3 +76,29 @@ def test_viewer_cannot_create_policies(client):
     client.app.dependency_overrides[get_session] = lambda: MagicMock()
     client.app.dependency_overrides[principal] = lambda: Actor(uuid4(), "viewer", uuid4())
     assert client.post("/api/v1/risk-policies", json={"configuration": {}}).status_code == 403
+
+
+@pytest.mark.parametrize("kind", ["control", "anomaly"])
+def test_missing_evidence_run_fails_before_link_or_audit_write(monkeypatch, kind):
+    from types import SimpleNamespace
+
+    from app.modules.risk.erm import service
+
+    session = MagicMock()
+    risk = SimpleNamespace(dataset_id=uuid4(), department_id=uuid4())
+    actor = Actor(uuid4(), "analyst", risk.department_id)
+    monkeypatch.setattr(service, "context", lambda *args: (None, None))
+    monkeypatch.setattr(service, "transition", lambda *args: None)
+    monkeypatch.setattr(service, "evidence_ids", lambda *args: [])
+    data = {"kind": kind, "description": "Synthetic source verification"}
+    if kind == "control":
+        data["violation_id"] = uuid4()
+        violation = SimpleNamespace(dataset_id=risk.dataset_id, run_id=uuid4())
+        session.get.side_effect = [violation, None]
+    else:
+        data.update(anomaly_run_id=uuid4(), invoice_id=uuid4())
+        session.get.return_value = None
+    with pytest.raises(PermissionError, match="run not accessible"):
+        service.link_evidence(session, actor, risk, data, uuid4())
+    session.add.assert_not_called()
+    session.flush.assert_not_called()

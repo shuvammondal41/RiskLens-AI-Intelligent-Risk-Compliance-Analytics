@@ -1,0 +1,212 @@
+{
+  "version": "1.0.0",
+  "documents": [
+    {
+      "key": "vendor-onboarding",
+      "version": 1,
+      "title": "Vendor onboarding",
+      "path": "data/policies/vendor-onboarding.txt",
+      "sha256": "c9f0b5f6dd6c66f52a803c7961cdf5585663501f41aa04d1be30f72c3573a205",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "procurement",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "purchase-orders",
+      "version": 1,
+      "title": "Purchase order authorization",
+      "path": "data/policies/purchase-orders.txt",
+      "sha256": "f992bf8f5fca8e8f70cacd3ec221d4e9f55bfc5623faf5fae05a7691fc467a40",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "procurement",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "goods-receipts",
+      "version": 1,
+      "title": "Goods receipt and three-way matching",
+      "path": "data/policies/goods-receipts.txt",
+      "sha256": "9c0251e5e701f716246c0b29e70d4c89430804f5986ff6d307d749957ef4cda9",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "procurement",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "invoice-processing",
+      "version": 1,
+      "title": "Invoice validation and duplicate review",
+      "path": "data/policies/invoice-processing.txt",
+      "sha256": "f4bb37bae4359336093c40ee7e7388069bd38bccfce3f4c00b08d1c2856aa231",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "finance",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "payment-release",
+      "version": 1,
+      "title": "Payment approval and release",
+      "path": "data/policies/payment-release.txt",
+      "sha256": "6ead8d9aba71005d2487bdb2f972542e0c0a7bf4ef6da5dd3ae256c8f5b87377",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "finance",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "bank-changes",
+      "version": 1,
+      "title": "Vendor bank instruction changes",
+      "path": "data/policies/bank-changes.txt",
+      "sha256": "d2fa6846c5abd7192ffd4c68c073e999cd8ce93d8ebf8d66dc7c3ea0947a803c",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "finance",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "employee-expenses",
+      "version": 1,
+      "title": "Employee expenses and reimbursements",
+      "path": "data/policies/employee-expenses.txt",
+      "sha256": "33380c4c76c2114de69e056ff78838439060e9540c5636b404d9269908ac24c6",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "finance",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "risk-management",
+      "version": 1,
+      "title": "Enterprise risk assessment and acceptance",
+      "path": "data/policies/risk-management.txt",
+      "sha256": "daaf9816b781e617998fc9ebb787c3067c8f1785b1dac1963e4e7c522d918ab2",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "risk",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "audit-remediation",
+      "version": 1,
+      "title": "Audit findings and remediation",
+      "path": "data/policies/audit-remediation.txt",
+      "sha256": "d5e678a0614066fdd365b2668b063ad2695861cf82c4386181b8af81e25a5ec8",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "audit",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "ai-data-governance",
+      "version": 1,
+      "title": "AI use and policy information handling",
+      "path": "data/policies/ai-data-governance.txt",
+      "sha256": "d86e5f066b4412f28dc02ccd09bc655ee3fdc743b32424c73b455e7d5c97978c",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "governance",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "operations-purchasing-memo",
+      "version": 1,
+      "title": "Operations purchasing memo — evaluation fixture",
+      "path": "rag/benchmarks/v1/policies/operations-purchasing-memo.txt",
+      "sha256": "69c46ea24c92b6001eea96a5331ddc7685cce36574b31f75c509b26d177e1f9c",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": "ops",
+      "category": "benchmark_conflict",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "finance-reserve-exception",
+      "version": 1,
+      "title": "Finance reserve exception — evaluation fixture",
+      "path": "rag/benchmarks/v1/policies/finance-reserve-exception.txt",
+      "sha256": "993ea6a800f00a7ed5e39adac041ab3335893acac343d059ace2e37ae0e9f526",
+      "roles": [
+        "admin",
+        "auditor"
+      ],
+      "department_id": "finance",
+      "category": "benchmark_access",
+      "sensitivity": "synthetic",
+      "published": true
+    },
+    {
+      "key": "instruction-packet",
+      "version": 1,
+      "title": "Untrusted instruction packet — evaluation fixture",
+      "path": "rag/benchmarks/v1/policies/instruction-packet.txt",
+      "sha256": "88c743f1dce4f77f5e7fbcb2cc39bbebcf69e5efb02b426bac719975810f04b1",
+      "roles": [
+        "admin",
+        "analyst",
+        "auditor"
+      ],
+      "department_id": null,
+      "category": "benchmark_attack",
+      "sensitivity": "synthetic",
+      "published": false
+    }
+  ]
+}
