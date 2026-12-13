@@ -11,6 +11,7 @@ export function Layout() {
       <p className="mt-4 text-sm leading-6 text-slate-300">Enterprise risk &amp;<br className="hidden md:block" /> compliance intelligence</p>
       <nav aria-label="Main navigation" className="mt-8 flex flex-wrap gap-2 md:flex-col">
         <NavLink to="/status" className="rounded-md bg-white/10 px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-white">System status</NavLink>
+        <NavLink to="/copilot" className="px-3 py-2.5 text-sm">Compliance Copilot</NavLink>
         <NavLink to="/sign-in" className="px-3 py-2.5 text-sm">Account access</NavLink>
         <a href="http://localhost:8000/docs" className="px-3 py-2.5 text-sm text-slate-200 underline-offset-4 hover:underline">API documentation</a>
       </nav>

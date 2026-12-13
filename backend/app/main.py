@@ -22,6 +22,7 @@ from app.modules.findings.workflow.api import router as audit_router
 from app.modules.governance.api import router as governance_router
 from app.modules.identity.api import router as identity_router
 from app.modules.intelligence.anomalies.api import router as anomalies_router
+from app.modules.intelligence.copilot.api import router as copilot_router
 from app.modules.risk.controls.api import router as controls_router
 from app.modules.risk.erm.api import router as erm_router
 
@@ -82,7 +83,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=400,
                 headers=security_headers(config.environment, request.url.path),
             )
-        if request.url.path.startswith(("/api/v1/auth/", "/api/v1/users")) and request.method in {
+        if (
+            request.url.path.startswith(("/api/v1/auth/", "/api/v1/users"))
+            or (
+                request.url.path.startswith("/api/v1/copilot/")
+                and request.url.path != "/api/v1/copilot/documents"
+            )
+        ) and request.method in {
             "POST",
             "PUT",
         }:
@@ -137,4 +144,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(anomalies_router)
     app.include_router(erm_router)
     app.include_router(audit_router)
+    app.include_router(copilot_router)
     return app

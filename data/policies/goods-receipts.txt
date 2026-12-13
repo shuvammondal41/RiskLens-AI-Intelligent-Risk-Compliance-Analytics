@@ -1,0 +1,16 @@
+# Goods receipt and three-way matching
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: goods-receipts
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Receipt evidence
+Receiving records quantity, receipt date, receiving employee and the purchase order line for each delivery. Partial deliveries and returns use separate dated receipt records. The original delivery record must remain available.
+
+## 2. Matching
+Accounts Payable compares purchase order lines, net receipts and invoice lines before payment release. Quantity differences greater than 0.000001 units or price differences greater than USD 0.01 per matched line require documented resolution. Currency mismatches require an approved conversion basis; do not assume parity.
+
+## 3. Unresolved differences
+Unresolved match failures remain on hold. The receiving employee and Procurement provide evidence of the correction. A missing receipt is not sufficient evidence that goods were never delivered.
+

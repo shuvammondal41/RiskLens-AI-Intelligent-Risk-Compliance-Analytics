@@ -1,6 +1,6 @@
 # Data dictionary
 
-Source schema definition for revisions 0002–0010. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
+Source schema definition for revisions 0002–0011. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
 
 Money is NUMERIC(20,4); quantity/unit price NUMERIC(20,6). No currency field is floating point. FK and JSON values are synthetic or approved nonsecret data. All FK deletes RESTRICT. ORM relationships are view-only navigation; write FK IDs explicitly.
 
@@ -1204,3 +1204,23 @@ Authentication boundary, outside synthetic datasets. `id` UUID PK; `user_id` req
 `id` UUID PK, standard Record timestamps; `bucket_key` unique HMAC-SHA-256 pseudonym including 15-minute window and rate-limit namespace; `attempts` positive integer; indexed `expires_at` UTC. No raw address/email. Atomic PostgreSQL UPSERT, opportunistic expired-window cleanup. No FK: counters deliberately do not reveal account existence.
 
 Identity extension in revision 0010: users.is_demo is a required boolean default false; production login rejects demo identities. Role codes are unchanged; display names match Administrator, Risk Analyst, Internal Auditor and Executive Viewer.
+
+## copilot_embeddings
+
+Revision 0011. Standard UUID PK and UTC Record timestamps. `chunk_id` required indexed FK document_chunks.id / RESTRICT; `profile` VARCHAR(160) identifies provider/model/dimensions, indexed and unique with chunk_id; `embedding_dimensions` integer 64–3072; required pgvector `embedding` has matching dimensions and nonzero norm. Values are finite/normalized in the provider adapter. Append-only to runtime. Exact cosine ranking after authorized document filtering; no unfiltered ANN candidate pool. Original document_chunks.embedding always retains deterministic offline 256-dimensional lexical hashes.
+
+## copilot_conversations
+
+Standard UUID PK/UTC timestamps; `owner_id` required indexed FK users.id / RESTRICT. Only that current user can read history; administrators have no history bypass. Ownership cannot be updated/deleted by runtime; a timestamp-only UPDATE grant supports row locking. The reporting role has no grants. No user-supplied owner assignment, public sharing, title preview or persisted browser conversation cache.
+
+## copilot_turns
+
+Standard UUID PK/UTC timestamps; required indexed `conversation_id` FK copilot_conversations.id / RESTRICT; `question` TEXT, length 1–2000; `task` VARCHAR(40); `retrieval_profile` VARCHAR(160); `response` JSONB object with answer, mode, call metadata, citations/source excerpts, uncertainty, human-review flag and prompt/model versions. Protected user input is retained only here; no prompt/answer in logs. Facts are not appended to later prompts. Append-only runtime; reporting role denied. History is not automatically supplied to the model.
+
+## copilot_turn_sources
+
+Standard UUID PK/UTC timestamps. `turn_id` required indexed FK copilot_turns.id / RESTRICT; required (`document_id`, `chunk_id`) indexed composite FK document_chunks(document_id,id) / RESTRICT. Unique turn/chunk. These immutable bindings cover every retrieved context source, including abstaining/failed generations, so revocation can redact the entire saved turn before history is returned. View-only relationships navigate turn and chunk. No grant to reporting role.
+
+Revision 0011 extends compliance_documents with nullable department FK/index, filename, MIME, original bounded bytes, parser/page/security metadata JSON, category, sensitivity, external_allowed default false and ingestion_version. The context CHECK requires complete v1 metadata; legacy rows stay null and are excluded from copilot retrieval. Restricted documents cannot opt into external processing. content_checksum is the original file SHA-256; content is extracted page text joined by form-feed. Document content/metadata stay immutable; status is the existing mutable column. document_role_access remains the normalized mutable role grant table; ACL service serializes grants through the parent document lock.
+
+Document chunks add page_number, section, char_start/char_end (page-local Unicode character offsets), pair unique(document_id,id) and all-null legacy versus valid new offsets CHECK. SHA-256 covers the exact chunk text. Chunker version and offsets never imply OCR completeness or policy truth. New embedding/history tables use Python onupdate timestamp declarations. Only conversations have a timestamp-only UPDATE grant for row locking; turn/source/embedding data remain append-only.

@@ -1,0 +1,16 @@
+# Enterprise risk assessment and acceptance
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: risk-management
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Scoring
+This illustrative company methodology uses likelihood and impact scales from one to five. Inherent risk equals likelihood multiplied by impact. Residual risk equals inherent risk multiplied by one minus estimated control effectiveness. The result is an ordinal illustration, not a calibrated expected financial loss.
+
+## 2. Appetite and ownership
+Each risk has a department owner, cause, business process, evidence, mitigation and next review date. The illustrative default residual appetite limit is six. Category-specific limits must be approved and versioned. Financial exposure estimates retain their currency and documented estimation basis.
+
+## 3. Acceptance
+An independent Internal Auditor may accept or close a risk only after reviewing a current assessment within appetite. Material context or control changes invalidate prior review freshness. Above-appetite risks require escalation and an explicit mitigation decision, not automatic acceptance.
+

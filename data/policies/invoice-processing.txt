@@ -1,0 +1,16 @@
+# Invoice validation and duplicate review
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: invoice-processing
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Invoice intake
+Accounts Payable records supplier invoice number, vendor, invoice date, currency, line details and purchase order reference. The invoice total must reconcile to net, tax and freight amounts in the stated currency. Invalid records remain in a rejected-record review queue with original source evidence.
+
+## 2. Duplicate checks
+Before release, compare normalized supplier invoice number, vendor, currency and gross amount with prior posted invoices. Potential duplicates require a reviewer to inspect original invoices, credits and delivery evidence. Formatting differences do not justify bypassing the review.
+
+## 3. Disposition
+Document whether the record is a valid separate obligation, a correction or an actual duplicate. Preserve the reviewer and rationale. A duplicate alert does not establish fraud or justify deleting source records.
+

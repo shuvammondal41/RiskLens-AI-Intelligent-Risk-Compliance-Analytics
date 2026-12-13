@@ -39,6 +39,14 @@ class Settings(BaseSettings):
                     raise ValueError("Production database credentials must be strong and unique")
         return self
 
+    rag_provider: Literal["offline", "openai", "gemini"] = "offline"
+    rag_allow_external: bool = False
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    rag_embedding_model: str = ""
+    rag_generation_model: str = ""
+    rag_embedding_dimensions: int = Field(default=768, ge=64, le=3072)
+
     ml_artifact_root: str = "reports/generated/ml-models"
     environment: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

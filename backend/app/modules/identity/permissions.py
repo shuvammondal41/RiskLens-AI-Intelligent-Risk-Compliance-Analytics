@@ -11,6 +11,15 @@ ROLE_NAMES = {
     "viewer": "Executive Viewer",
 }
 ROUTE_ROLES = {
+    ("POST", "/api/v1/copilot/documents"): ("admin",),
+    ("GET", "/api/v1/copilot/documents"): ("admin", "analyst", "auditor"),
+    ("POST", "/api/v1/copilot/documents/{document_id}/index"): ("admin",),
+    ("PUT", "/api/v1/copilot/documents/{document_id}/access"): ("admin",),
+    ("GET", "/api/v1/copilot/documents/{document_id}/source"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/copilot/sources/{chunk_id}"): ("admin", "analyst", "auditor"),
+    ("POST", "/api/v1/copilot/questions"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/copilot/conversations"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/copilot/conversations/{conversation_id}"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/auth/me"): ("admin", "analyst", "auditor", "viewer"),
     ("GET", "/api/v1/users"): ("admin",),
     ("POST", "/api/v1/users"): ("admin",),

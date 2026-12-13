@@ -1,0 +1,16 @@
+# Purchase order authorization
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: purchase-orders
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Purchase order requirement
+A purchase order must be approved before a supplier commitment. The requesting department owns the business need, budget check and documented supplier selection. Invoice processing requires the purchase order reference unless a formally documented exception applies.
+
+## 2. Approval thresholds
+Department managers may approve purchase orders up to USD 5,000 inclusive. Orders above USD 5,000 require Finance Director approval. Orders above USD 50,000 also require Executive approval. The threshold applies to the total committed value, including expected freight and taxes.
+
+## 3. Split purchases
+Dividing one business requirement into smaller orders to avoid approval is prohibited. Similar orders for the same vendor, requester and department within three days require review. Similar timing alone does not prove intentional circumvention.
+

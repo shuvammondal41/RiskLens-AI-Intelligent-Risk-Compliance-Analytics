@@ -1,0 +1,16 @@
+# Audit findings and remediation
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: audit-remediation
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Finding criteria
+A finding records condition, criteria, root cause, consequence, risk rating, supporting evidence, recommendation and responsible owner. When condition evidence is missing, an AI draft must describe the uncertainty rather than inventing an observed failure.
+
+## 2. Lifecycle
+Findings proceed from Draft to Under Review to Approved to Remediation In Progress to Validation to Closed. Assigned auditors author findings. An independent reviewer approves the finding; management signs its own response and owns remediation.
+
+## 3. Closure
+Completion by a task owner is not independent verification. Closure requires verification of every remediation task and fresh closure evidence following the latest verification. Authors, owners and historical remediation contributors cannot act as independent reviewers.
+

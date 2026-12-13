@@ -163,3 +163,9 @@ erDiagram
         integer attempts
         timestamptz expires_at
     }
+    DEPARTMENTS o|--o{ COMPLIANCE_DOCUMENTS : department_id
+    DOCUMENT_CHUNKS ||--o{ COPILOT_EMBEDDINGS : chunk_id
+    USERS ||--o{ COPILOT_CONVERSATIONS : owner_id
+    COPILOT_CONVERSATIONS ||--o{ COPILOT_TURNS : conversation_id
+    COPILOT_TURNS ||--o{ COPILOT_TURN_SOURCES : turn_id
+    DOCUMENT_CHUNKS ||--o{ COPILOT_TURN_SOURCES : document_id_chunk_id

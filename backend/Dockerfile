@@ -7,6 +7,8 @@ COPY docs/database-er.mmd ./docs/database-er.mmd
 COPY backend ./backend
 COPY data_generation ./data_generation
 COPY ml ./ml
+COPY rag ./rag
+COPY data/policies ./data/policies
 COPY tests ./tests
 COPY infra/create_env.py ./infra/create_env.py
 RUN pip install --no-cache-dir '.[dev,data]' \

@@ -1,6 +1,6 @@
 # Database schema
 
-Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
+Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security → `0011` Compliance Copilot. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
 ## Source inventory
 
@@ -10,15 +10,15 @@ Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` r
 | Procurement | 14 | p2p/models.py |
 | Risk and controls | 10 | risk/models.py |
 | Audit | 8 | findings/models.py |
-| AI and compliance | 7 | intelligence/models.py |
+| AI and compliance | 11 | intelligence/models.py |
 | System | 4 | system/models.py |
 | Data governance | 3 | governance/models.py |
 | ML inference extension | 2 | Bounded scoring jobs and independent reviews |
-| Total | **55** | Registered by backend/app/models.py |
+| Total | **59** | Registered by backend/app/models.py |
 
-The frozen schema contains **158 named foreign-key constraints**, 158 view-only ORM associations, **171 explicit B-tree indexes**, **80 unique constraints**, **146 CHECK constraints**, and 55 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+The frozen schema contains **164 named foreign-key constraints**, 164 view-only ORM associations, **178 explicit B-tree indexes**, **83 unique constraints**, **153 CHECK constraints**, and 59 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
 
-Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 158 edges; this compact view omits common dataset/actor references.
+Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 164 edges; this compact view omits common dataset/actor references.
 
 ```mermaid
 erDiagram
@@ -167,3 +167,11 @@ Legacy statuses/context remain unchanged and read-only in new APIs; no historica
 Current model/migration source inventory: **55 tables, 158 foreign-key constraints/relationships, 171 explicit indexes, 80 unique constraints, 146 CHECK constraints**. These are source counts, not evidence of applied PostgreSQL schema. Three new tables separate revocable sessions, refresh-token hash history, and rate counters from P2P/ground-truth data. See DATA_DICTIONARY.md and docs/database-er.mmd. `users.is_demo` has no default password behavior. Existing revisions 0001–0009 are unchanged.
 
 Login counters commit before expensive password verification. Login/refresh lock user then session then refresh record; administration locks its global identity advisory key before target user and session revocation. A reused consumed refresh token revokes its family and commits before returning 401. Role, department, password or activation updates revoke all target sessions in the same transaction as the change and security audit insertion. Requests already authorized in flight may finish; bounded evidence ingestion rechecks after streaming. Cross-department/assignment checks remain in owning domain services. Clean empty downgrade is testable; downgrade refuses session history or demo identities to avoid destroying replay evidence/classification.
+
+## Compliance Copilot extension — revision 0011
+
+Current source: **59 tables / 164 FKs and view-only relationships / 178 explicit indexes / 83 uniques / 153 checks**. Four new immutable embedding/conversation/turn/source-binding tables plus original-document and chunk lineage extensions. Legacy policy rows are not silently marked approved or global; they must be re-ingested as a new version with explicit roles/scope/classification. Existing immutable evidence/source tables and financial schema are unchanged. All prior migrations remain unchanged; 0011 has not been applied here.
+
+Authorized document IDs are selected using role-grant EXISTS plus department, publication, ingestion-version and caller metadata filters. Parent FOR SHARE locks precede vector/context selection and remain through outbound processing/publication; ACL writers lock the same parent FOR UPDATE. Exact pgvector cosine ranking then considers only eligible chunk/profile/dimension rows. No vector ANN index is added to the variable-dimension column. Offline corpus scanning is bounded to 1000 authorized chunks; document selection is capped at 100 with explicit errors instead of silent truncation.
+
+Indexing atomically inserts offline chunks/optional external profile embeddings, publishes document status and appends an audit event. Failure rolls back all derived publication; outbound provider processing cannot be undone. Immutable existing chunk/profile rows make reruns idempotent. Administrator access changes are audited and serialized. Conversation ownership and current document ACLs are checked before history; any revoked source redacts the complete turn. Empty rollback is supported; downgrade refuses copilot-ingested documents, embeddings or conversation history. PostgreSQL execution/concurrency/grant checks remain acceptance gates.

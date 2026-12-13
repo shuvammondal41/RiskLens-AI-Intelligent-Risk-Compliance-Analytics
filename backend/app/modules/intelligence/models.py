@@ -6,11 +6,13 @@ from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -25,7 +27,7 @@ from app.core.enums import DocumentStatus, EvaluationStatus, ModelStatus
 from app.core.model import Record, sql_enum
 
 if TYPE_CHECKING:
-    from app.modules.identity.models import Role, User
+    from app.modules.identity.models import Department, Role, User
     from app.modules.system.models import DatasetGenerationRun
 
 
@@ -41,6 +43,47 @@ class ComplianceDocument(Record, Base):
         CheckConstraint("version > 0", name="version_positive"),
         CheckConstraint("content_checksum ~ '^[0-9a-f]{64}$'", name="content_checksum_sha256"),
         Index("ix_compliance_documents_01", "uploaded_by_id"),
+        ForeignKeyConstraint(
+            ["department_id"],
+            ["departments.id"],
+            name="fk_compliance_documents_department",
+            ondelete="RESTRICT",
+        ),
+        Index("ix_compliance_documents_department", "department_id"),
+        CheckConstraint(
+            (
+                "ingestion_version IS NULL OR (ingestion_version = 1 AND filename IS NOT "
+                "NULL AND media_type IS NOT NULL AND media_type IN "
+                "('text/plain','application/pdf') AND original_bytes IS NOT NULL AND "
+                "octet_length(original_bytes) BETWEEN 1 AND 5242880 AND "
+                "ingestion_metadata IS NOT NULL AND jsonb_typeof(ingestion_metadata) = "
+                "'object' AND category IS NOT NULL AND sensitivity IS NOT NULL AND "
+                "sensitivity IN ('synthetic','internal','restricted'))"
+            ),
+            name="copilot_context",
+        ),
+        CheckConstraint(
+            (
+                "NOT external_allowed OR (sensitivity IS NOT NULL AND sensitivity IN "
+                "('synthetic','internal'))"
+            ),
+            name="external_classification",
+        ),
+    )
+
+    department_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    filename: Mapped[str | None] = mapped_column(String(160))
+    media_type: Mapped[str | None] = mapped_column(String(64))
+    original_bytes: Mapped[bytes | None] = mapped_column(LargeBinary)
+    ingestion_metadata: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    category: Mapped[str | None] = mapped_column(String(80))
+    sensitivity: Mapped[str | None] = mapped_column(String(16))
+    external_allowed: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=text("false")
+    )
+    ingestion_version: Mapped[int | None] = mapped_column(Integer)
+    department: Mapped[Department | None] = relationship(
+        "Department", viewonly=True, foreign_keys=lambda: [ComplianceDocument.department_id]
     )
 
     document_key: Mapped[str] = mapped_column(String(160))
@@ -97,6 +140,16 @@ class DocumentChunk(Record, Base):
     __tablename__ = "document_chunks"
     __table_args__ = (
         UniqueConstraint("document_id", "chunk_index", name="uq_document_chunks_01"),
+        UniqueConstraint("document_id", "id", name="uq_document_chunks_document_id"),
+        CheckConstraint(
+            (
+                "(page_number IS NULL AND char_start IS NULL AND char_end IS NULL) OR "
+                "(page_number > 0 AND char_start >= 0 AND char_end > char_start AND "
+                "page_number IS NOT NULL AND char_start IS NOT NULL AND char_end IS NOT "
+                "NULL)"
+            ),
+            name="source_offsets",
+        ),
         ForeignKeyConstraint(
             ["document_id"],
             ["compliance_documents.id"],
@@ -108,9 +161,11 @@ class DocumentChunk(Record, Base):
             "embedding_dimensions IS NULL OR embedding_dimensions > 0", name="dimensions_positive"
         ),
         CheckConstraint(
-            "embedding IS NULL OR (embedding_model IS NOT NULL AND "
-            "embedding_dimensions IS NOT NULL AND vector_dims(embedding) = "
-            "embedding_dimensions)",
+            (
+                "embedding IS NULL OR (embedding_model IS NOT NULL AND "
+                "embedding_dimensions IS NOT NULL AND vector_dims(embedding) = "
+                "embedding_dimensions)"
+            ),
             name="embedding_metadata",
         ),
         CheckConstraint("content_checksum ~ '^[0-9a-f]{64}$'", name="content_checksum_sha256"),
@@ -118,6 +173,10 @@ class DocumentChunk(Record, Base):
     )
 
     document_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    page_number: Mapped[int | None] = mapped_column(Integer)
+    section: Mapped[str | None] = mapped_column(String(160))
+    char_start: Mapped[int | None] = mapped_column(Integer)
+    char_end: Mapped[int | None] = mapped_column(Integer)
     chunk_index: Mapped[int] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
     content_checksum: Mapped[str] = mapped_column(String(64))
@@ -405,4 +464,100 @@ class AnomalyReview(Record, Base):
 
     invoice: Mapped[Any] = relationship(
         "Invoice", viewonly=True, foreign_keys=lambda: [AnomalyReview.invoice_id]
+    )
+
+
+class CopilotEmbedding(Record, Base):
+    __tablename__ = "copilot_embeddings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["chunk_id"],
+            ["document_chunks.id"],
+            name="fk_copilot_embeddings_chunk",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("chunk_id", "profile", name="uq_copilot_embeddings_profile"),
+        CheckConstraint("embedding_dimensions BETWEEN 64 AND 3072", name="dimensions"),
+        CheckConstraint(
+            "vector_dims(embedding) = embedding_dimensions AND vector_norm(embedding) > 0",
+            name="vector",
+        ),
+        Index("ix_copilot_embeddings_chunk", "chunk_id"),
+        Index("ix_copilot_embeddings_profile", "profile"),
+    )
+    chunk_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    profile: Mapped[str] = mapped_column(String(160))
+    embedding_dimensions: Mapped[int] = mapped_column(Integer)
+    embedding: Mapped[list[float]] = mapped_column(Vector())
+    chunk: Mapped[DocumentChunk] = relationship(
+        "DocumentChunk", viewonly=True, foreign_keys=lambda: [CopilotEmbedding.chunk_id]
+    )
+
+
+class CopilotConversation(Record, Base):
+    __tablename__ = "copilot_conversations"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["owner_id"], ["users.id"], name="fk_copilot_conversations_owner", ondelete="RESTRICT"
+        ),
+        Index("ix_copilot_conversations_owner", "owner_id"),
+    )
+    owner_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    owner: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [CopilotConversation.owner_id]
+    )
+
+
+class CopilotTurn(Record, Base):
+    __tablename__ = "copilot_turns"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["conversation_id"],
+            ["copilot_conversations.id"],
+            name="fk_copilot_turns_conversation",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(question) BETWEEN 1 AND 2000", name="question"),
+        CheckConstraint("jsonb_typeof(response) = 'object'", name="response"),
+        Index("ix_copilot_turns_conversation", "conversation_id"),
+    )
+    conversation_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    question: Mapped[str] = mapped_column(Text)
+    task: Mapped[str] = mapped_column(String(40))
+    retrieval_profile: Mapped[str] = mapped_column(String(160))
+    response: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    conversation: Mapped[CopilotConversation] = relationship(
+        "CopilotConversation", viewonly=True, foreign_keys=lambda: [CopilotTurn.conversation_id]
+    )
+
+
+class CopilotTurnSource(Record, Base):
+    __tablename__ = "copilot_turn_sources"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["turn_id"],
+            ["copilot_turns.id"],
+            name="fk_copilot_turn_sources_turn",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["document_id", "chunk_id"],
+            ["document_chunks.document_id", "document_chunks.id"],
+            name="fk_copilot_turn_sources_chunk",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("turn_id", "chunk_id", name="uq_copilot_turn_sources_binding"),
+        Index("ix_copilot_turn_sources_turn", "turn_id"),
+        Index("ix_copilot_turn_sources_chunk", "document_id", "chunk_id"),
+    )
+    turn_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    document_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    chunk_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    turn: Mapped[CopilotTurn] = relationship(
+        "CopilotTurn", viewonly=True, foreign_keys=lambda: [CopilotTurnSource.turn_id]
+    )
+    chunk: Mapped[DocumentChunk] = relationship(
+        "DocumentChunk",
+        viewonly=True,
+        foreign_keys=lambda: [CopilotTurnSource.document_id, CopilotTurnSource.chunk_id],
     )

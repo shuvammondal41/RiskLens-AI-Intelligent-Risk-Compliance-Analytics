@@ -1,0 +1,16 @@
+# Vendor onboarding
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: vendor-onboarding
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Required evidence
+Before activating a vendor, Procurement must collect legal name, tax identifier, registered address, beneficial ownership declaration and a signed conflict-of-interest declaration. Missing mandatory evidence leaves the vendor pending; urgency does not waive the evidence requirement.
+
+## 2. Independent activation
+A Procurement reviewer other than the requester must approve activation. Finance verifies bank details through an independently sourced contact. An invoice received while a vendor is pending must be held for review, not automatically paid.
+
+## 3. Review and retention
+Procurement reviews active vendors every twelve months and records the reviewer, date, evidence reference and decision. Suspicion is a reason to investigate, not a finding of fraud.
+

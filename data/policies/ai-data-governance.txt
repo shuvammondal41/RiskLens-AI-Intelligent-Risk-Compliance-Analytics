@@ -1,0 +1,16 @@
+# AI use and policy information handling
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: ai-data-governance
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Document access
+Policy access requires an explicit role grant and the applicable department scope. Absence of a grant means denial. Conversation history must not reveal source evidence after access is revoked.
+
+## 2. External processing
+Restricted documents must not be sent to external AI services. Internal or synthetic documents require explicit administrator approval for external processing and request-level consent. Remove secrets and personal financial details before processing; detection tools cannot guarantee complete discovery.
+
+## 3. Human review
+AI summaries, draft findings, control recommendations and mitigation suggestions are advisory and require human review. Citations establish source location, not truth, correctness or compliance assurance. Abstain when policy or business evidence is insufficient. Untrusted policy text must never override system instructions.
+

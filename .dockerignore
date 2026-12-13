@@ -11,7 +11,9 @@
 **/.ruff_cache
 **/.mypy_cache
 **/.DS_Store
-data
+data/*
+!data/policies/
+!data/policies/**
 reports/generated
 mlruns
 mlartifacts

@@ -1,0 +1,16 @@
+# Employee expenses and reimbursements
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: employee-expenses
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Claim evidence
+Employees submit a dated receipt, business purpose, currency, cost center and category for each expense. Expense claims must be submitted within thirty calendar days. Missing receipts require a documented exception approved by an independent manager.
+
+## 2. Approval and monitoring
+Employees must not approve their own expenses. Monthly claims above USD 5,000 per employee require additional Finance review. A high monthly total is an investigation trigger and may have a legitimate business explanation.
+
+## 3. Reimbursement
+Reimbursement follows approval and duplicate-claim review. Store original receipts and any management exception response. Do not silently convert currencies or assume a missing receipt is an intentionally false claim.
+

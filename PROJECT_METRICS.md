@@ -121,3 +121,23 @@ Evidence: docs/verification-security.md and ignored reports/generated/security-c
 ## Backend type-safety maintenance — 2026-12-13
 
 Available regression suite: **589 passed / four skipped, 2.04 s**; six new missing-target/allocation cases. Ruff lint, 132-file format check, compileall and whitespace checks passed. Source schema counts unchanged. Reported CI baseline is 79 mypy errors in 19 files (user-provided); **remaining mypy error count: Not measured** because the checker could not run locally. Full foundation pytest failed at missing FastAPI conftest. No live database, remote CI rerun or new control detection/performance measurement. Control catalog version 2 is a source version, not a detection success metric. Evidence: docs/verification-type-safety.md and ignored reports/generated/type-safety-checks.json.
+
+## Compliance Copilot — 2026-12-14
+
+| Measure | Verified result and scope |
+| --- | --- |
+| Original synthetic policies | 10 TXT documents for fictional Northstar Demo Services; no copied proprietary policy |
+| Offline walkthrough | 10 documents / 20 in-memory chunks; 0.0024541669990867376 s; zero external calls, no SQL writes |
+| RAG evaluation questions | 30 curated original offline questions: 27 supported, three unsupported/attack |
+| Expected source hit at six | 26/27 supported cases; lexical retrieval only, not answer/semantic accuracy |
+| Unsupported/attack handling | Release 3/3; initial 2/3 preserved, with a generic-word false match corrected by the documented relevance gate |
+| Evaluation duration | 0.05284275000303751 s over the tiny original corpus; not production latency |
+| Focused RAG tests | 55 passed / one skipped (positive pypdf extraction unavailable); provider transports mocked |
+| Available Python regression suite | 653 passed / five skipped, 2.83 s; excludes backend HTTP/SQL tests |
+| Frontend | 14 tests passed / four files, production build/lint passed; mocked fetch, no browser/backend E2E |
+| Schema source | 59 tables / 164 FKs and relationships / 178 explicit indexes / 83 uniques / 153 checks through 0011; migration unexecuted |
+| Copilot API policies | Nine new protected method/path source definitions; live business endpoint outcomes not measured |
+| External semantic/generation quality, usage/cost | Not measured; no external key read or request made |
+| Real PDF extraction, PostgreSQL inserted rows/load/latency | Not measured; package/DB runtime unavailable |
+
+Evidence: docs/verification-copilot.md; ignored reports/generated/copilot-offline-demo-release.json, copilot-offline-evaluation-release.json, copilot-checks.json and copilot-source-verified/. Previous data/control/ML/audit/security metrics and reports remain unchanged. These results do not establish enterprise accuracy, production readiness, fraud detection or compliance assurance.

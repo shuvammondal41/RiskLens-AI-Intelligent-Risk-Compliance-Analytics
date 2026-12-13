@@ -1,0 +1,16 @@
+# Vendor bank instruction changes
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: bank-changes
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Verification
+A bank instruction change requires a callback using a previously verified independent contact, not a phone number supplied only in the change request. Record the change requester, verifier, evidence and effective time.
+
+## 2. Approval
+A Finance reviewer independent of the requester must approve a bank change before its effective time and before any affected payment. Unapproved changes must not be used for payment. Preserve prior bank instructions and their effective date ranges.
+
+## 3. Shared accounts
+Shared employee and vendor bank account tokens require confidential review of supporting records and legitimate explanations. Token matches alone do not prove conflicts or fraud. Full account numbers must not appear in investigation logs or AI prompts.
+

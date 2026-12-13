@@ -1,0 +1,142 @@
+[
+  {
+    "document_key": "vendor-onboarding",
+    "title": "Vendor onboarding",
+    "category": "procurement",
+    "version": 1,
+    "path": "vendor-onboarding.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "purchase-orders",
+    "title": "Purchase order authorization",
+    "category": "procurement",
+    "version": 1,
+    "path": "purchase-orders.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "goods-receipts",
+    "title": "Goods receipt and three-way matching",
+    "category": "procurement",
+    "version": 1,
+    "path": "goods-receipts.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "invoice-processing",
+    "title": "Invoice validation and duplicate review",
+    "category": "finance",
+    "version": 1,
+    "path": "invoice-processing.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "payment-release",
+    "title": "Payment approval and release",
+    "category": "finance",
+    "version": 1,
+    "path": "payment-release.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "bank-changes",
+    "title": "Vendor bank instruction changes",
+    "category": "finance",
+    "version": 1,
+    "path": "bank-changes.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "employee-expenses",
+    "title": "Employee expenses and reimbursements",
+    "category": "finance",
+    "version": 1,
+    "path": "employee-expenses.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "risk-management",
+    "title": "Enterprise risk assessment and acceptance",
+    "category": "risk",
+    "version": 1,
+    "path": "risk-management.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "audit-remediation",
+    "title": "Audit findings and remediation",
+    "category": "audit",
+    "version": 1,
+    "path": "audit-remediation.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  },
+  {
+    "document_key": "ai-data-governance",
+    "title": "AI use and policy information handling",
+    "category": "governance",
+    "version": 1,
+    "path": "ai-data-governance.txt",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor"
+    ],
+    "sensitivity": "synthetic",
+    "external_allowed": false
+  }
+]

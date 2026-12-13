@@ -1,6 +1,6 @@
 # System architecture
 
-Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 52 SQLAlchemy tables, 156 FK relationships and frozen migrations through 0009. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
+Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 59 SQLAlchemy tables, 164 FK relationships and frozen migrations through 0011. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
 
 dataset_generation_runs identifies a source snapshot. Each control run references one exact definition version; a future suite orchestrates multiple runs. Relationally valid but anomalous P2P records remain representable for controls. Ready source rows are guarded in SQL; derived findings remain mutable. Normalized role, evidence, document and model registry tables do not imply implemented authentication, control execution or AI services.
 
@@ -200,3 +200,7 @@ sequenceDiagram
     API-->>UI: Rotated cookie + short JWT
     Note over API,DB: Spent-token replay commits family revocation before denial
 ```
+
+## Compliance Copilot extension
+
+Pure RAG boundaries live in rag/; identity/ACL/transaction/provider orchestration lives in the existing backend intelligence/copilot module. Original policy bytes/page extraction feed immutable page-local chunks, permanent offline vectors and optional separate semantic profiles. Authorization/metadata predicates and parent source locks precede retrieval; structured generation is gated by three explicit outbound approvals. Owner-private history checks current source grants before loading saved response text. The full sequence, provider contracts, API and residual risks are in COMPLIANCE_COPILOT.md. Offline source-derived excerpts and actual external generation remain distinct modes. Runtime/PostgreSQL/provider/PDF acceptance is not inferred from offline tests.

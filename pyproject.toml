@@ -13,10 +13,12 @@ dependencies = [
   "alembic==1.18.4",
   "pgvector==0.4.2",
   "PyJWT==2.15.1",
+  "httpx==0.28.1",
+  "pypdf==7.2.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1", "httpx==0.28.1", "ruff==0.16.4", "mypy==1.19.1"]
+dev = ["pytest==9.1.1", "ruff==0.16.4", "mypy==1.19.1"]
 data = ["Faker==37.12.0", "numpy==2.2.6", "pandas==3.1.1"]
 
 ml = ["scikit-learn==1.7.2", "xgboost==3.0.5", "shap==0.49.1", "joblib==1.5.2", "scipy==1.15.3"]
@@ -31,10 +33,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["backend", "."]
-include = ["app*", "data_generation*", "ml*"]
+include = ["app*", "data_generation*", "ml*", "rag*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/backend", "tests/data_generation", "tests/controls", "tests/governance", "tests/ml", "tests/erm", "tests/audit", "tests/security", "tests/test_env_setup.py", "tests/test_schema_source.py"]
+testpaths = ["tests/backend", "tests/data_generation", "tests/controls", "tests/governance", "tests/ml", "tests/erm", "tests/audit", "tests/security", "tests/rag", "tests/test_env_setup.py", "tests/test_schema_source.py"]
 pythonpath = ["backend"]
 markers = ["integration: requires a migrated PostgreSQL/pgvector database"]
 

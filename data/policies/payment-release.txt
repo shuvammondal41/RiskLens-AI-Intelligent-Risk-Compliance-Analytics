@@ -1,0 +1,16 @@
+# Payment approval and release
+
+Original synthetic policy for fictional Northstar Demo Services. Portfolio demonstration only; not a real client policy, proprietary company policy or professional assurance.
+Policy key: payment-release
+Version: 1
+Illustrative effective date: 2025-01-01
+
+## 1. Release sequence
+Finance must obtain documented invoice approval and resolve matching exceptions before executing payment. The approval timestamp must precede payment execution. Payments to inactive vendors are blocked pending an authorized exception review.
+
+## 2. Segregation of duties
+The payment creator must not approve the same payment. A person who requested the purchase must not independently approve their own obligation. Reassignment of a role does not remove historical participation from independence checks.
+
+## 3. Monitoring
+The monitoring window is Monday through Friday, 08:00 inclusive to 18:00 exclusive UTC. Weekend and after-hours payments require documented business reasons and independent follow-up review. Out-of-hours timing is a suspicious pattern, not proof of misconduct.
+
