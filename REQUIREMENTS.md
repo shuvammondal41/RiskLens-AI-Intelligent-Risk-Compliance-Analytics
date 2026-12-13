@@ -74,3 +74,23 @@ DQ-G01: Authorized admin/analyst users submit bounded raw CSV/XLSX invoice heade
 - ML-G05: Approved checksum-pinned local model, ready canonical dataset, scoped IDs, current active identity and post-validation invoice dates required. Durable PostgreSQL job, bounded batch and rechecked execution rights.
 - ML-G06: Independent auditor recommendations preserve scores, previous-review checks and audit events; no anomaly decision confirms fraud. Readiness head 0007 is required for new persistence.
 - ML-G07: Candidate fitting/SHAP/inference repeatability, real database upgrade/rollback/worker/concurrency/RBAC and deployed latency remain acceptance gates. Offline baseline evidence is not substitute acceptance.
+
+## Enterprise risk slice
+
+- ERM01: Complete scoped register profile, root cause/owner/process/category/review date/mitigation/appetite; immutable source dataset/department; versioned policy definitions and control-version mappings.
+- ERM02: Strict 1–5 ratings, documented max impact, Decimal inherent/residual formula, four-place effectiveness 0–1, configurable severity and inclusive appetite; currency-paired estimates remain distinct from risk index and actual loss.
+- ERM03: Owner/admin create/edit/assess/escalate/mitigate/reopen; independent auditor review/accept/close with freshness/evidence/appetite guards and explicit rationale; stale versions conflict.
+- ERM04: Immutable assessment and actor/time/before-after histories, atomic audit; append-only scoped note/control/anomaly/audit links without changing source observations or confirming fraud.
+- ERM05: Risk/policy/category/score/heatmap/trend APIs with bounded deterministic pagination/history and as-of timestamps; all 25 inherent cells; unknown/stale/legacy and mixed-policy means explicit.
+- ERM06: Preserve legacy register/assessment fields and avoid synthetic historical backfills. Verify new schema, Decimal, grants/rollback and workflow/scope/concurrency on PostgreSQL before runtime acceptance. Pure-domain tests are not HTTP/database evidence.
+- ERM07: Methodology is original and illustrative, inspired by public ISO/COSO principles; never label it official PwC scoring, a validated loss model or certified framework compliance.
+
+## Audit workflow slice
+
+- AUD01: Department/ready-dataset engagement scope/objectives/processes/dates, active lead/assigned auditors and controlled engagement status transitions.
+- AUD02: Manual or source-violation draft finding with complete human report fields, explicit Decimal estimate/unknown basis, immutable response/evidence linkage and review before approval.
+- AUD03: Six ordered finding stages; current assigned-auditor creation, independent approval/verification/closure, owner/assignee remediation, contributor exclusions after role changes and no client identity bypass.
+- AUD04: Bounded original evidence attachment bytes, SHA-256, uploader/time/purpose/parser metadata, strict file trust boundary, scoped inert download and explicit no-malware-scan/unsupported-format limits.
+- AUD05: Responsible-owner tasks/deadlines/progress notes, overdue indicator, original completion evidence, independent task verification and fresh reviewer-uploaded closure proof. No auto-completion/closure.
+- AUD06: Expected engagement versions, atomic state/event/audit writes, immutable application histories, paginated APIs and conservative legacy/downgrade preservation.
+- AUD07: Reproducible synthetic detector-to-domain-closure sample plus meaningful workflow/authorization/file tests. Real PostgreSQL/HTTP verification remains a separate acceptance gate; do not substitute simulated actors for authenticated users.

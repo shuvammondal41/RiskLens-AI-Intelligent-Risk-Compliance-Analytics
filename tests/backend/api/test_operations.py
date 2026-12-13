@@ -122,6 +122,7 @@ def test_development_cors_is_explicit(settings: Settings) -> None:
             },
         )
     assert allowed.headers["access-control-allow-origin"] == "http://localhost:5173"
+    assert "PUT" in allowed.headers["access-control-allow-methods"]
     assert "access-control-allow-origin" not in denied.headers
 
 

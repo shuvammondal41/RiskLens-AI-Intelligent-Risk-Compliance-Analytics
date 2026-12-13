@@ -1,6 +1,6 @@
 # System architecture
 
-Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 46 SQLAlchemy tables, 132 FK relationships and frozen migrations through 0007. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
+Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 52 SQLAlchemy tables, 156 FK relationships and frozen migrations through 0009. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
 
 dataset_generation_runs identifies a source snapshot. Each control run references one exact definition version; a future suite orchestrates multiple runs. Relationally valid but anomalous P2P records remain representable for controls. Ready source rows are guarded in SQL; derived findings remain mutable. Normalized role, evidence, document and model registry tables do not imply implemented authentication, control execution or AI services.
 
@@ -137,3 +137,43 @@ flowchart LR
 ```
 
 Only baseline/offline mechanics have executed. Candidate fitting/SHAP/MLflow, trusted authentication, SQL approval/queue/review integration remain acceptance gates. No new network service. ml/ imports pure control artifact-reading helpers, not HTTP routes. Backend owns ready snapshot selection, scope, approval and persistence. A global benchmark is research only under current department-only independent approval; --department yields matching train/serve context. Mutable scoring jobs are not tamper-proof evidence; source snapshots and append-only reviews retain their existing boundaries. See MODEL_CARD.md for simulated label maturity and incomplete real ingestion-time history.
+
+## Enterprise risk source boundary
+
+```mermaid
+flowchart LR
+    Policy[Immutable illustrative policy version] --> Profile[Department risk register]
+    Profile --> Assessment[Append-only human assessment and score snapshot]
+    Controls[Versioned controls] --> Profile
+    Violations[Scoped control exceptions] --> Evidence[Preserved evidence links]
+    Alerts[Scoped unconfirmed anomalies] --> Evidence
+    Evidence --> Assessment
+    Assessment --> Review[Independent review acceptance or closure]
+    Profile --> Events[Versioned before-after history and audit]
+    Review --> Events
+    Events --> Analytics[As-of 25-cell heatmap and monthly trends]
+    Assessment --> Analytics
+```
+
+risk/erm contains pure scoring/workflow/analytics and the owning SQL service/API. Reuses existing risk register, assessments, control mappings, identity, audit and scoped alert models; no new service. Existing financial sources and ML/control findings are unchanged. Policy/evidence/assessment histories are append-only in migration source; mutable register rows use expected versions and atomic audit/events. Histories preserve method/configuration context and do not backfill unknown legacy observations. Actual SQL/HTTP behavior remains unverified; see RISK_METHODOLOGY.md.
+
+## Audit workflow source boundary
+
+```mermaid
+flowchart LR
+    Controls[Department control violation] --> Draft[Human-authored audit draft]
+    Manual[Assigned auditor judgment] --> Draft
+    Engagement[Scope objectives dates and auditor assignments] --> Draft
+    Owner[Control owner response] --> Review[Independent audit review]
+    Draft --> Review
+    Review --> Approved[Approved recommendation]
+    Approved --> Task[Owner-assigned remediation tasks]
+    Task --> Evidence[Original bounded evidence bytes and metadata]
+    Evidence --> Validation[Independent task verification and fresh closure evidence]
+    Validation --> Closed[Explicit human closure]
+    Draft --> History[Append-only workflow events and audit]
+    Task --> History
+    Validation --> History
+```
+
+Existing five audit models are reused; only assignment/attachment/event tables are added. One engagement transaction/lock/version guards all nested writes. Original source controls/invoices never mutate; control-to-draft preserves detected facts while the auditor supplies judgment. Small attachments stay in PostgreSQL for atomic evidence/history publication. The pure detector-to-closure scenario ran; PostgreSQL/HTTP acceptance remains blocked. See AUDIT_WORKFLOW.md and docs/verification-audit-workflow.md.

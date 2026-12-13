@@ -61,16 +61,18 @@ def test_source_schema_inventory() -> None:
         + migration_ddl("0005_control_execution.py")
         + migration_ddl("0006_data_governance.py")
         + migration_ddl("0007_anomaly_scoring.py")
+        + migration_ddl("0008_enterprise_risk.py")
+        + migration_ddl("0009_audit_workflow.py")
     )
     created = [
         re.match(r"CREATE TABLE (\w+)", sql).group(1)
         for sql in ddl
         if sql.startswith("CREATE TABLE ")
     ]
-    assert set(created) == set(tables) and len(created) == len(tables) == 46
-    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 132
-    assert source_relationship_count == 132
-    assert sum(sql.startswith("CREATE INDEX ") for sql in ddl) == source_index_count == 143
+    assert set(created) == set(tables) and len(created) == len(tables) == 52
+    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 156
+    assert source_relationship_count == 156
+    assert sum(sql.startswith("CREATE INDEX ") for sql in ddl) == source_index_count == 168
     seen = set()
     for sql in ddl:
         if not sql.startswith("CREATE TABLE "):
@@ -82,9 +84,23 @@ def test_source_schema_inventory() -> None:
             assert len(identifier) <= 63, identifier
     dictionary = (ROOT / "DATA_DICTIONARY.md").read_text()
     assert set(re.findall(r"^## (\w+)$", dictionary, re.M)) == set(tables)
-    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 132
-    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 69
-    assert sum(sql.count(" CHECK (") for sql in ddl) == 107
+    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 156
+    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 78
+    assert (
+        sum(sql.count(" CHECK (") for sql in ddl) - sum("DROP CONSTRAINT ck_" in sql for sql in ddl)
+        == 140
+    )
+    finding_enum = next(
+        node
+        for node in ast.parse((ROOT / "backend/app/core/enums.py").read_text()).body
+        if isinstance(node, ast.ClassDef) and node.name == "FindingStatus"
+    )
+    status_width = max(
+        len(ast.literal_eval(node.value))
+        for node in finding_enum.body
+        if isinstance(node, ast.Assign)
+    )
+    assert f"ALTER TABLE audit_findings ALTER COLUMN status TYPE VARCHAR({status_width})" in ddl
     sql = "\n".join(ddl)
     assert "NUMERIC(20,4)" in sql and "DOUBLE PRECISION" not in sql and "FLOAT" not in sql
     assert "risklens_guard_source_snapshot" in sql
@@ -95,4 +111,4 @@ def test_source_schema_inventory() -> None:
 
 if __name__ == "__main__":
     test_source_schema_inventory()
-    print("Source inventory passed: 46 tables, 132 FKs, 143 explicit indexes; not a DB test.")
+    print("Source inventory passed: 52 tables, 156 FKs, 168 explicit indexes; not a DB test.")

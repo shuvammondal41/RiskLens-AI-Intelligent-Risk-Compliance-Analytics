@@ -90,6 +90,11 @@ class AuditStatus(StrEnum):
 
 
 class FindingStatus(StrEnum):
+    DRAFT = "draft"
+    UNDER_REVIEW = "under_review"
+    APPROVED = "approved"
+    REMEDIATION_IN_PROGRESS = "remediation_in_progress"
+    VALIDATION = "validation"
     OPEN = "open"
     IN_REVIEW = "in_review"
     CLOSED = "closed"

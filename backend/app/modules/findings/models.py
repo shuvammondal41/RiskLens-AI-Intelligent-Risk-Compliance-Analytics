@@ -1,22 +1,28 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import TYPE_CHECKING
+from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
+    Numeric,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
     Uuid,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -24,7 +30,7 @@ from app.core.enums import ActionStatus, AuditStatus, FindingStatus, Severity
 from app.core.model import Record, sql_enum
 
 if TYPE_CHECKING:
-    from app.modules.identity.models import User
+    from app.modules.identity.models import Department, User
     from app.modules.intelligence.models import DocumentChunk
     from app.modules.p2p.models import Invoice, Payment
     from app.modules.risk.models import ControlViolation, RiskAssessment
@@ -36,6 +42,21 @@ class AuditEngagement(Record, Base):
 
     __tablename__ = "audit_engagements"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["department_id"],
+            ["departments.id"],
+            name="fk_audit_engagements_03",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("lock_version > 0", name="lock_version"),
+        CheckConstraint(
+            "workflow_version IS NULL OR (workflow_version = 1 AND department_id IS NOT"
+            " NULL AND objectives IS NOT NULL AND business_processes IS NOT NULL AND "
+            "jsonb_typeof(business_processes) = 'array' AND "
+            "jsonb_array_length(business_processes) BETWEEN 1 AND 20)",
+            name="workflow_context",
+        ),
+        Index("ix_audit_engagements_03", "department_id"),
         UniqueConstraint("dataset_id", "id", name="uq_audit_engagements_01"),
         UniqueConstraint("dataset_id", "code", name="uq_audit_engagements_02"),
         ForeignKeyConstraint(
@@ -50,6 +71,15 @@ class AuditEngagement(Record, Base):
         CheckConstraint("period_end >= period_start", name="period_order"),
         Index("ix_audit_engagements_01", "dataset_id"),
         Index("ix_audit_engagements_02", "lead_id"),
+    )
+
+    department_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    objectives: Mapped[str | None] = mapped_column(Text)
+    business_processes: Mapped[list[str] | None] = mapped_column(JSONB)
+    lock_version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
+    workflow_version: Mapped[int | None] = mapped_column(Integer)
+    department: Mapped[Department | None] = relationship(
+        "Department", viewonly=True, foreign_keys=lambda: [AuditEngagement.department_id]
     )
 
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
@@ -78,6 +108,46 @@ class AuditFinding(Record, Base):
 
     __tablename__ = "audit_findings"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "source_violation_id"],
+            ["control_violations.dataset_id", "control_violations.id"],
+            name="fk_audit_findings_07",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "id", "closure_evidence_id"],
+            ["evidence_records.dataset_id", "evidence_records.finding_id", "evidence_records.id"],
+            name="fk_audit_findings_08",
+            ondelete="RESTRICT",
+            use_alter=True,
+        ),
+        UniqueConstraint(
+            "dataset_id", "engagement_id", "source_violation_id", name="uq_audit_findings_source"
+        ),
+        CheckConstraint(
+            "(financial_exposure IS NULL) = (exposure_currency IS NULL)", name="exposure_pair"
+        ),
+        CheckConstraint(
+            "financial_exposure IS NULL OR (financial_exposure >= 0 AND "
+            "financial_exposure < 'Infinity'::numeric)",
+            name="exposure_finite",
+        ),
+        CheckConstraint(
+            "exposure_currency IS NULL OR exposure_currency ~ '^[A-Z]{3}$'",
+            name="exposure_currency",
+        ),
+        CheckConstraint(
+            "workflow_version IS NULL OR (workflow_version = 1 AND criteria IS NOT NULL"
+            " AND root_cause IS NOT NULL AND business_consequence IS NOT NULL AND "
+            "exposure_basis IS NOT NULL)",
+            name="workflow_context",
+        ),
+        CheckConstraint(
+            "workflow_version IS NULL OR status <> 'closed' OR closure_evidence_id IS NOT NULL",
+            name="closure_evidence",
+        ),
+        Index("ix_audit_findings_07", "dataset_id", "source_violation_id"),
+        Index("ix_audit_findings_08", "dataset_id", "id", "closure_evidence_id"),
         UniqueConstraint("dataset_id", "id", name="uq_audit_findings_01"),
         UniqueConstraint("dataset_id", "engagement_id", "id", name="uq_audit_findings_02"),
         ForeignKeyConstraint(
@@ -125,6 +195,30 @@ class AuditFinding(Record, Base):
         Index("ix_audit_findings_06", "reviewed_by_id"),
     )
 
+    source_violation_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    closure_evidence_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    criteria: Mapped[str | None] = mapped_column(Text)
+    root_cause: Mapped[str | None] = mapped_column(Text)
+    business_consequence: Mapped[str | None] = mapped_column(Text)
+    financial_exposure: Mapped[Decimal | None] = mapped_column(Numeric(20, 4, asdecimal=True))
+    exposure_currency: Mapped[str | None] = mapped_column(String(3))
+    exposure_basis: Mapped[str | None] = mapped_column(Text)
+    workflow_version: Mapped[int | None] = mapped_column(Integer)
+    source_violation: Mapped[ControlViolation | None] = relationship(
+        "ControlViolation",
+        viewonly=True,
+        foreign_keys=lambda: [AuditFinding.dataset_id, AuditFinding.source_violation_id],
+    )
+    closure_evidence: Mapped[EvidenceRecord | None] = relationship(
+        "EvidenceRecord",
+        viewonly=True,
+        foreign_keys=lambda: [
+            AuditFinding.dataset_id,
+            AuditFinding.id,
+            AuditFinding.closure_evidence_id,
+        ],
+    )
+
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
     engagement_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
     assessment_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
@@ -133,7 +227,9 @@ class AuditFinding(Record, Base):
     recommendation: Mapped[str] = mapped_column(Text)
     severity: Mapped[Severity] = mapped_column(sql_enum(Severity, "severity"))
     status: Mapped[FindingStatus] = mapped_column(
-        sql_enum(FindingStatus, "status"), server_default=text("'open'"), default=FindingStatus.OPEN
+        sql_enum(FindingStatus, "status"),
+        server_default=text("'draft'"),
+        default=FindingStatus.DRAFT,
     )
     created_by_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
     owner_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
@@ -171,6 +267,8 @@ class EvidenceRecord(Record, Base):
 
     __tablename__ = "evidence_records"
     __table_args__ = (
+        CheckConstraint("kind IS NULL OR kind IN ('control', 'attachment')", name="kind"),
+        CheckConstraint("snapshot IS NULL OR jsonb_typeof(snapshot) = 'object'", name="snapshot"),
         UniqueConstraint("dataset_id", "id", name="uq_evidence_records_01"),
         UniqueConstraint("dataset_id", "finding_id", "id", name="uq_evidence_records_02"),
         ForeignKeyConstraint(
@@ -229,6 +327,9 @@ class EvidenceRecord(Record, Base):
         Index("ix_evidence_records_08", "collected_by_id"),
     )
 
+    kind: Mapped[str | None] = mapped_column(String(16))
+    snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
     engagement_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
     finding_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
@@ -286,6 +387,22 @@ class RemediationAction(Record, Base):
 
     __tablename__ = "remediation_actions"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["verified_by_id"], ["users.id"], name="fk_remediation_actions_05", ondelete="RESTRICT"
+        ),
+        CheckConstraint(
+            "workflow_version IS NULL OR (workflow_version = 1 AND progress_percent IS "
+            "NOT NULL AND progress_percent BETWEEN 0 AND 100)",
+            name="progress",
+        ),
+        CheckConstraint(
+            "workflow_version IS NULL OR status <> 'completed' OR (progress_percent = "
+            "100 AND submitted_at IS NOT NULL AND verified_by_id IS NOT NULL AND "
+            "verified_at IS NOT NULL AND verified_at >= submitted_at AND verified_by_id"
+            " <> assigned_to_id)",
+            name="independent_verification",
+        ),
+        Index("ix_remediation_actions_05", "verified_by_id"),
         UniqueConstraint("dataset_id", "id", name="uq_remediation_actions_01"),
         UniqueConstraint("dataset_id", "finding_id", "id", name="uq_remediation_actions_02"),
         ForeignKeyConstraint(
@@ -317,6 +434,15 @@ class RemediationAction(Record, Base):
         Index("ix_remediation_actions_02", "dataset_id", "finding_id"),
         Index("ix_remediation_actions_03", "assigned_to_id"),
         Index("ix_remediation_actions_04", "dataset_id", "finding_id", "evidence_id"),
+    )
+
+    workflow_version: Mapped[int | None] = mapped_column(Integer)
+    progress_percent: Mapped[int | None] = mapped_column(SmallInteger)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verified_by_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verified_by: Mapped[User | None] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [RemediationAction.verified_by_id]
     )
 
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
@@ -415,4 +541,138 @@ class ManagementResponse(Record, Base):
     )
     author: Mapped[User] = relationship(
         "User", viewonly=True, foreign_keys=lambda: [ManagementResponse.author_id]
+    )
+
+
+class AuditAssignment(Record, Base):
+    __tablename__ = "audit_assignments"
+    __table_args__ = (
+        UniqueConstraint(
+            "dataset_id", "engagement_id", "auditor_id", name="uq_audit_assignments_member"
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "engagement_id"],
+            ["audit_engagements.dataset_id", "audit_engagements.id"],
+            name="fk_audit_assignments_01",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["auditor_id"], ["users.id"], name="fk_audit_assignments_02", ondelete="RESTRICT"
+        ),
+        Index("ix_audit_assignments_01", "dataset_id", "engagement_id"),
+        Index("ix_audit_assignments_02", "auditor_id"),
+    )
+    dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    engagement_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    auditor_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    engagement: Mapped[AuditEngagement] = relationship(
+        "AuditEngagement",
+        viewonly=True,
+        foreign_keys=lambda: [AuditAssignment.dataset_id, AuditAssignment.engagement_id],
+    )
+    auditor: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [AuditAssignment.auditor_id]
+    )
+
+
+class EvidenceAttachment(Record, Base):
+    __tablename__ = "evidence_attachments"
+    __table_args__ = (
+        UniqueConstraint("evidence_id", name="uq_evidence_attachments_evidence"),
+        ForeignKeyConstraint(
+            ["evidence_id"],
+            ["evidence_records.id"],
+            name="fk_evidence_attachments_01",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("octet_length(content) BETWEEN 1 AND 5242880", name="size"),
+        CheckConstraint("purpose IN ('support','remediation','validation')", name="purpose"),
+        CheckConstraint("media_type IN ('text/plain','text/csv')", name="media_type"),
+        Index("ix_evidence_attachments_01", "evidence_id"),
+    )
+    evidence_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    filename: Mapped[str] = mapped_column(String(160))
+    media_type: Mapped[str] = mapped_column(String(64))
+    purpose: Mapped[str] = mapped_column(String(16))
+    content: Mapped[bytes] = mapped_column(LargeBinary)
+    evidence: Mapped[EvidenceRecord] = relationship(
+        "EvidenceRecord", viewonly=True, foreign_keys=lambda: [EvidenceAttachment.evidence_id]
+    )
+
+
+class AuditWorkflowEvent(Record, Base):
+    __tablename__ = "audit_workflow_events"
+    __table_args__ = (
+        UniqueConstraint(
+            "dataset_id", "engagement_id", "version", name="uq_audit_workflow_events_version"
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "engagement_id"],
+            ["audit_engagements.dataset_id", "audit_engagements.id"],
+            name="fk_audit_workflow_events_01",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "engagement_id", "finding_id"],
+            ["audit_findings.dataset_id", "audit_findings.engagement_id", "audit_findings.id"],
+            name="fk_audit_workflow_events_02",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "finding_id", "task_id"],
+            [
+                "remediation_actions.dataset_id",
+                "remediation_actions.finding_id",
+                "remediation_actions.id",
+            ],
+            name="fk_audit_workflow_events_03",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["actor_id"], ["users.id"], name="fk_audit_workflow_events_04", ondelete="RESTRICT"
+        ),
+        CheckConstraint("version > 0", name="version"),
+        CheckConstraint("task_id IS NULL OR finding_id IS NOT NULL", name="task_finding"),
+        CheckConstraint("length(trim(rationale)) BETWEEN 1 AND 4000", name="rationale"),
+        CheckConstraint("jsonb_typeof(changes) = 'object'", name="changes"),
+        Index("ix_audit_workflow_events_01", "dataset_id", "engagement_id", "version"),
+        Index("ix_audit_workflow_events_02", "dataset_id", "engagement_id", "finding_id"),
+        Index("ix_audit_workflow_events_03", "dataset_id", "finding_id", "task_id"),
+        Index("ix_audit_workflow_events_04", "actor_id"),
+    )
+    dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    engagement_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    finding_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    task_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    actor_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    version: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(String(40))
+    rationale: Mapped[str] = mapped_column(Text)
+    changes: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    engagement: Mapped[AuditEngagement] = relationship(
+        "AuditEngagement",
+        viewonly=True,
+        foreign_keys=lambda: [AuditWorkflowEvent.dataset_id, AuditWorkflowEvent.engagement_id],
+    )
+    finding: Mapped[AuditFinding | None] = relationship(
+        "AuditFinding",
+        viewonly=True,
+        foreign_keys=lambda: [
+            AuditWorkflowEvent.dataset_id,
+            AuditWorkflowEvent.engagement_id,
+            AuditWorkflowEvent.finding_id,
+        ],
+    )
+    task: Mapped[RemediationAction | None] = relationship(
+        "RemediationAction",
+        viewonly=True,
+        foreign_keys=lambda: [
+            AuditWorkflowEvent.dataset_id,
+            AuditWorkflowEvent.finding_id,
+            AuditWorkflowEvent.task_id,
+        ],
+    )
+    actor: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [AuditWorkflowEvent.actor_id]
     )

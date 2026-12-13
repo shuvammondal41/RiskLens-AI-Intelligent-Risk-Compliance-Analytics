@@ -1,6 +1,6 @@
 # Database schema
 
-Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
+Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
 ## Source inventory
 
@@ -8,17 +8,17 @@ Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` r
 | --- | ---: | --- |
 | Identity and access | 4 | identity/models.py |
 | Procurement | 14 | p2p/models.py |
-| Risk and controls | 7 | risk/models.py |
-| Audit | 5 | findings/models.py |
+| Risk and controls | 10 | risk/models.py |
+| Audit | 8 | findings/models.py |
 | AI and compliance | 7 | intelligence/models.py |
 | System | 4 | system/models.py |
 | Data governance | 3 | governance/models.py |
 | ML inference extension | 2 | Bounded scoring jobs and independent reviews |
-| Total | **46** | Registered by backend/app/models.py |
+| Total | **52** | Registered by backend/app/models.py |
 
-The frozen schema contains **132 named foreign-key constraints**, 132 view-only ORM associations, **143 explicit B-tree indexes**, **69 unique constraints**, **107 CHECK constraints**, and 46 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+The frozen schema contains **156 named foreign-key constraints**, 156 view-only ORM associations, **168 explicit B-tree indexes**, **78 unique constraints**, **140 CHECK constraints**, and 52 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
 
-Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 132 edges; this compact view omits common dataset/actor references.
+Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 156 edges; this compact view omits common dataset/actor references.
 
 ```mermaid
 erDiagram
@@ -145,3 +145,19 @@ Seven named FKs and seven matching indexes cover these relationships. Fingerprin
 ## ML scoring extension (0007)
 
 Two tables, seven RESTRICT FKs, seven explicit indexes, six checks and one fingerprint unique constraint extend the schema to 46/132/143 tables/FKs/indexes. Existing model_registry/model_versions/model_evaluations own trained-model lineage; no parallel registry. Durable jobs lock with SKIP LOCKED, publish results/audit atomically, and recover from process death by transaction rollback. Queue state is mutable by the runtime worker; scoring history is application-preserved, not tamper-proof. Reviews revoke runtime UPDATE/DELETE. Replayed successful/failed fingerprints return the original run; failed runs require correcting context/new model or another explicitly versioned request, with no implicit retry loop. New source IDs/model checksum changes create a different fingerprint. Downgrade destroys scoring/review evidence and is tested only in a disposable DB. No migration has run here.
+
+## Enterprise risk extension (0008)
+
+Three tables (risk_policies, risk_change_events, risk_evidence_links) plus additive register/assessment context/scoring columns. Thirteen additional FK associations, fourteen indexes, five unique constraints and fifteen checks bring current source inventory to 49 tables/145 FKs/157 indexes/74 uniques/122 checks. Explicit composite keys protect dataset/risk/assessment and dataset/anomaly-run linkage; flagged-invoice JSON membership and department checks require the owning service. Existing rows are preserved as unconfigured/stale with NULL new assessment fields, never silently rescored.
+
+Policy/assessment/change/evidence/control-mapping histories revoke runtime UPDATE/DELETE. Register edits use row locks, expected versions and atomic event/audit writes, but a compromised runtime database role can still bypass service checks on mutable register rows. Scoring uses Decimal and database formula constraints; financial estimates remain paired NUMERIC(20,4)/currency. No mixed-currency exposure sum or source transaction change.
+
+0008 rollback is destructive to new derived history/context and requires disposable test databases; old core risk/assessment rows survive. Re-upgrade cannot restore dropped history. Apply forward fixes and tested backup/restore in retained environments. The new migration and its disposable workflow/Decimal/grant/rollback test are source only until real PostgreSQL is available.
+
+## Audit workflow extension (0009)
+
+Adds three tables (auditor assignments, attachment bytes, workflow events) and extends existing engagements/findings/evidence/tasks. Eleven FKs, eleven indexes, four unique constraints and eighteen net additional checks produce 52/156/168/78/140 total tables/FKs/indexes/uniques/checks. Replacing the finding-status CHECK is counted once, not as an extra live constraint. New finding-to-closure-evidence FK is deferred in metadata DDL via use_alter, not a deferred integrity check; existing evidence table already exists when migration 0009 adds it.
+
+An engagement row lock/expected version serializes nested finding, response, file and task changes. Immutable event/response/evidence/attachment publication is atomic with mutable state and audit. Department/assigned-role/independent-contributor permissions, flagged source scope and validation freshness also require service checks. BYTEA storage keeps bounded file/evidence/audit writes transactional; no new object-store or broker service. File hashes are not malware screening or proof of evidentiary truth.
+
+Legacy statuses/context remain unchanged and read-only in new APIs; no historical conclusions, progress or signatures are invented. New status default is draft. Empty-schema downgrade/reupgrade is practical; downgrade refuses any v1 workflow engagement rather than erasing its audit trail or mapping new statuses lossy into old ones. Retained environments use backups and forward fixes. None of these migrations/mapper/grant/rollback behaviors has run on PostgreSQL locally.

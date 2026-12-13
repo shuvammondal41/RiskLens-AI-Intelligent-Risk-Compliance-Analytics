@@ -19,7 +19,8 @@ Protect credentials, session tokens, provider keys, dataset integrity, vendor/pa
 | Manage users, roles and session revocation | Yes | No | No | No |
 | Read scoped P2P data, controls, KRIs and models | Yes | Yes | Yes | Yes |
 | Import/generate datasets; run controls/scoring | Yes | Yes | No | No |
-| Create findings; propose remediation | No | Yes, assigned scope | No | No |
+| Create/submit audit findings | No | No | Yes, assigned auditor | No |
+| Propose/perform remediation and management responses | No | Yes, control/task owner | No | No |
 | Review, close or reopen findings | No | No | Yes, independent | No |
 | Propose trained model version | No | Yes | No | No |
 | Approve/revoke model version | No | No | Yes, independent | No |
@@ -93,3 +94,21 @@ Uploads, reports and reviews have append-only runtime privileges in migration so
 Only operator-controlled local artifact keys resolve under ML_ARTIFACT_ROOT; no caller path, model upload, feature-vector or label input. Validate approved DB version, manifest/model/feature hashes and scientific versions before joblib loading; hashes do not make hostile pickle safe. Mount model artifacts read-only and restrict operator access. No automatic promotion or payment action; independent reviewer cannot approve their submitted model or review their own scoring run. Non-admin models/runs require department scope, including historical context. Global research contexts must not bypass independent department policy.
 
 Model registry/evaluation and job results contain protected synthetic lineage. Queue results remain mutable to permit worker completion; a compromised runtime DB role can alter them, so they are not asserted tamper-proof. Append-only review grants and independent checks need real PostgreSQL verification. Offline research bundles are not automatically registered, approved or exposed by HTTP. All protected routes continue to deny until trusted authentication integration is complete. Full dependency/secret scans and model compatibility tests remain open gates.
+
+## Enterprise risk boundary (0008 source)
+
+New risk routes reuse trusted principal/current role/department checks and remain deny-by-default without identity middleware. Analyst writes require current ownership; independent auditors cannot review their own ownership/creation/assessment even after role changes. Risk dataset/department are fixed. Exact evidence-kind targets, dataset-qualified FKs, department-scoped control/anomaly runs, flagged invoice membership and conservative audit-evidence scope prevent attaching arbitrary cross-scope observations. Viewers cannot retrieve evidence snapshots. No external URL fetch or new upload parser.
+
+Row locks and expected versions guard mutation races; change-event version uniqueness and audit/history share the transaction. Policy/assessment/change/evidence/control mapping updates/deletes are revoked for runtime. Register rows remain mutable; service guards are not protection against a compromised DB runtime identity. Derived scoring jobs also retain their documented tampering limits. Policy versions are global reference information, not private departmental evidence. JSON fields/rationales/pages/history sizes are bounded; deployment body/rate/CPU/memory admission still requires infrastructure configuration and testing.
+
+No accept/close above appetite or without a current independently reviewed assessment and evidence; context edits invalidate freshness. These are source and pure-domain safeguards, not passing PostgreSQL/authenticated HTTP/concurrency/secret-scan evidence. Do not expose the development system publicly. Migration rollback destroys new derived history and must remain disposable-test-only; retained environments require backup/restore and forward fixes.
+
+## Audit finding and remediation boundary (0009 source)
+
+The explicit auditor-authored workflow supersedes the earlier planned analyst-authored finding permission. Assigned auditors create and submit; independent assigned auditors approve/validate/close. Analysts sign management responses and perform owned remediation. Admins administer engagement scope/assignments but cannot supply audit conclusions or management signatures. Review forbids the original author, coauthors, control owner, task owners and recorded past remediation/response contributors even after role changes. New ERM links to audit evidence call the owning finding guard, preserving the new narrower permissions rather than relying on department-only older integration.
+
+All writes serialize on expected engagement version and root lock; audit/events publish atomically with state. Evidence bytes/records, responses and events revoke runtime UPDATE/DELETE. Mutable engagement/finding/task rows and privileged operators remain outside a tamper-proof guarantee. Validation files must be uploaded by the independent closer after the latest task-verification version. Rework cannot reuse stale closure evidence. Closed findings are immutable in the API; no automatic status from control/ML output.
+
+Attachments are bounded UTF-8 TXT/CSV only: 5 MiB, 15-second read, plain filename, MIME/extension/control/CSV/formula/shape limits, original SHA-256 and metadata. Identity is rechecked after streaming; no caller storage path or URL is opened. Raw downloads force attachment/octet-stream/nosniff/no-store, never render. No antivirus scan exists and metadata says so. PDF/Office/image/archive parsing is deliberately unsupported pending review. Quotas are per finding/team; deployment-wide rate/body/storage limits, malware pipeline, retention/restore, HTTP/DB concurrency and secret/dependency scans remain open gates.
+
+Trusted authentication is still absent; protected business endpoints deny by default. Tests of pure roles/workflow/file checks do not establish deployed authorization or SQL enforcement. No new credentials, public demo bypass or model-assisted audit approval is introduced.

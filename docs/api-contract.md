@@ -81,3 +81,7 @@ The current RC-001–RC-020 registry and eleven control method/path pairs are do
 Data quality source routes: [DATA_QUALITY.md](../DATA_QUALITY.md) specifies eleven `/api/v1/data-quality` method/path pairs for raw uploads, configurable validation, summaries, rejected rows, exceptions, history, trends, lineage and independent review. They require the existing trusted identity boundary and do not yet count as accepted live business endpoints. CSV/XLSX bodies are raw binary with bounded size, not multipart; all reference facts come from the authorized ready database snapshot.
 
 ML source adds seven scoped method/path pairs, documented in [ML API contract](ml-development.md). They remain deny-by-default with unverified SQL/HTTP acceptance; do not count the source inventory as verified business endpoints.
+
+Enterprise risk adds 19 protected method/path source definitions documented in [ERM API contract](enterprise-risk.md), with explicit scoring/configuration/history/heatmap/trend behavior. They are not counted as verified business endpoints until HTTP authorization and real database acceptance pass.
+
+Internal audit adds 20 source method/path definitions: [audit API contract](audit-api.md), [workflow](../AUDIT_WORKFLOW.md). Real HTTP/SQL authorization/closure acceptance remains open; source counts do not satisfy verified business-endpoint targets.

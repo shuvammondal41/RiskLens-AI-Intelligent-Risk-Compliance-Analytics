@@ -2,7 +2,7 @@
 
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
-**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 46 tables and 132 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication, PostgreSQL control execution, trained ML candidates and RAG remain unverified or unimplemented. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
+**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 52 tables and 156 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication, PostgreSQL control execution, trained ML candidates and RAG remain unverified or unimplemented. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
 
 RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
 
@@ -17,7 +17,7 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 252 available Python cases passed, 4 skipped; backend/API/DB tests blocked; 6 historical frontend cases passed |
+| Automated tests | 50 or more | 435 available Python cases passed, 4 skipped; backend/API/DB tests blocked; 6 historical frontend cases passed |
 | RAG evaluation questions | 30 | Not measured |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -85,3 +85,7 @@ Automated controls: [risk-control matrix](RISK_CONTROL_MATRIX.md), [execution/AP
 Data governance: [CSV/XLSX staging, 18 rules, scores, review and sample workflow](DATA_QUALITY.md). [Measured offline results](docs/verification-data-quality.md) cover the bounded parser/validator; PostgreSQL persistence and authorized HTTP acceptance remain open. Migration head is 0007.
 
 ML: [model card](MODEL_CARD.md), [actual baseline evaluation and candidate blockers](ML_MODEL_EVALUATION.md), [training/scoring/registration commands and seven API paths](docs/ml-development.md). On 10,221 mature held-out synthetic invoice records, the amount baseline measured precision 12.30%, recall 34.87%, F1 18.18%. Candidate models/SHAP/MLflow could not run because dependency installation failed DNS. No model is approved or deployed; synthetic results do not establish real-world fraud detection. Migration source head is 0007.
+
+Enterprise risk: [illustrative methodology](RISK_METHODOLOGY.md), [register/workflow API commands](docs/enterprise-risk.md), and [actual verification](docs/verification-enterprise-risk.md). Source migration head 0008 extends existing risk models with preserved policies, assessments, evidence and change logs, independent review, configurable appetite/severity and a 5×5 heatmap. This is not an official PwC scoring methodology or a framework-conformance claim; database/authenticated API acceptance remains open.
+
+Internal audit: [end-to-end workflow and Mermaid diagrams](AUDIT_WORKFLOW.md), [API contract](docs/audit-api.md), [actual verification](docs/verification-audit-workflow.md). Two seeded synthetic engagement plans and executed control-to-closure domain guards are available through the sample CLI. Twenty audit method/path definitions, attachments, responses/tasks and review history are source implemented; PostgreSQL/authenticated HTTP acceptance remains open. Current readiness/migration head is 0009.

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKeyConstraint,
     Index,
@@ -250,9 +251,42 @@ class RiskRegister(Record, Base):
         ForeignKeyConstraint(
             ["owner_id"], ["users.id"], name="fk_risk_register_03", ondelete="RESTRICT"
         ),
+        ForeignKeyConstraint(
+            ["policy_id"], ["risk_policies.id"], name="fk_risk_register_04", ondelete="RESTRICT"
+        ),
+        ForeignKeyConstraint(
+            ["created_by_id"], ["users.id"], name="fk_risk_register_05", ondelete="RESTRICT"
+        ),
+        CheckConstraint("lock_version > 0", name="lock_version"),
+        CheckConstraint(
+            "appetite_limit IS NULL OR appetite_limit BETWEEN 0 AND 25", name="appetite_limit"
+        ),
+        Index("ix_risk_register_04", "policy_id"),
+        Index("ix_risk_register_05", "created_by_id"),
+        Index("ix_risk_register_06", "department_id", "review_date"),
         Index("ix_risk_register_01", "dataset_id"),
         Index("ix_risk_register_02", "department_id"),
         Index("ix_risk_register_03", "owner_id"),
+    )
+
+    policy_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    created_by_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    category: Mapped[str | None] = mapped_column(String(40))
+    business_process: Mapped[str | None] = mapped_column(String(160))
+    root_cause: Mapped[str | None] = mapped_column(Text)
+    mitigation_strategy: Mapped[str | None] = mapped_column(Text)
+    review_date: Mapped[date | None] = mapped_column(Date)
+    appetite_limit: Mapped[Decimal | None] = mapped_column(Numeric(8, 4, asdecimal=True))
+    lock_version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
+    assessment_stale: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
+    escalated: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    policy: Mapped[RiskPolicy | None] = relationship(
+        "RiskPolicy", viewonly=True, foreign_keys=lambda: [RiskRegister.policy_id]
+    )
+    created_by: Mapped[User | None] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [RiskRegister.created_by_id]
     )
 
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
@@ -297,6 +331,35 @@ class RiskAssessment(Record, Base):
         ForeignKeyConstraint(
             ["assessed_by_id"], ["users.id"], name="fk_risk_assessments_03", ondelete="RESTRICT"
         ),
+        ForeignKeyConstraint(
+            ["policy_id"], ["risk_policies.id"], name="fk_risk_assessments_04", ondelete="RESTRICT"
+        ),
+        UniqueConstraint("dataset_id", "risk_id", "id", name="uq_risk_assessments_02"),
+        UniqueConstraint(
+            "dataset_id", "risk_id", "register_version", name="uq_risk_assessments_03"
+        ),
+        CheckConstraint(
+            "register_version IS NULL OR register_version > 0", name="register_version"
+        ),
+        CheckConstraint(
+            "(details IS NULL AND policy_id IS NULL AND register_version IS NULL AND "
+            "financial_impact IS NULL AND operational_impact IS NULL AND effectiveness IS "
+            "NULL AND inherent_score IS NULL AND residual_score IS NULL) OR "
+            "(jsonb_typeof(details) = 'object' AND policy_id IS NOT NULL AND "
+            "register_version IS NOT NULL AND financial_impact IS NOT NULL AND "
+            "operational_impact IS NOT NULL AND effectiveness IS NOT NULL AND "
+            "inherent_score IS NOT NULL AND residual_score IS NOT NULL)",
+            name="scoring_bundle",
+        ),
+        CheckConstraint(
+            "details IS NULL OR (financial_impact BETWEEN 1 AND 5 AND operational_impact "
+            "BETWEEN 1 AND 5 AND impact = greatest(financial_impact, operational_impact) "
+            "AND effectiveness BETWEEN 0 AND 1 AND inherent_score = likelihood * impact AND"
+            " residual_score = inherent_score * (1 - effectiveness) AND residual_score "
+            "BETWEEN 0 AND 25 AND (exposure_amount IS NULL OR exposure_amount >= 0))",
+            name="illustrative_score",
+        ),
+        Index("ix_risk_assessments_05", "policy_id"),
         CheckConstraint("likelihood BETWEEN 1 AND 5", name="likelihood_scale"),
         CheckConstraint("impact BETWEEN 1 AND 5", name="impact_scale"),
         CheckConstraint(
@@ -316,6 +379,18 @@ class RiskAssessment(Record, Base):
         Index("ix_risk_assessments_02", "dataset_id", "risk_id"),
         Index("ix_risk_assessments_03", "assessed_by_id"),
         Index("ix_risk_assessments_04", "dataset_id", "risk_id", "assessed_at"),
+    )
+
+    policy_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    register_version: Mapped[int | None] = mapped_column(Integer)
+    financial_impact: Mapped[int | None] = mapped_column(SmallInteger)
+    operational_impact: Mapped[int | None] = mapped_column(SmallInteger)
+    effectiveness: Mapped[Decimal | None] = mapped_column(Numeric(5, 4, asdecimal=True))
+    inherent_score: Mapped[int | None] = mapped_column(SmallInteger)
+    residual_score: Mapped[Decimal | None] = mapped_column(Numeric(8, 4, asdecimal=True))
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    policy: Mapped[RiskPolicy | None] = relationship(
+        "RiskPolicy", viewonly=True, foreign_keys=lambda: [RiskAssessment.policy_id]
     )
 
     dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
@@ -434,4 +509,188 @@ class ControlExceptionReview(Record, Base):
         "User",
         viewonly=True,
         foreign_keys=lambda: [ControlExceptionReview.reviewer_id],
+    )
+
+
+class RiskPolicy(Record, Base):
+    """Immutable illustrative scale/category/appetite configuration."""
+
+    __tablename__ = "risk_policies"
+    __table_args__ = (
+        UniqueConstraint("version", name="uq_risk_policies_version"),
+        ForeignKeyConstraint(
+            ["created_by_id"], ["users.id"], name="fk_risk_policies_01", ondelete="RESTRICT"
+        ),
+        CheckConstraint("version > 0", name="version"),
+        CheckConstraint("jsonb_typeof(configuration) = 'object'", name="configuration"),
+        Index("ix_risk_policies_01", "created_by_id"),
+    )
+    version: Mapped[int] = mapped_column(Integer)
+    created_by_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    configuration: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_by: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [RiskPolicy.created_by_id]
+    )
+
+
+class RiskChangeEvent(Record, Base):
+    """Append-only register mutations and independent assessment decisions."""
+
+    __tablename__ = "risk_change_events"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "risk_id", "version", name="uq_risk_change_events_version"),
+        ForeignKeyConstraint(
+            ["dataset_id", "risk_id"],
+            ["risk_register.dataset_id", "risk_register.id"],
+            name="fk_risk_change_events_01",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["actor_id"], ["users.id"], name="fk_risk_change_events_02", ondelete="RESTRICT"
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "risk_id", "assessment_id"],
+            ["risk_assessments.dataset_id", "risk_assessments.risk_id", "risk_assessments.id"],
+            name="fk_risk_change_events_03",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("version > 0", name="version"),
+        CheckConstraint(
+            "action IN "
+            "('create','edit','assess','review','accept','escalate','mitigate','close','reopen','link_control','link_evidence')",
+            name="action",
+        ),
+        CheckConstraint("length(trim(rationale)) BETWEEN 1 AND 4000", name="rationale"),
+        CheckConstraint(
+            "jsonb_typeof(before_state) = 'object' AND jsonb_typeof(after_state) = 'object'",
+            name="states",
+        ),
+        Index("ix_risk_change_events_01", "dataset_id", "risk_id", "version"),
+        Index("ix_risk_change_events_02", "actor_id"),
+        Index("ix_risk_change_events_03", "dataset_id", "risk_id", "assessment_id"),
+    )
+    dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    risk_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    actor_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    assessment_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    version: Mapped[int] = mapped_column(Integer)
+    action: Mapped[str] = mapped_column(String(30))
+    rationale: Mapped[str] = mapped_column(Text)
+    before_state: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    after_state: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    risk: Mapped[RiskRegister] = relationship(
+        "RiskRegister",
+        viewonly=True,
+        foreign_keys=lambda: [RiskChangeEvent.dataset_id, RiskChangeEvent.risk_id],
+    )
+    actor: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [RiskChangeEvent.actor_id]
+    )
+    assessment: Mapped[RiskAssessment | None] = relationship(
+        "RiskAssessment",
+        viewonly=True,
+        foreign_keys=lambda: [
+            RiskChangeEvent.dataset_id,
+            RiskChangeEvent.risk_id,
+            RiskChangeEvent.assessment_id,
+        ],
+    )
+
+
+class RiskEvidenceLink(Record, Base):
+    """Preserved note/control/anomaly/audit evidence; a link never confirms fraud."""
+
+    __tablename__ = "risk_evidence_links"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["dataset_id", "risk_id"],
+            ["risk_register.dataset_id", "risk_register.id"],
+            name="fk_risk_evidence_links_01",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["linked_by_id"], ["users.id"], name="fk_risk_evidence_links_02", ondelete="RESTRICT"
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "violation_id"],
+            ["control_violations.dataset_id", "control_violations.id"],
+            name="fk_risk_evidence_links_03",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "evidence_id"],
+            ["evidence_records.dataset_id", "evidence_records.id"],
+            name="fk_risk_evidence_links_04",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "anomaly_run_id"],
+            ["anomaly_scoring_runs.dataset_id", "anomaly_scoring_runs.id"],
+            name="fk_risk_evidence_links_05",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["dataset_id", "invoice_id"],
+            ["invoices.dataset_id", "invoices.id"],
+            name="fk_risk_evidence_links_06",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(kind = 'note' AND violation_id IS NULL AND evidence_id IS NULL AND "
+            "anomaly_run_id IS NULL AND invoice_id IS NULL) OR (kind = 'control' AND "
+            "violation_id IS NOT NULL AND evidence_id IS NULL AND anomaly_run_id IS NULL "
+            "AND invoice_id IS NULL) OR (kind = 'audit' AND evidence_id IS NOT NULL AND "
+            "violation_id IS NULL AND anomaly_run_id IS NULL AND invoice_id IS NULL) OR "
+            "(kind = 'anomaly' AND anomaly_run_id IS NOT NULL AND invoice_id IS NOT NULL "
+            "AND violation_id IS NULL AND evidence_id IS NULL)",
+            name="target",
+        ),
+        CheckConstraint("checksum ~ '^[0-9a-f]{64}$'", name="checksum"),
+        CheckConstraint("jsonb_typeof(snapshot) = 'object'", name="snapshot"),
+        CheckConstraint("length(trim(description)) BETWEEN 1 AND 4000", name="description"),
+        Index("ix_risk_evidence_links_01", "dataset_id", "risk_id"),
+        Index("ix_risk_evidence_links_02", "linked_by_id"),
+        Index("ix_risk_evidence_links_03", "dataset_id", "violation_id"),
+        Index("ix_risk_evidence_links_04", "dataset_id", "evidence_id"),
+        Index("ix_risk_evidence_links_05", "dataset_id", "anomaly_run_id"),
+        Index("ix_risk_evidence_links_06", "dataset_id", "invoice_id"),
+    )
+    dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    risk_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    linked_by_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    violation_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    evidence_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    anomaly_run_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    invoice_id: Mapped[UUID | None] = mapped_column(Uuid(as_uuid=True))
+    kind: Mapped[str] = mapped_column(String(16))
+    description: Mapped[str] = mapped_column(Text)
+    checksum: Mapped[str] = mapped_column(String(64))
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    risk: Mapped[RiskRegister] = relationship(
+        "RiskRegister",
+        viewonly=True,
+        foreign_keys=lambda: [RiskEvidenceLink.dataset_id, RiskEvidenceLink.risk_id],
+    )
+    linked_by: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [RiskEvidenceLink.linked_by_id]
+    )
+    violation: Mapped[ControlViolation | None] = relationship(
+        "ControlViolation",
+        viewonly=True,
+        foreign_keys=lambda: [RiskEvidenceLink.dataset_id, RiskEvidenceLink.violation_id],
+    )
+    evidence: Mapped[Any] = relationship(
+        "EvidenceRecord",
+        viewonly=True,
+        foreign_keys=lambda: [RiskEvidenceLink.dataset_id, RiskEvidenceLink.evidence_id],
+    )
+    anomaly_run: Mapped[Any] = relationship(
+        "AnomalyScoringRun",
+        viewonly=True,
+        foreign_keys=lambda: [RiskEvidenceLink.dataset_id, RiskEvidenceLink.anomaly_run_id],
+    )
+    invoice: Mapped[Invoice | None] = relationship(
+        "Invoice",
+        viewonly=True,
+        foreign_keys=lambda: [RiskEvidenceLink.dataset_id, RiskEvidenceLink.invoice_id],
     )

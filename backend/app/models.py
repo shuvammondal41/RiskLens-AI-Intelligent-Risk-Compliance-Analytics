@@ -2,8 +2,11 @@
 
 from app.core.database import Base
 from app.modules.findings.models import (
+    AuditAssignment,
     AuditEngagement,
     AuditFinding,
+    AuditWorkflowEvent,
+    EvidenceAttachment,
     EvidenceRecord,
     ManagementResponse,
     RemediationAction,
@@ -47,7 +50,10 @@ from app.modules.risk.models import (
     ControlExecutionRun,
     ControlViolation,
     RiskAssessment,
+    RiskChangeEvent,
     RiskControlMapping,
+    RiskEvidenceLink,
+    RiskPolicy,
     RiskRegister,
 )
 from app.modules.system.models import (
@@ -89,9 +95,15 @@ __all__ = [
     "ControlExceptionReview",
     "ControlViolation",
     "RiskRegister",
+    "RiskPolicy",
+    "RiskChangeEvent",
+    "RiskEvidenceLink",
     "RiskAssessment",
     "RiskControlMapping",
     "AuditEngagement",
+    "AuditAssignment",
+    "EvidenceAttachment",
+    "AuditWorkflowEvent",
     "AuditFinding",
     "ComplianceDocument",
     "DocumentRoleAccess",

@@ -1,0 +1,131 @@
+# ruff: noqa: E501
+"""Human audit lifecycle; preserve legacy statuses rather than silently converting evidence."""
+
+from alembic import op
+
+revision = "0009"
+down_revision = "0008"
+branch_labels = None
+depends_on = None
+
+DDL = (
+    "ALTER TABLE audit_engagements ADD COLUMN department_id UUID",
+    "ALTER TABLE audit_engagements ADD COLUMN objectives TEXT",
+    "ALTER TABLE audit_engagements ADD COLUMN business_processes JSONB",
+    "ALTER TABLE audit_engagements ADD COLUMN lock_version INTEGER DEFAULT 1 NOT NULL",
+    "ALTER TABLE audit_engagements ADD COLUMN workflow_version INTEGER",
+    "ALTER TABLE audit_engagements ADD CONSTRAINT fk_audit_engagements_03 FOREIGN KEY (department_id) REFERENCES departments (id) ON DELETE RESTRICT",
+    "ALTER TABLE audit_engagements ADD CONSTRAINT ck_audit_engagements_lock_version CHECK (lock_version > 0)",
+    "ALTER TABLE audit_engagements ADD CONSTRAINT ck_audit_engagements_workflow_context CHECK (workflow_version IS NULL OR (workflow_version = 1 AND department_id IS NOT NULL AND objectives IS NOT NULL AND business_processes IS NOT NULL AND jsonb_typeof(business_processes) = 'array' AND jsonb_array_length(business_processes) BETWEEN 1 AND 20))",
+    "CREATE INDEX ix_audit_engagements_03 ON audit_engagements (department_id)",
+    "ALTER TABLE audit_findings ADD COLUMN source_violation_id UUID",
+    "ALTER TABLE audit_findings ADD COLUMN closure_evidence_id UUID",
+    "ALTER TABLE audit_findings ADD COLUMN criteria TEXT",
+    "ALTER TABLE audit_findings ADD COLUMN root_cause TEXT",
+    "ALTER TABLE audit_findings ADD COLUMN business_consequence TEXT",
+    "ALTER TABLE audit_findings ADD COLUMN financial_exposure NUMERIC(20,4)",
+    "ALTER TABLE audit_findings ADD COLUMN exposure_currency VARCHAR(3)",
+    "ALTER TABLE audit_findings ADD COLUMN exposure_basis TEXT",
+    "ALTER TABLE audit_findings ADD COLUMN workflow_version INTEGER",
+    "ALTER TABLE audit_findings ADD CONSTRAINT fk_audit_findings_07 FOREIGN KEY (dataset_id, source_violation_id) REFERENCES control_violations (dataset_id, id) ON DELETE RESTRICT",
+    "ALTER TABLE audit_findings ADD CONSTRAINT fk_audit_findings_08 FOREIGN KEY (dataset_id, id, closure_evidence_id) REFERENCES evidence_records (dataset_id, finding_id, id) ON DELETE RESTRICT",
+    "ALTER TABLE audit_findings ADD CONSTRAINT uq_audit_findings_source UNIQUE (dataset_id, engagement_id, source_violation_id)",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_exposure_pair CHECK ((financial_exposure IS NULL) = (exposure_currency IS NULL))",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_exposure_finite CHECK (financial_exposure IS NULL OR (financial_exposure >= 0 AND financial_exposure < 'Infinity'::numeric))",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_exposure_currency CHECK (exposure_currency IS NULL OR exposure_currency ~ '^[A-Z]{3}$')",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_workflow_context CHECK (workflow_version IS NULL OR (workflow_version = 1 AND criteria IS NOT NULL AND root_cause IS NOT NULL AND business_consequence IS NOT NULL AND exposure_basis IS NOT NULL))",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_closure_evidence CHECK (workflow_version IS NULL OR status <> 'closed' OR closure_evidence_id IS NOT NULL)",
+    "CREATE INDEX ix_audit_findings_07 ON audit_findings (dataset_id, source_violation_id)",
+    "CREATE INDEX ix_audit_findings_08 ON audit_findings (dataset_id, id, closure_evidence_id)",
+    "ALTER TABLE evidence_records ADD COLUMN kind VARCHAR(16)",
+    "ALTER TABLE evidence_records ADD COLUMN snapshot JSONB",
+    "ALTER TABLE evidence_records ADD CONSTRAINT ck_evidence_records_kind CHECK (kind IS NULL OR kind IN ('control', 'attachment'))",
+    "ALTER TABLE evidence_records ADD CONSTRAINT ck_evidence_records_snapshot CHECK (snapshot IS NULL OR jsonb_typeof(snapshot) = 'object')",
+    "ALTER TABLE remediation_actions ADD COLUMN workflow_version INTEGER",
+    "ALTER TABLE remediation_actions ADD COLUMN progress_percent SMALLINT",
+    "ALTER TABLE remediation_actions ADD COLUMN submitted_at TIMESTAMPTZ",
+    "ALTER TABLE remediation_actions ADD COLUMN verified_by_id UUID",
+    "ALTER TABLE remediation_actions ADD COLUMN verified_at TIMESTAMPTZ",
+    "ALTER TABLE remediation_actions ADD CONSTRAINT fk_remediation_actions_05 FOREIGN KEY (verified_by_id) REFERENCES users (id) ON DELETE RESTRICT",
+    "ALTER TABLE remediation_actions ADD CONSTRAINT ck_remediation_actions_progress CHECK (workflow_version IS NULL OR (workflow_version = 1 AND progress_percent IS NOT NULL AND progress_percent BETWEEN 0 AND 100))",
+    "ALTER TABLE remediation_actions ADD CONSTRAINT ck_remediation_actions_independent_verification CHECK (workflow_version IS NULL OR status <> 'completed' OR (progress_percent = 100 AND submitted_at IS NOT NULL AND verified_by_id IS NOT NULL AND verified_at IS NOT NULL AND verified_at >= submitted_at AND verified_by_id <> assigned_to_id))",
+    "CREATE INDEX ix_remediation_actions_05 ON remediation_actions (verified_by_id)",
+    "ALTER TABLE audit_findings ALTER COLUMN status TYPE VARCHAR(23)",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_status_enum",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_status_enum CHECK (status IN ('open','in_review','draft','under_review','approved','remediation_in_progress','validation','closed'))",
+    "ALTER TABLE audit_findings ALTER COLUMN status SET DEFAULT 'draft'",
+    "CREATE TABLE audit_assignments (\n    id UUID NOT NULL DEFAULT gen_random_uuid(),\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    dataset_id UUID NOT NULL,\n    engagement_id UUID NOT NULL,\n    auditor_id UUID NOT NULL,\n    active BOOLEAN DEFAULT true NOT NULL,\n    CONSTRAINT pk_audit_assignments PRIMARY KEY (id),\n    CONSTRAINT uq_audit_assignments_member UNIQUE (dataset_id, engagement_id, auditor_id),\n    CONSTRAINT fk_audit_assignments_01 FOREIGN KEY (dataset_id, engagement_id) REFERENCES audit_engagements (dataset_id, id) ON DELETE RESTRICT,\n    CONSTRAINT fk_audit_assignments_02 FOREIGN KEY (auditor_id) REFERENCES users (id) ON DELETE RESTRICT\n)",
+    "CREATE INDEX ix_audit_assignments_01 ON audit_assignments (dataset_id, engagement_id)",
+    "CREATE INDEX ix_audit_assignments_02 ON audit_assignments (auditor_id)",
+    "CREATE TABLE evidence_attachments (\n    id UUID NOT NULL DEFAULT gen_random_uuid(),\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    evidence_id UUID NOT NULL,\n    filename VARCHAR(160) NOT NULL,\n    media_type VARCHAR(64) NOT NULL,\n    purpose VARCHAR(16) NOT NULL,\n    content BYTEA NOT NULL,\n    CONSTRAINT pk_evidence_attachments PRIMARY KEY (id),\n    CONSTRAINT uq_evidence_attachments_evidence UNIQUE (evidence_id),\n    CONSTRAINT fk_evidence_attachments_01 FOREIGN KEY (evidence_id) REFERENCES evidence_records (id) ON DELETE RESTRICT,\n    CONSTRAINT ck_evidence_attachments_size CHECK (octet_length(content) BETWEEN 1 AND 5242880),\n    CONSTRAINT ck_evidence_attachments_purpose CHECK (purpose IN ('support','remediation','validation')),\n    CONSTRAINT ck_evidence_attachments_media_type CHECK (media_type IN ('text/plain','text/csv'))\n)",
+    "CREATE INDEX ix_evidence_attachments_01 ON evidence_attachments (evidence_id)",
+    "CREATE TABLE audit_workflow_events (\n    id UUID NOT NULL DEFAULT gen_random_uuid(),\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),\n    dataset_id UUID NOT NULL,\n    engagement_id UUID NOT NULL,\n    finding_id UUID,\n    task_id UUID,\n    actor_id UUID NOT NULL,\n    version INTEGER NOT NULL,\n    action VARCHAR(40) NOT NULL,\n    rationale TEXT NOT NULL,\n    changes JSONB NOT NULL,\n    CONSTRAINT pk_audit_workflow_events PRIMARY KEY (id),\n    CONSTRAINT uq_audit_workflow_events_version UNIQUE (dataset_id, engagement_id, version),\n    CONSTRAINT fk_audit_workflow_events_01 FOREIGN KEY (dataset_id, engagement_id) REFERENCES audit_engagements (dataset_id, id) ON DELETE RESTRICT,\n    CONSTRAINT fk_audit_workflow_events_02 FOREIGN KEY (dataset_id, engagement_id, finding_id) REFERENCES audit_findings (dataset_id, engagement_id, id) ON DELETE RESTRICT,\n    CONSTRAINT fk_audit_workflow_events_03 FOREIGN KEY (dataset_id, finding_id, task_id) REFERENCES remediation_actions (dataset_id, finding_id, id) ON DELETE RESTRICT,\n    CONSTRAINT fk_audit_workflow_events_04 FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE RESTRICT,\n    CONSTRAINT ck_audit_workflow_events_version CHECK (version > 0),\n    CONSTRAINT ck_audit_workflow_events_task_finding CHECK (task_id IS NULL OR finding_id IS NOT NULL),\n    CONSTRAINT ck_audit_workflow_events_rationale CHECK (length(trim(rationale)) BETWEEN 1 AND 4000),\n    CONSTRAINT ck_audit_workflow_events_changes CHECK (jsonb_typeof(changes) = 'object')\n)",
+    "CREATE INDEX ix_audit_workflow_events_01 ON audit_workflow_events (dataset_id, engagement_id, version)",
+    "CREATE INDEX ix_audit_workflow_events_02 ON audit_workflow_events (dataset_id, engagement_id, finding_id)",
+    "CREATE INDEX ix_audit_workflow_events_03 ON audit_workflow_events (dataset_id, finding_id, task_id)",
+    "CREATE INDEX ix_audit_workflow_events_04 ON audit_workflow_events (actor_id)",
+    "REVOKE UPDATE, DELETE ON evidence_attachments FROM risklens_app",
+    "REVOKE UPDATE, DELETE ON audit_workflow_events FROM risklens_app",
+)
+
+ROLLBACK = (
+    "DO $$ BEGIN IF EXISTS (SELECT 1 FROM audit_engagements WHERE workflow_version = 1) THEN RAISE EXCEPTION 'Preserve audit workflow evidence; downgrade refuses new lifecycle rows'; END IF; END; $$",
+    "DROP TABLE audit_workflow_events",
+    "DROP TABLE evidence_attachments",
+    "DROP TABLE audit_assignments",
+    "DROP INDEX ix_remediation_actions_05",
+    "ALTER TABLE remediation_actions DROP CONSTRAINT ck_remediation_actions_independent_verification",
+    "ALTER TABLE remediation_actions DROP CONSTRAINT ck_remediation_actions_progress",
+    "ALTER TABLE remediation_actions DROP CONSTRAINT fk_remediation_actions_05",
+    "ALTER TABLE remediation_actions DROP COLUMN verified_at",
+    "ALTER TABLE remediation_actions DROP COLUMN verified_by_id",
+    "ALTER TABLE remediation_actions DROP COLUMN submitted_at",
+    "ALTER TABLE remediation_actions DROP COLUMN progress_percent",
+    "ALTER TABLE remediation_actions DROP COLUMN workflow_version",
+    "ALTER TABLE evidence_records DROP CONSTRAINT ck_evidence_records_snapshot",
+    "ALTER TABLE evidence_records DROP CONSTRAINT ck_evidence_records_kind",
+    "ALTER TABLE evidence_records DROP COLUMN snapshot",
+    "ALTER TABLE evidence_records DROP COLUMN kind",
+    "DROP INDEX ix_audit_findings_08",
+    "DROP INDEX ix_audit_findings_07",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_closure_evidence",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_workflow_context",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_exposure_currency",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_exposure_finite",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_exposure_pair",
+    "ALTER TABLE audit_findings DROP CONSTRAINT uq_audit_findings_source",
+    "ALTER TABLE audit_findings DROP CONSTRAINT fk_audit_findings_08",
+    "ALTER TABLE audit_findings DROP CONSTRAINT fk_audit_findings_07",
+    "ALTER TABLE audit_findings DROP COLUMN workflow_version",
+    "ALTER TABLE audit_findings DROP COLUMN exposure_basis",
+    "ALTER TABLE audit_findings DROP COLUMN exposure_currency",
+    "ALTER TABLE audit_findings DROP COLUMN financial_exposure",
+    "ALTER TABLE audit_findings DROP COLUMN business_consequence",
+    "ALTER TABLE audit_findings DROP COLUMN root_cause",
+    "ALTER TABLE audit_findings DROP COLUMN criteria",
+    "ALTER TABLE audit_findings DROP COLUMN closure_evidence_id",
+    "ALTER TABLE audit_findings DROP COLUMN source_violation_id",
+    "DROP INDEX ix_audit_engagements_03",
+    "ALTER TABLE audit_engagements DROP CONSTRAINT ck_audit_engagements_workflow_context",
+    "ALTER TABLE audit_engagements DROP CONSTRAINT ck_audit_engagements_lock_version",
+    "ALTER TABLE audit_engagements DROP CONSTRAINT fk_audit_engagements_03",
+    "ALTER TABLE audit_engagements DROP COLUMN workflow_version",
+    "ALTER TABLE audit_engagements DROP COLUMN lock_version",
+    "ALTER TABLE audit_engagements DROP COLUMN business_processes",
+    "ALTER TABLE audit_engagements DROP COLUMN objectives",
+    "ALTER TABLE audit_engagements DROP COLUMN department_id",
+    "ALTER TABLE audit_findings DROP CONSTRAINT ck_audit_findings_status_enum",
+    "ALTER TABLE audit_findings ADD CONSTRAINT ck_audit_findings_status_enum CHECK (status IN ('open','in_review','closed'))",
+    "ALTER TABLE audit_findings ALTER COLUMN status SET DEFAULT 'open'",
+    "ALTER TABLE audit_findings ALTER COLUMN status TYPE VARCHAR(9)",
+)
+
+
+def upgrade():
+    for sql in DDL:
+        op.execute(sql)
+
+
+def downgrade():
+    for sql in ROLLBACK:
+        op.execute(sql)

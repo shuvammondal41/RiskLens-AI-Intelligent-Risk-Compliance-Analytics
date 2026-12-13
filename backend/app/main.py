@@ -16,9 +16,11 @@ from app.core.config import Settings
 from app.core.database import create_database
 from app.core.errors import http_error, internal_error, validation_error
 from app.core.logging import configure_logging
+from app.modules.findings.workflow.api import router as audit_router
 from app.modules.governance.api import router as governance_router
 from app.modules.intelligence.anomalies.api import router as anomalies_router
 from app.modules.risk.controls.api import router as controls_router
+from app.modules.risk.erm.api import router as erm_router
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=config.cors_origins if config.environment == "development" else [],
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PUT"],
         allow_headers=["Accept", "Content-Type", "Authorization"],
         expose_headers=["X-Request-ID"],
     )
@@ -76,4 +78,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(controls_router)
     app.include_router(governance_router)
     app.include_router(anomalies_router)
+    app.include_router(erm_router)
+    app.include_router(audit_router)
     return app

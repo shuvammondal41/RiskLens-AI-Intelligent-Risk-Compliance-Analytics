@@ -40,3 +40,15 @@ These instructions apply to this project and its descendants. RiskLens AI is an 
 - Use Pandas/NumPy, Scikit-learn baselines, XGBoost comparisons, SHAP explanations, and MLflow evidence where specified. Fit preprocessing only on training data. Explainability does not prove causality or fraud.
 - Pin compatible dependencies and images when installed; retain lockfiles. Run relevant checks and report exactly what ran, passed, failed, or was unavailable. Never treat collected tests or documentation checks as passing application tests.
 - Each phase delivers reviewable documentation, implementation evidence, and known risks. Do not mark a phase complete until its acceptance criteria are evidenced. Do not install or claim a stack merely to fill empty directories.
+
+## Enterprise risk rules
+
+- Risk indices use the versioned illustrative methodology; never claim official PwC scoring, ISO/COSO conformity, calibrated expected loss or control-effectiveness proof. Preserve Decimal estimates separately from ordinal scores and do not add overlapping exposures.
+- Reassessment/context/control/evidence changes preserve prior snapshots and invalidate current approval freshness. Only independent auditor decisions on current within-appetite assessments may accept/close risks; escalation must remain explicit and auditable. Never auto-adopt anomaly recommendations.
+- Preserve unknown legacy context without inventing actors, policy assignments or scores. Every mutation records expected version, history and audit atomically; readiness, schema/dictionary/ER and real migration tests must follow any schema extension.
+
+## Internal audit workflow rules
+
+- Assigned auditors author findings; control owners/assignees sign responses and remediation. Independent reviewers must not be authors/coauthors or historical management/remediation contributors, even after role changes. Detected control/anomaly exceptions never become approved findings automatically.
+- Root engagement version/lock serializes nested mutations with audit/history. Preserve original attachment bytes and metadata; only supported inert formats may cross the evidence boundary. Hashing is not malware screening or proof of business truth.
+- Task submission is not verification; fresh independent closure evidence must follow latest task verification. Preserve legacy audit states without invented mappings and refuse destructive downgrade of new audit trails. Test real database/HTTP behavior separately from original synthetic domain demonstrations.

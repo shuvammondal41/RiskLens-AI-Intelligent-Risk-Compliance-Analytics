@@ -1,6 +1,6 @@
 # Verified metrics ledger
 
-Updated: 2026-12-10. Only the amount baseline has measured research outcomes; ML candidates and PostgreSQL loading remain **Not measured**. Twenty control rules have qualified offline measurements below. Synthetic file generation has qualified measurements below. Six frontend behavior tests have passed as recorded below. A planned definition, directory, stub, mocked business response or test collection is not an achieved business capability. No production performance, savings, comprehensive coverage or real-world accuracy claim is made.
+Updated: 2026-12-13. Only the amount baseline has measured research outcomes; ML candidates and PostgreSQL loading remain **Not measured**. Twenty control rules have qualified offline measurements below. Synthetic file generation has qualified measurements below. Six frontend behavior tests have passed as recorded below. A planned definition, directory, stub, mocked business response or test collection is not an achieved business capability. No production performance, savings, comprehensive coverage or real-world accuracy claim is made.
 
 | Metric | Development target | Verified result | Counting rule and required evidence |
 | --- | ---: | --- | --- |
@@ -9,15 +9,15 @@ Updated: 2026-12-10. Only the amount baseline has measured research outcomes; ML
 | KRIs | 15 | Not measured | Distinct implemented K01–K15 computed from persisted facts with reconciled numerator/denominator and no-data tests |
 | Meaningful business endpoints | At least 25 | Not measured | Unique implemented HTTP method + canonical path in business OpenAPI inventory with authorization/contract tests; exclude health/readiness/docs, aliases, OPTIONS and generated framework routes |
 | Roles | 4 | Not measured | Admin/analyst/auditor/viewer have enforced distinct permissions and passing access-matrix tests; role names in a file are insufficient |
-| Automated tests | At least 50 | 252 available Python cases passed, 4 skipped; separate generation scale case passed; 6 historical frontend cases passed. API/DB tests unrun | `npm test`: two files, six distinct behaviors; mocked fetch, not backend/DB integration. See docs/verification-phase-1.md. Generator tests use stubbed display names with real NumPy/Pandas; normal real-Faker case skipped. No combined full-suite/coverage claim. Backend tests unexecuted |
+| Automated tests | At least 50 | 435 available Python cases passed, 4 skipped; separate generation scale case passed; 6 historical frontend cases passed. API/DB tests unrun | `npm test`: two files, six distinct behaviors; mocked fetch, not backend/DB integration. See docs/verification-phase-1.md. Generator tests use stubbed display names with real NumPy/Pandas; normal real-Faker case skipped. No combined full-suite/coverage claim. Backend tests unexecuted |
 | RAG evaluation questions | 30 | Not measured | Unique reviewed question IDs, expected sources/abstentions/denials, corpus versions and retained evaluation run; tests alone do not establish answer quality |
 | API p95 response time | Proposed at most 1 s | Not measured | NF07 benchmark scope, hardware, concurrency, sample count, latency distribution and errors |
 | Full control run wall time | Proposed at most 5 min | 40.397939500 s offline detection; DB/complete-coverage NF08 gate open | NF08 fixed dataset, hardware, complete coverage and peak memory |
 | Model precision/recall, PR-AUC, precision at review capacity | No result target yet | Baseline only: precision 0.122967, recall 0.348703, AP 0.152137; candidates/capacity unmeasured | Frozen holdout, baseline comparison, split manifest, labels, threshold/capacity, slices, MLflow run and artifact hash |
 | RAG support, retrieval relevance and abstention quality | Thresholds set before phase 5 evaluation | Not measured | Reviewer rubric, accessible evidence, provider/prompt/embedding versions and per-question outcomes; all must-deny cases must pass |
 | Security, accessibility, coverage, provider cost and recovery | Report evidence; no achieved claim | Not measured | Exact scan/review/measurement method, limitations and artifacts; no assertion of complete security or conformance |
-| Application table definitions | Schema scope | 46 in source | AST model table names match frozen 0002 + 0005 + 0006 + 0007 CREATE TABLE inventory; excludes Alembic ledger; installed DB count not measured |
-| FK relationships / explicit indexes | Schema scope | 132 / 143 in source | FK constraints count once per composite; indexes exclude implicit PK/unique indexes. Source check, not live introspection |
+| Application table definitions | Schema scope | 52 in source | AST model table names match frozen 0002 + 0005 + 0006 + 0007 + 0008 + 0009 CREATE TABLE inventory; excludes Alembic ledger; installed DB count not measured |
+| FK relationships / explicit indexes | Schema scope | 156 / 168 in source | FK constraints count once per composite; indexes exclude implicit PK/unique indexes. Source check, not live introspection |
 
 ## Recording a measurement
 
@@ -80,3 +80,23 @@ Baseline latency (preprocessing/scoring only): 100 single calls, p50 0.003166000
 Isolation Forest, novelty LOF, XGBoost, SHAP and MLflow: **Not measured**, package installation failed DNS; training CLI exited 2 and retained the valid baseline plus explicit blocked entries. No model approved/deployed. Source migration 0007 extends inventory to **46 tables / 132 FKs / 143 indexes / 69 uniques / 107 checks**; PostgreSQL and authenticated inference/review acceptance remain open. Selected available suite: **252 passed / 4 skipped**, including **27 ML passes / one ML skip**; not the backend suite.
 
 Retained report `reports/generated/ml-models/final-run/evaluation.json` SHA-256 `a67643a25fb67e962d0db5db2e3f0148a77fcdeec853df01667e41125376f1a8`; manifest `bc91dcfadcdb27bd0e0ab4c0f4bd5ddceb1c0f5749ec595b11bcc942ebbc62f3`; split `139355cca2961a3fe520976849bbeecd84ada91872800ab5b103f33f2dca18d3`. Earlier runs are retained to show the maturity and latency-scope corrections. No real-world fraud-performance guarantee.
+
+## Enterprise risk slice — 2026-12-13
+
+Verified selected regression suite: **361 passed / 4 skipped in 0.88 s**, including **109 ERM cases**. New pure scoring checks exercise all 25 likelihood/impact cells with effectiveness 0/.5/1 (75 combinations), configurable severity/appetite boundaries, 1–5 validation, precise decimal estimates, history analytics and independent workflow/evidence guards. Standard-library Decimal is used; a financial fixture is not measured commercial accuracy or a stored financial record.
+
+Source inventory through **0008: 49 tables / 145 FKs / 145 view-only relationships / 157 indexes / 74 unique constraints / 122 checks**. Three new tables, existing register/assessment extensions and 19 ERM method/path definitions. Source counts do not satisfy deployed database or verified business-endpoint targets. No operational register records/assessment rows, database throughput, NUMERIC round-trip results, API latency, audit-failure/concurrency or live review decisions were measured.
+
+Ruff check, 109-file format check, syntax and schema/dictionary/ER inventory passed. Installation again failed PyPI DNS (exit 2); backend PyTest exits 4 before tests due missing fastapi, mypy exits 1 unavailable, Docker/psql absent. Actual migrations/mapper/HTTP authorization/grants/rollback/worker integration remain open. No official PwC methodology, calibrated loss model or ISO/COSO compliance is claimed.
+
+Methodology and exact commands/limitations: [RISK_METHODOLOGY.md](RISK_METHODOLOGY.md), [ERM verification](docs/verification-enterprise-risk.md). Retained source/config/tests and machine-readable results: reports/generated/erm-source-verified/ and reports/generated/erm-checks.json. All older generator/control/data-quality/ML artifacts remain unchanged; no data regeneration or model training was performed here.
+
+## Internal audit workflow slice — 2026-12-13
+
+Final selected regression run: **435 passed / 4 skipped in 1.10 s**, including **74 audit workflow/file cases**. Shared rules cover stage/duty/role boundaries, evidence, management/task progress/verification, stale closure proof, money and original file validation. This is not a passing backend suite; actual SQL/HTTP enforcement is unverified.
+
+The original seeded three-invoice sample actually ran RC-001/RC-003: **2 duplicate-invoice exceptions / 1 missing-PO exception**, generated **2 draft audit engagement/finding plans**, and exercised all six shared domain lifecycle stages through closed with a blocked premature closure. Simulated owner/reviewer fixtures and text evidence are explicit; **no finding was persisted/closed in PostgreSQL**. Detector/sample/domain/file generation measured **0.00046225000187405385 s** on Python 3.12.13/macOS arm64. Not API latency, audit productivity, financial recovery or a scale result.
+
+Current source inventory through **0009: 52 tables / 156 FKs / 156 view-only relationships / 168 indexes / 78 uniques / 140 checks**. Three new tables and 20 audit method/path source definitions; these are not deployed counts or verified business-endpoint targets. Ruff, 120-file format, syntax, source schema and whitespace checks passed. Installation failed DNS (exit 2), backend tests fail conftest before execution (exit 4), mypy missing (exit 1), Docker/psql absent. Actual migrations/grants/mapper/NUMERIC/HTTP/concurrency/restore remain Not measured.
+
+[Workflow](AUDIT_WORKFLOW.md), [exact verification](docs/verification-audit-workflow.md). Retained source/results: reports/generated/audit-source-verified/, audit-checks.json and audit-sample-release.json. All earlier generator/control/data-quality/ML/ERM reports remain unchanged. No data regeneration, real client evidence, credentials, model promotion, financial savings or audit-assurance claim.

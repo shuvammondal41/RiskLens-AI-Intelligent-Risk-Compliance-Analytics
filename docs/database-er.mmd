@@ -131,3 +131,27 @@ erDiagram
     ANOMALY_SCORING_RUNS ||--o{ ANOMALY_REVIEWS : run_id
     USERS ||--o{ ANOMALY_REVIEWS : reviewer_id
     INVOICES ||--o{ ANOMALY_REVIEWS : invoice_id
+    RISK_POLICIES o|--o{ RISK_REGISTER : policy_id
+    USERS o|--o{ RISK_REGISTER : created_by_id
+    RISK_POLICIES o|--o{ RISK_ASSESSMENTS : policy_id
+    USERS ||--o{ RISK_POLICIES : created_by_id
+    RISK_REGISTER ||--o{ RISK_CHANGE_EVENTS : dataset_id_risk_id
+    USERS ||--o{ RISK_CHANGE_EVENTS : actor_id
+    RISK_ASSESSMENTS o|--o{ RISK_CHANGE_EVENTS : dataset_id_risk_id_assessment_id
+    RISK_REGISTER ||--o{ RISK_EVIDENCE_LINKS : dataset_id_risk_id
+    USERS ||--o{ RISK_EVIDENCE_LINKS : linked_by_id
+    CONTROL_VIOLATIONS o|--o{ RISK_EVIDENCE_LINKS : dataset_id_violation_id
+    EVIDENCE_RECORDS o|--o{ RISK_EVIDENCE_LINKS : dataset_id_evidence_id
+    ANOMALY_SCORING_RUNS o|--o{ RISK_EVIDENCE_LINKS : dataset_id_anomaly_run_id
+    INVOICES o|--o{ RISK_EVIDENCE_LINKS : dataset_id_invoice_id
+    DEPARTMENTS o|--o{ AUDIT_ENGAGEMENTS : department_id
+    CONTROL_VIOLATIONS o|--o{ AUDIT_FINDINGS : dataset_id_source_violation_id
+    EVIDENCE_RECORDS o|--o{ AUDIT_FINDINGS : dataset_id_finding_id_closure_evidence_id
+    USERS o|--o{ REMEDIATION_ACTIONS : verified_by_id
+    AUDIT_ENGAGEMENTS ||--o{ AUDIT_ASSIGNMENTS : dataset_id_engagement_id
+    USERS ||--o{ AUDIT_ASSIGNMENTS : auditor_id
+    EVIDENCE_RECORDS ||--o{ EVIDENCE_ATTACHMENTS : evidence_id
+    AUDIT_ENGAGEMENTS ||--o{ AUDIT_WORKFLOW_EVENTS : dataset_id_engagement_id
+    AUDIT_FINDINGS o|--o{ AUDIT_WORKFLOW_EVENTS : dataset_id_engagement_id_finding_id
+    REMEDIATION_ACTIONS o|--o{ AUDIT_WORKFLOW_EVENTS : dataset_id_finding_id_task_id
+    USERS ||--o{ AUDIT_WORKFLOW_EVENTS : actor_id

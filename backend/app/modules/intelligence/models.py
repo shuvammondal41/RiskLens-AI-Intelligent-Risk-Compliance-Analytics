@@ -310,6 +310,7 @@ class AnomalyScoringRun(Record, Base):
 
     __tablename__ = "anomaly_scoring_runs"
     __table_args__ = (
+        UniqueConstraint("dataset_id", "id", name="uq_anomaly_scoring_runs_dataset_id"),
         ForeignKeyConstraint(
             ["dataset_id"],
             ["dataset_generation_runs.id"],

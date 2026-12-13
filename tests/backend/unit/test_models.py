@@ -18,8 +18,8 @@ from app.modules.p2p.repository import InvoiceRepository
 
 def test_all_models_and_relationships_configure() -> None:
     configure_mappers()
-    assert len(Base.metadata.tables) == 46
-    assert sum(len(table.foreign_key_constraints) for table in Base.metadata.tables.values()) == 132
+    assert len(Base.metadata.tables) == 52
+    assert sum(len(table.foreign_key_constraints) for table in Base.metadata.tables.values()) == 156
 
 
 def test_financial_columns_use_decimal_storage() -> None:
