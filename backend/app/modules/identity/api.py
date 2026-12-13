@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, TypedDict
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -59,7 +59,13 @@ def origin(request: Request) -> None:
         raise HTTPException(415, "JSON required")
 
 
-def tokens(response: Response, request: Request, result):
+class TokenResponse(TypedDict):
+    access_token: str
+    token_type: str
+    expires_in: int
+
+
+def tokens(response: Response, request: Request, result: service.TokenResult) -> TokenResponse:
     access, refresh, csrf, expires = result
     secure = request.app.state.settings.environment == "production"
     lifetime = max(0, int((expires - datetime.now(UTC)).total_seconds()))
@@ -85,7 +91,9 @@ def tokens(response: Response, request: Request, result):
 
 
 @router.post("/auth/login")
-def login(body: LoginRequest, request: Request, response: Response, session: Session = SESSION):
+def login(
+    body: LoginRequest, request: Request, response: Response, session: Session = SESSION
+) -> TokenResponse:
     origin(request)
     return tokens(
         response,
@@ -95,13 +103,13 @@ def login(body: LoginRequest, request: Request, response: Response, session: Ses
 
 
 @router.post("/auth/refresh")
-def refresh(request: Request, response: Response, session: Session = SESSION):
+def refresh(request: Request, response: Response, session: Session = SESSION) -> TokenResponse:
     origin(request)
     return tokens(response, request, service.refresh(session, request))
 
 
 @router.post("/auth/logout", status_code=204)
-def logout(request: Request, response: Response, session: Session = SESSION):
+def logout(request: Request, response: Response, session: Session = SESSION) -> None:
     origin(request)
     family, _ = service.cookie_family(session, request)
     family.revoked_at = datetime.now(UTC)
@@ -121,7 +129,7 @@ def logout(request: Request, response: Response, session: Session = SESSION):
 
 
 @router.get("/auth/me")
-def me(actor: Actor = ACTOR):
+def me(actor: Actor = ACTOR) -> dict[str, UUID | str | None]:
     return {"id": actor.id, "role": actor.role, "department_id": actor.department_id}
 
 
@@ -144,7 +152,7 @@ def users(
     session: Session = SESSION,
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=1000000),
-):
+) -> list[dict[str, UUID | str | bool | None]]:
     rows = session.scalars(
         select(User).order_by(User.created_at, User.id).limit(limit).offset(offset)
     )
@@ -164,7 +172,7 @@ def users(
 @router.post("/users", status_code=201)
 def create_user(
     body: CreateUser, request: Request, actor: Actor = ACTOR, session: Session = SESSION
-):
+) -> dict[str, UUID]:
     try:
         encoded = hash_password(body.password.get_secret_value())
     except ValueError as exc:
@@ -213,7 +221,7 @@ def update_user(
     request: Request,
     actor: Actor = ACTOR,
     session: Session = SESSION,
-):
+) -> dict[str, UUID | str | bool]:
     # Serialize administrators to protect the final active administrator from concurrent demotions.
     session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"), {"key": "identity-admin"}
@@ -230,6 +238,8 @@ def update_user(
         raise HTTPException(409, "Identity has no role assignment")
     role = membership(session, body.role, body.department_id)
     old_role = session.get(Role, assignment.role_id)
+    if old_role is None:
+        raise HTTPException(409, "Role catalogue unavailable")
     if old_role.code == "admin" and user.is_active and (body.role != "admin" or not body.is_active):
         others = session.scalar(
             select(User.id)

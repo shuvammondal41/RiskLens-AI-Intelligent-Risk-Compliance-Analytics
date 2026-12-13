@@ -8,8 +8,22 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from time import perf_counter
-from typing import Any
+from typing import Any, Literal, TypedDict
 from uuid import UUID
+
+
+class RuleStatistics(TypedDict):
+    dimension: str
+    passed: int
+    failed: int
+    not_evaluated: int
+
+
+class DimensionStatistics(TypedDict):
+    passed: int
+    evaluated: int
+    score: str | None
+
 
 VERSION = "1.0.0"
 FIELDS = (
@@ -135,7 +149,7 @@ def validate(
     existing: dict[tuple[str, str], set[str]] = {}
     for vendor, number, source_id in reference["invoice_keys"]:
         existing.setdefault((vendor, number), set()).add(source_id)
-    stats = {
+    stats: dict[str, RuleStatistics] = {
         code: {"dimension": RULES[code][0], "passed": 0, "failed": 0, "not_evaluated": 0}
         for code in policy.enabled
     }
@@ -157,8 +171,8 @@ def validate(
                 for f, limit in (("source_record_id", 160), ("invoice_number", 120))
             )
         )
-        dates = {}
-        amounts = {}
+        dates: dict[str, date] = {}
+        amounts: dict[str, Decimal] = {}
         for field in ("invoice_date", "due_date"):
             try:
                 dates[field] = iso_date(row.get(field, ""))
@@ -238,9 +252,10 @@ def validate(
         failures, unavailable = [], []
         for code in policy.enabled:
             outcome = outcomes[code]
-            stats[code][
+            counter: Literal["not_evaluated", "passed", "failed"] = (
                 "not_evaluated" if outcome is None else "passed" if outcome else "failed"
-            ] += 1
+            )
+            stats[code][counter] += 1
             if outcome is False:
                 failures.append(code)
             if outcome is None:
@@ -251,7 +266,7 @@ def validate(
             exceptions.append(
                 {"row_number": number, "failed_rules": failures, "not_evaluated_rules": unavailable}
             )
-    dimensions = {}
+    dimensions: dict[str, DimensionStatistics] = {}
     for dimension in DIMENSIONS:
         checks = [s for s in stats.values() if s["dimension"] == dimension]
         passed = sum(s["passed"] for s in checks)
@@ -275,7 +290,7 @@ def validate(
         "errors_detected": sum(s["failed"] for s in stats.values()),
         "rules": stats,
         "dimensions": dimensions,
-        "score": str((sum(available) / len(available)).quantize(Decimal("0.01")))
+        "score": str((sum(available, Decimal(0)) / len(available)).quantize(Decimal("0.01")))
         if available
         else None,
         "coverage_percent": str((Decimal(evaluated) * 100 / possible).quantize(Decimal("0.01")))

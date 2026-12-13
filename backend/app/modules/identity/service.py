@@ -79,7 +79,7 @@ def rate_limit(session: Session, request: Request, email: str) -> None:
     now = datetime.now(UTC)
     window = int(now.timestamp()) // 900
     ip = request.client.host if request.client else "unknown"
-    counts = []
+    counts: list[tuple[int, int]] = []
     # Never trust arbitrary X-Forwarded-For. All attempts count, including successes.
     for namespace, subject, limit in (
         ("ip", ip, 20),
@@ -100,7 +100,10 @@ def rate_limit(session: Session, request: Request, email: str) -> None:
             )
             .returning(LoginBucket.attempts)
         )
-        counts.append((session.scalar(statement), limit))
+        attempts = session.scalar(statement)
+        if attempts is None:
+            raise RuntimeError("Login counter publication missing")
+        counts.append((attempts, limit))
     session.execute(delete(LoginBucket).where(LoginBucket.expires_at < now - timedelta(days=1)))
     blocked = any(count > limit for count, limit in counts)
     if blocked:
@@ -191,6 +194,8 @@ def cookie_family(session: Session, request: Request) -> tuple[AuthSession, Refr
         raise HTTPException(401, "Invalid credentials")
     # Serialize role/deactivation/password updates with refresh. Then lock family and token.
     user = session.get(User, family.user_id)
+    if user is None:
+        raise HTTPException(401, "Invalid credentials")
     session.refresh(user, with_for_update=True)
     session.refresh(family, with_for_update=True)
     session.refresh(token, with_for_update=True)

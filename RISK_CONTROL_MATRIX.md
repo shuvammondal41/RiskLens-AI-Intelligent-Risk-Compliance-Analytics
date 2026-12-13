@@ -265,3 +265,5 @@ Potential exposure means unique positive gross invoice/expense obligations at ri
 - **Exception handling:** missing evidence is `not_evaluated` with reason; a malformed source or execution error fails the run without partial exception publication. Out-of-scope rows are excluded; no-data is a successful zero-coverage run, never a demonstrated pass.
 - **Potential financial exposure:** obligation basis described above; masters without linked obligations remain unquantified.
 - **Corrective action:** Verify historical access and disable stale sessions.
+
+Maintenance note — 2026-12-13: current registry definition version is 2 following nullable-reference/type-safety repairs. Business thresholds and valid-record detection rules are unchanged. Required corrupt references fail the run explicitly; optional evidence still uses not_evaluated. Existing version-1 evaluation reports remain historical evidence, with no new large-dataset evaluation claimed. See docs/verification-type-safety.md.

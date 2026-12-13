@@ -34,6 +34,7 @@ jobs:
       - name: Scan repository for secrets
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact
       - name: Generate private local credentials
+        id: credentials
         run: python infra/create_env.py
       - name: Validate and start Compose
         run: |
@@ -48,5 +49,5 @@ jobs:
           docker compose --profile test run --rm database-tests
           curl --fail http://localhost:8000/api/v1/ready
       - name: Stop isolated services
-        if: always()
+        if: always() && steps.credentials.outcome == 'success'
         run: docker compose down

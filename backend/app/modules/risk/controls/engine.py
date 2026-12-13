@@ -36,7 +36,7 @@ def day(value: datetime | date | str) -> date:
 
 
 def group(rows: list[dict[str, Any]], key: str) -> dict[Any, list[dict[str, Any]]]:
-    output = defaultdict(list)
+    output: dict[Any, list[dict[str, Any]]] = defaultdict(list)
     for row in rows:
         output[row.get(key)].append(row)
     return output
@@ -96,7 +96,7 @@ class Snapshot:
         self.index = {name: {str(r["id"]): r for r in rows} for name, rows in tables.items()}
         if any(len(self.index[name]) != len(rows) for name, rows in tables.items()):
             raise ValueError("Duplicate source IDs")
-        self.approvals = defaultdict(list)
+        self.approvals: dict[tuple[str, Any], list[dict[str, Any]]] = defaultdict(list)
         for a in tables.get("approval_records", []):
             if a.get("decided_at") and stamp(a["decided_at"]) <= scope.as_of:
                 for key in ("invoice_id", "payment_id", "purchase_order_id", "expense_claim_id"):
@@ -107,14 +107,14 @@ class Snapshot:
         self.allocations = group(tables.get("payment_allocations", []), "payment_id")
         self.status = group(tables.get("vendor_status_events", []), "vendor_id")
         self.banks = group(tables.get("vendor_bank_account_history", []), "account_token")
-        self.received = defaultdict(lambda: ZERO)
+        self.received: dict[Any, Decimal] = defaultdict(lambda: ZERO)
         for line in tables.get("goods_receipt_items", []):
             receipt = self.get("goods_receipts", line["goods_receipt_id"])
             if receipt and stamp(receipt["received_at"]) <= scope.as_of:
                 self.received[line["purchase_order_item_id"]] += decimal(line["quantity"]) * (
                     -1 if receipt["kind"] == "return" else 1
                 )
-        self.billed = defaultdict(lambda: ZERO)
+        self.billed: dict[Any, Decimal] = defaultdict(lambda: ZERO)
         for invoice in tables.get("invoices", []):
             if (
                 invoice.get("status") == "posted"
@@ -126,6 +126,13 @@ class Snapshot:
     def get(self, table: str, key: Any) -> dict[str, Any] | None:
         return self.index.get(table, {}).get(str(key))
 
+    def require(self, table: str, key: Any) -> dict[str, Any]:
+        """A missing mandatory reference is corrupt input, never a zero financial amount."""
+        row = self.get(table, key)
+        if row is None:
+            raise ValueError("Snapshot is missing a required referenced record")
+        return row
+
     def eligible(self, table: str) -> list[dict[str, Any]]:
         time_fields = {
             "invoices": "invoice_date",
@@ -134,11 +141,14 @@ class Snapshot:
             "expense_claims": "expense_date",
         }
         statuses = {"invoices": "posted", "payments": "executed", "purchase_orders": "approved"}
-        output = []
+        output: list[dict[str, Any]] = []
+        time_field = time_fields.get(table)
+        if time_field is None:
+            return output
         for row in self.tables.get(table, []):
             if table in statuses and row.get("status") != statuses[table]:
                 continue
-            value = row.get(time_fields.get(table))
+            value = row.get(time_field)
             if not value or not self.scope.start <= day(value) <= self.scope.end:
                 continue
             if isinstance(value, datetime) and stamp(value) > self.scope.as_of:
@@ -146,9 +156,9 @@ class Snapshot:
             departments = {row.get("department_id")}
             if table == "payments":
                 departments = {
-                    self.get("invoices", a["invoice_id"])["department_id"]
+                    invoice["department_id"]
                     for a in self.allocations[row["id"]]
-                    if self.get("invoices", a["invoice_id"])
+                    if (invoice := self.get("invoices", a["invoice_id"])) is not None
                 }
             if self.scope.department_id and self.scope.department_id not in departments:
                 continue
@@ -250,7 +260,7 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
             }
             result.exceptions.append(item)
 
-    duplicate_index = defaultdict(list)
+    duplicate_index: dict[tuple[Any, str, Any, Decimal], list[str]] = defaultdict(list)
     if code in {"RC-001", "RC-002"}:
         source = s.tables.get(table, [])
         for r in source:
@@ -280,7 +290,7 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
         else []
     )
     split_groups = group(orders, "vendor_id")
-    expense_groups = defaultdict(list)
+    expense_groups: dict[tuple[Any, str, Any], list[dict[str, Any]]] = defaultdict(list)
     if code == "RC-018":
         for r in s.tables.get("expense_claims", []):
             if (
@@ -301,9 +311,16 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                 r["currency"],
                 decimal(r["gross_amount" if table == "invoices" else "amount"]),
             )
-            peers = duplicate_index[key]
-            if len(peers) > 1:
-                emit(r, {"matching_ids": sorted(peers), "amount": str(key[3]), "currency": key[2]})
+            duplicate_peers = duplicate_index[key]
+            if len(duplicate_peers) > 1:
+                emit(
+                    r,
+                    {
+                        "matching_ids": sorted(duplicate_peers),
+                        "amount": str(key[3]),
+                        "currency": key[2],
+                    },
+                )
         elif code in {"RC-003", "RC-004", "RC-005", "RC-006"}:
             po = s.get("purchase_orders", r.get("purchase_order_id"))
             if code == "RC-003":
@@ -375,7 +392,7 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
         elif code in {"RC-007", "RC-008", "RC-009", "RC-019"}:
             before = stamp(r["executed_at"])
             approvals = s.approved("payment_id", rid, before)
-            linked = [s.get("invoices", a["invoice_id"]) for a in s.allocations[rid]]
+            linked = [s.require("invoices", a["invoice_id"]) for a in s.allocations[rid]]
             if code == "RC-019":
                 if not linked:
                     emit(r, {"reason": "Payment has no invoice allocation"}, True)
@@ -452,7 +469,7 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                 emit(r, {"reason": "Incomplete approval evidence", "ids": unknown}, True)
         elif code == "RC-010":
             threshold = decimal(p["threshold"])
-            peers = [
+            split_peers = [
                 o
                 for o in split_groups[r["vendor_id"]]
                 if o["requester_id"] == r["requester_id"]
@@ -462,9 +479,15 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                 <= p["window_days"] * 86400
                 and ZERO < decimal(o["total_amount"]) < threshold
             ]
-            total = sum((decimal(o["total_amount"]) for o in peers), ZERO)
-            if r in peers and len(peers) > 1 and total > threshold:
-                emit(r, {"order_ids": sorted(str(o["id"]) for o in peers), "aggregate": str(total)})
+            total = sum((decimal(o["total_amount"]) for o in split_peers), ZERO)
+            if r in split_peers and len(split_peers) > 1 and total > threshold:
+                emit(
+                    r,
+                    {
+                        "order_ids": sorted(str(o["id"]) for o in split_peers),
+                        "aggregate": str(total),
+                    },
+                )
         elif code == "RC-011":
             history = [
                 h
@@ -488,11 +511,11 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                 and stamp(b["valid_from"]) <= s.scope.as_of
                 and (not b.get("valid_to") or stamp(b["valid_to"]) > s.scope.as_of)
             ]
-            peers = set()
-            missing = False
+            bank_peers: set[str] = set()
+            missing_bank_data = False
             for b in banks:
                 if code == "RC-012":
-                    peers |= {
+                    bank_peers |= {
                         str(other["vendor_id"])
                         for other in s.banks[b["account_token"]]
                         if other["vendor_id"] != rid
@@ -501,17 +524,17 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                     }
                 else:
                     employees = s.tables.get("employees", [])
-                    missing = (
+                    missing_bank_data = (
                         any(not e.get("bank_account_token") for e in employees) or not employees
                     )
-                    peers |= {
+                    bank_peers |= {
                         str(e["id"])
                         for e in employees
                         if e.get("bank_account_token") == b["account_token"]
                     }
-            if peers:
-                emit(r, {"related_ids": sorted(peers)})
-            elif not banks or missing:
+            if bank_peers:
+                emit(r, {"related_ids": sorted(bank_peers)})
+            elif not banks or missing_bank_data:
                 emit(r, {"reason": "Incomplete bank-token coverage"}, True)
         elif code == "RC-014":
             if stamp(r["executed_at"]).weekday() in p["weekend_days"]:
@@ -595,20 +618,20 @@ def execute(
 
 def exposure(snapshot: Snapshot, results: list[Result]) -> dict[str, Any]:
     """Obligation basis: count invoice gross once, never also its PO/payment/allocation."""
-    obligations = {}
+    obligations: dict[tuple[str, str, str], Decimal] = {}
     unknown = 0
     po_invoices = group(snapshot.tables.get("invoices", []), "purchase_order_id")
     vendor_invoices = group(snapshot.eligible("invoices"), "vendor_id")
     for result in results:
         for item in result.exceptions:
             table, rid = item["target_table"], item["target_id"]
-            row = snapshot.get(table, rid)
-            invoices = []
+            row = snapshot.require(table, rid)
+            invoices: list[dict[str, Any]] = []
             if table == "invoices":
                 invoices = [row]
             elif table == "payments":
                 invoices = [
-                    snapshot.get("invoices", a["invoice_id"]) for a in snapshot.allocations[rid]
+                    snapshot.require("invoices", a["invoice_id"]) for a in snapshot.allocations[rid]
                 ]
             elif table == "purchase_orders":
                 invoices = po_invoices[rid]
@@ -623,7 +646,7 @@ def exposure(snapshot: Snapshot, results: list[Result]) -> dict[str, Any]:
                 obligations[("expense", rid, row["currency"])] = max(ZERO, decimal(row["amount"]))
             else:
                 unknown += 1
-    totals = defaultdict(lambda: ZERO)
+    totals: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for (_, _, currency), amount in obligations.items():
         totals[currency] += amount
     return {

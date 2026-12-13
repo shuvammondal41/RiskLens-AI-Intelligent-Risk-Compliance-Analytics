@@ -53,6 +53,7 @@ def main() -> None:
             if set(roles) != set(ROLE_NAMES):
                 raise ValueError("Apply migrations before seeding")
             if args.demo:
+                assert output_path is not None
                 output = os.open(output_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
                 created_output = True
                 department = session.scalar(select(Department).where(Department.code == "DEMO"))

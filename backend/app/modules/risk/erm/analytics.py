@@ -15,7 +15,7 @@ def portfolio(
     for event in sorted(events, key=lambda r: (r["at"], r["version"])):
         if event["at"] <= as_of:
             states[event["risk_id"]] = event["state"]
-    latest = {}
+    latest: dict[str, dict[str, Any]] = {}
     for row in sorted(assessments, key=lambda r: (r["at"], r["id"])):
         if row["at"] <= as_of:
             latest[row["risk_id"]] = row
@@ -23,13 +23,17 @@ def portfolio(
     for rid, state in sorted(states.items()):
         if state["status"] == "closed":
             continue
-        row = latest.get(rid)
+        latest_assessment = latest.get(rid)
         output.append(
             {
                 "risk_id": rid,
                 "state": state,
-                "assessment": row,
-                "current": bool(row and row["score"] and not state["assessment_stale"]),
+                "assessment": latest_assessment,
+                "current": bool(
+                    latest_assessment
+                    and latest_assessment["score"]
+                    and not state["assessment_stale"]
+                ),
             }
         )
     return output

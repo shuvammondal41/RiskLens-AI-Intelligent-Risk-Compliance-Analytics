@@ -13,6 +13,7 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import models
+from app.core.enums import RunStatus
 from app.modules.risk.controls.engine import Scope, Snapshot, execute, exposure
 from app.modules.risk.controls.registry import REGISTRY
 
@@ -171,7 +172,8 @@ def enqueue(
 
 
 def load_snapshot(session: Session, dataset_id: UUID, scope: Scope) -> Snapshot:
-    tables, count = {}, 0
+    tables: dict[str, list[dict[str, Any]]] = {}
+    count = 0
     for name in SOURCE_TABLES:
         table = models.Base.metadata.tables[name]
         rows = (
@@ -221,7 +223,7 @@ def worker_once(factory: sessionmaker[Session]) -> dict[str, str] | None:
                 raise PermissionError("Execution scope revoked")
             if p["implementation_sha256"] != code_hash():
                 raise ValueError("Queued implementation version unavailable")
-            job.status, job.started_at = "running", datetime.now(UTC)
+            job.status, job.started_at = RunStatus.RUNNING, datetime.now(UTC)
             sc = p["scope"]
             scope = Scope(
                 date.fromisoformat(sc["start"]),
@@ -266,7 +268,7 @@ def worker_once(factory: sessionmaker[Session]) -> dict[str, str] | None:
                 "not_evaluated": result.not_evaluated,
                 "exposure": exposure(snapshot, [result]),
             }
-            job.status, job.completed_at = "succeeded", datetime.now(UTC)
+            job.status, job.completed_at = RunStatus.SUCCEEDED, datetime.now(UTC)
             audit(session, actor, job.dataset_id, "control.complete", rid)
             session.commit()
             return {"run_id": str(rid), "status": "succeeded"}
@@ -282,7 +284,7 @@ def worker_once(factory: sessionmaker[Session]) -> dict[str, str] | None:
             if job is None:
                 raise RuntimeError("Failed run disappeared") from exc
             if job.status == "queued":
-                job.status, job.started_at = "failed", datetime.now(UTC)
+                job.status, job.started_at = RunStatus.FAILED, datetime.now(UTC)
                 job.completed_at = job.started_at
                 job.summary = {"error": "Execution failed; inspect protected worker diagnostics"}
                 session.add(

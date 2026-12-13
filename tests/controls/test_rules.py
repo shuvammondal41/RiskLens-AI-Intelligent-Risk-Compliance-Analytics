@@ -282,3 +282,32 @@ def test_missing_initiator_is_not_evaluated_and_user_alias_is_self_approval(tabl
     tables["payments"][0]["created_by_id"] = "e1"
     tables["employees"][1]["user_id"] = tables["employees"][0]["user_id"]
     assert run(snapshot(tables), "RC-008").exceptions
+
+
+def test_exposure_missing_target_fails_without_inventing_zero(tables):
+    from app.modules.risk.controls.engine import Result
+
+    result = Result("RC-001", exceptions=[{"target_table": "invoices", "target_id": "absent"}])
+    with pytest.raises(ValueError, match="required referenced record"):
+        exposure(snapshot(tables), [result])
+
+
+def test_exposure_broken_allocation_cannot_publish_partial_total(tables):
+    from app.modules.risk.controls.engine import Result
+
+    tables["payment_allocations"].append(
+        tables["payment_allocations"][0] | {"id": "unresolved", "invoice_id": "absent"}
+    )
+    result = Result(
+        "RC-002",
+        exceptions=[{"target_table": "payments", "target_id": tables["payments"][0]["id"]}],
+    )
+    with pytest.raises(ValueError, match="required referenced record"):
+        exposure(snapshot(tables), [result])
+
+
+@pytest.mark.parametrize("code", ["RC-007", "RC-008", "RC-009", "RC-019"])
+def test_missing_allocated_invoice_fails_corrupt_control_input(tables, code):
+    tables["payment_allocations"][0]["invoice_id"] = "absent"
+    with pytest.raises(ValueError, match="required referenced record"):
+        run(snapshot(tables), code)

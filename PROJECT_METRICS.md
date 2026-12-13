@@ -117,3 +117,7 @@ Current source inventory through **0009: 52 tables / 156 FKs / 156 view-only rel
 | Accounts seeded / migrations applied in this phase | Zero; no database available, not a verified database count |
 
 Evidence: docs/verification-security.md and ignored reports/generated/security-checks.json/source manifest. No security scan certification, perfect detection claim or production assurance follows from these results. Previous data/control/ML/audit measurements remain unchanged.
+
+## Backend type-safety maintenance — 2026-12-13
+
+Available regression suite: **589 passed / four skipped, 2.04 s**; six new missing-target/allocation cases. Ruff lint, 132-file format check, compileall and whitespace checks passed. Source schema counts unchanged. Reported CI baseline is 79 mypy errors in 19 files (user-provided); **remaining mypy error count: Not measured** because the checker could not run locally. Full foundation pytest failed at missing FastAPI conftest. No live database, remote CI rerun or new control detection/performance measurement. Control catalog version 2 is a source version, not a detection success metric. Evidence: docs/verification-type-safety.md and ignored reports/generated/type-safety-checks.json.

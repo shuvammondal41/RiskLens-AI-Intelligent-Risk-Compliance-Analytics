@@ -12,7 +12,7 @@ class Control:
     severity: str = "high"
     conclusion: str = "policy_violation"
     parameters: dict[str, Any] = field(default_factory=dict)
-    version: int = 1
+    version: int = 2
     classification: str = "Automated application / financial monitoring"
     operation: str = "detective"
     implementation: str = "Python Decimal rules over indexed PostgreSQL snapshot rows"

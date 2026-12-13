@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.core.database import get_session
+from app.core.enums import RunStatus
 
 from .access import Actor, allowed_run, can_review, principal
 from .engine import Result, Scope, exposure
@@ -290,7 +291,7 @@ def retry(run_id: UUID, actor: Actor = PRINCIPAL, session: Session = SESSION) ->
     session.refresh(job, with_for_update=True)
     if job.status != "failed":
         raise HTTPException(409, "Only failed runs may be retried")
-    job.status, job.started_at, job.completed_at, job.summary = "queued", None, None, {}
+    job.status, job.started_at, job.completed_at, job.summary = RunStatus.QUEUED, None, None, {}
     audit(session, actor, job.dataset_id, "control.retry", job.id)
     session.commit()
     return {"run_id": job.id, "status": "queued"}

@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     refresh_token_hours: int = Field(default=8, ge=1, le=24)
 
     @model_validator(mode="after")
-    def secure_auth_configuration(self):
+    def secure_auth_configuration(self) -> Self:
         key = self.auth_signing_key.get_secret_value() if self.auth_signing_key else ""
         if key and (
             len(key) != 64

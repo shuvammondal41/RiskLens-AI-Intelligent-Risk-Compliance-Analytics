@@ -78,7 +78,9 @@ def finding(
     return eng, row
 
 
-def member(session: Session, uid: UUID, department: UUID, role: str) -> None:
+def member(session: Session, uid: UUID, department: UUID | None, role: str) -> None:
+    if department is None:
+        raise ValueError("Active same-department user with required role needed")
     actor = resolve_actor(session, uid)
     if actor.role != role or actor.department_id != department:
         raise ValueError("Active same-department user with required role needed")
