@@ -1,6 +1,6 @@
 # Data dictionary
 
-Source schema definition for revisions 0002–0009. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; DB trigger refreshes on UPDATE). 0007 uses the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
+Source schema definition for revisions 0002–0010. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
 
 Money is NUMERIC(20,4); quantity/unit price NUMERIC(20,6). No currency field is floating point. FK and JSON values are synthetic or approved nonsecret data. All FK deletes RESTRICT. ORM relationships are view-only navigation; write FK IDs explicitly.
 
@@ -1190,3 +1190,17 @@ AuditFinding adds source_violation_id UUID with dataset-qualified FK control_vio
 EvidenceRecord adds kind VARCHAR(16) (control/attachment, nullable legacy) and snapshot JSONB (object, nullable legacy), two checks. SHA-256 is original attachment bytes or canonical control snapshot. Existing collector/dataset/finding/source FKs and runtime append-only grants remain. File metadata includes captured_engagement_version, filename, measured size, purpose, MIME/parser version and malware_scan=not_performed; owner ID/timestamps remain relational.
 
 RemediationAction adds nullable workflow_version INTEGER, progress_percent SMALLINT, submitted_at TIMESTAMPTZ, verified_by_id UUID FK users (ix_remediation_actions_05), verified_at TIMESTAMPTZ. Two checks enforce v1 0–100 progress and completed-task independent verification: 100%, original evidence/submission, nonnull verifier/time, verification not before submission, and verifier different from assignee. Legacy progress/verification remain unknown rather than guessed zero. Existing completed_at/evidence checks remain. Progress/history changes append to AuditWorkflowEvent; there is no duplicate task-progress table. ManagementResponse schema/grants remain unchanged and responses never overwrite earlier signed text.
+
+## auth_sessions
+
+Authentication boundary, outside synthetic datasets. `id` UUID PK; `user_id` required FK users.id / RESTRICT / indexed; `csrf_hash` SHA-256 hex of random CSRF secret (not an auth credential); `expires_at` absolute UTC expiry after `created_at`; `revoked_at` nullable UTC. Standard Record timestamps. Checked on each protected request. Session IDs are random UUIDs, never role claims.
+
+## refresh_tokens
+
+`id` UUID PK, standard Record timestamps; `session_id` required indexed FK auth_sessions.id / RESTRICT; `token_hash` unique 64-character SHA-256 hex of a 256-bit random opaque token; `expires_at` UTC after creation; `used_at` nullable UTC. Retain consumed hashes until the whole family expires for replay detection. Raw tokens never enter SQL, logs, reports or source.
+
+## login_buckets
+
+`id` UUID PK, standard Record timestamps; `bucket_key` unique HMAC-SHA-256 pseudonym including 15-minute window and rate-limit namespace; `attempts` positive integer; indexed `expires_at` UTC. No raw address/email. Atomic PostgreSQL UPSERT, opportunistic expired-window cleanup. No FK: counters deliberately do not reveal account existence.
+
+Identity extension in revision 0010: users.is_demo is a required boolean default false; production login rejects demo identities. Role codes are unchanged; display names match Administrator, Risk Analyst, Internal Auditor and Executive Viewer.

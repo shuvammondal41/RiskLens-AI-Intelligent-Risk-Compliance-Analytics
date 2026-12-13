@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app import models
 from app.core.database import get_session
 from app.modules.findings.workflow import domain, files, service
-from app.modules.risk.controls.access import Actor, principal, resolve_actor
+from app.modules.risk.controls.access import Actor, principal
 
 router = APIRouter(prefix="/api/v1/audits", tags=["audit findings and remediation"])
 PRINCIPAL, SESSION = Depends(principal), Depends(get_session)
@@ -452,7 +452,7 @@ async def upload(
         raise HTTPException(408, "Evidence upload exceeded 15 seconds") from exc
     try:
         session.expire_all()
-        actor = resolve_actor(session, actor.id)
+        actor = principal(request, session)
         eng, item = service.finding(session, actor, finding_id, version)
         record = service.upload(
             session,

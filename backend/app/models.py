@@ -16,7 +16,15 @@ from app.modules.governance.models import (
     QualityExceptionReview,
     QualityValidationRun,
 )
-from app.modules.identity.models import Department, Role, User, UserRole
+from app.modules.identity.models import (
+    AuthSession,
+    Department,
+    LoginBucket,
+    RefreshToken,
+    Role,
+    User,
+    UserRole,
+)
 from app.modules.intelligence.models import (
     AnomalyReview,
     AnomalyScoringRun,
@@ -70,6 +78,9 @@ __all__ = [
     "IngestionUpload",
     "QualityValidationRun",
     "QualityExceptionReview",
+    "AuthSession",
+    "RefreshToken",
+    "LoginBucket",
     "Department",
     "User",
     "Role",

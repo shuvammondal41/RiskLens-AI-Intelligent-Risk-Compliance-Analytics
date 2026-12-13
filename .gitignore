@@ -43,3 +43,6 @@ mlartifacts/
 .code-review-graph/
 .uv-cache/
 .npm-cache/
+
+# Explicit development-only identity seed output
+.demo-credentials*.json

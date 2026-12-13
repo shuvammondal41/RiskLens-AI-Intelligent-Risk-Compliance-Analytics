@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    DateTime,
     ForeignKeyConstraint,
     Index,
+    Integer,
     String,
     Text,
     UniqueConstraint,
@@ -32,7 +35,7 @@ class Department(Record, Base):
 
 
 class User(Record, Base):
-    """Application identities; no authentication API is implemented."""
+    """Application identities; credentials never appear in API responses."""
 
     __tablename__ = "users"
     __table_args__ = (
@@ -51,6 +54,8 @@ class User(Record, Base):
     display_name: Mapped[str] = mapped_column(String(160))
     password_hash: Mapped[str] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"), default=True)
+
+    is_demo: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), default=False)
 
     department: Mapped[Department | None] = relationship(
         "Department", viewonly=True, foreign_keys=lambda: [User.department_id]
@@ -100,3 +105,61 @@ class UserRole(Record, Base):
     granted_by: Mapped[User | None] = relationship(
         "User", viewonly=True, foreign_keys=lambda: [UserRole.granted_by_id]
     )
+
+
+class AuthSession(Record, Base):
+    """Revocable absolute-lifetime session, checked on every authenticated request."""
+
+    __tablename__ = "auth_sessions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["user_id"], ["users.id"], name="fk_auth_sessions_01", ondelete="RESTRICT"
+        ),
+        CheckConstraint("expires_at > created_at", name="expiry"),
+        CheckConstraint("csrf_hash ~ '^[0-9a-f]{64}$'", name="csrf_hash"),
+        Index("ix_auth_sessions_01", "user_id"),
+    )
+    user_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    csrf_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    user: Mapped[User] = relationship(
+        "User", viewonly=True, foreign_keys=lambda: [AuthSession.user_id]
+    )
+
+
+class RefreshToken(Record, Base):
+    """Only hashes are stored; spent tokens retained to detect family replay."""
+
+    __tablename__ = "refresh_tokens"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["session_id"], ["auth_sessions.id"], name="fk_refresh_tokens_01", ondelete="RESTRICT"
+        ),
+        UniqueConstraint("token_hash", name="uq_refresh_tokens_hash"),
+        CheckConstraint("token_hash ~ '^[0-9a-f]{64}$'", name="token_hash"),
+        CheckConstraint("expires_at > created_at", name="expiry"),
+        Index("ix_refresh_tokens_01", "session_id"),
+    )
+    session_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    token_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    session: Mapped[AuthSession] = relationship(
+        "AuthSession", viewonly=True, foreign_keys=lambda: [RefreshToken.session_id]
+    )
+
+
+class LoginBucket(Record, Base):
+    """Cross-worker fixed-window counters; keys are HMAC pseudonyms, never raw identities/IPs."""
+
+    __tablename__ = "login_buckets"
+    __table_args__ = (
+        UniqueConstraint("bucket_key", name="uq_login_buckets_key"),
+        CheckConstraint("attempts > 0", name="attempts"),
+        CheckConstraint("bucket_key ~ '^[0-9a-f]{64}$'", name="bucket_key"),
+        Index("ix_login_buckets_expiry", "expires_at"),
+    )
+    bucket_key: Mapped[str] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

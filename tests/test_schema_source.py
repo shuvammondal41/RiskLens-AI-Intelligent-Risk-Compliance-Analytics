@@ -63,16 +63,17 @@ def test_source_schema_inventory() -> None:
         + migration_ddl("0007_anomaly_scoring.py")
         + migration_ddl("0008_enterprise_risk.py")
         + migration_ddl("0009_audit_workflow.py")
+        + migration_ddl("0010_authentication.py")
     )
     created = [
         re.match(r"CREATE TABLE (\w+)", sql).group(1)
         for sql in ddl
         if sql.startswith("CREATE TABLE ")
     ]
-    assert set(created) == set(tables) and len(created) == len(tables) == 52
-    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 156
-    assert source_relationship_count == 156
-    assert sum(sql.startswith("CREATE INDEX ") for sql in ddl) == source_index_count == 168
+    assert set(created) == set(tables) and len(created) == len(tables) == 55
+    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 158
+    assert source_relationship_count == 158
+    assert sum(sql.startswith("CREATE INDEX ") for sql in ddl) == source_index_count == 171
     seen = set()
     for sql in ddl:
         if not sql.startswith("CREATE TABLE "):
@@ -84,11 +85,11 @@ def test_source_schema_inventory() -> None:
             assert len(identifier) <= 63, identifier
     dictionary = (ROOT / "DATA_DICTIONARY.md").read_text()
     assert set(re.findall(r"^## (\w+)$", dictionary, re.M)) == set(tables)
-    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 156
-    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 78
+    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 158
+    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 80
     assert (
         sum(sql.count(" CHECK (") for sql in ddl) - sum("DROP CONSTRAINT ck_" in sql for sql in ddl)
-        == 140
+        == 146
     )
     finding_enum = next(
         node

@@ -1,12 +1,12 @@
 # Database schema
 
-Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
+Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
 ## Source inventory
 
 | Domain | Tables | Model module under backend/app/modules/ |
 | --- | ---: | --- |
-| Identity and access | 4 | identity/models.py |
+| Identity and access | 7 | identity/models.py |
 | Procurement | 14 | p2p/models.py |
 | Risk and controls | 10 | risk/models.py |
 | Audit | 8 | findings/models.py |
@@ -14,11 +14,11 @@ Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` r
 | System | 4 | system/models.py |
 | Data governance | 3 | governance/models.py |
 | ML inference extension | 2 | Bounded scoring jobs and independent reviews |
-| Total | **52** | Registered by backend/app/models.py |
+| Total | **55** | Registered by backend/app/models.py |
 
-The frozen schema contains **156 named foreign-key constraints**, 156 view-only ORM associations, **168 explicit B-tree indexes**, **78 unique constraints**, **140 CHECK constraints**, and 52 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+The frozen schema contains **158 named foreign-key constraints**, 158 view-only ORM associations, **171 explicit B-tree indexes**, **80 unique constraints**, **146 CHECK constraints**, and 55 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
 
-Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 156 edges; this compact view omits common dataset/actor references.
+Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 158 edges; this compact view omits common dataset/actor references.
 
 ```mermaid
 erDiagram
@@ -161,3 +161,9 @@ Adds three tables (auditor assignments, attachment bytes, workflow events) and e
 An engagement row lock/expected version serializes nested finding, response, file and task changes. Immutable event/response/evidence/attachment publication is atomic with mutable state and audit. Department/assigned-role/independent-contributor permissions, flagged source scope and validation freshness also require service checks. BYTEA storage keeps bounded file/evidence/audit writes transactional; no new object-store or broker service. File hashes are not malware screening or proof of evidentiary truth.
 
 Legacy statuses/context remain unchanged and read-only in new APIs; no historical conclusions, progress or signatures are invented. New status default is draft. Empty-schema downgrade/reupgrade is practical; downgrade refuses any v1 workflow engagement rather than erasing its audit trail or mapping new statuses lossy into old ones. Retained environments use backups and forward fixes. None of these migrations/mapper/grant/rollback behaviors has run on PostgreSQL locally.
+
+## Authentication extension — revision 0010
+
+Current model/migration source inventory: **55 tables, 158 foreign-key constraints/relationships, 171 explicit indexes, 80 unique constraints, 146 CHECK constraints**. These are source counts, not evidence of applied PostgreSQL schema. Three new tables separate revocable sessions, refresh-token hash history, and rate counters from P2P/ground-truth data. See DATA_DICTIONARY.md and docs/database-er.mmd. `users.is_demo` has no default password behavior. Existing revisions 0001–0009 are unchanged.
+
+Login counters commit before expensive password verification. Login/refresh lock user then session then refresh record; administration locks its global identity advisory key before target user and session revocation. A reused consumed refresh token revokes its family and commits before returning 401. Role, department, password or activation updates revoke all target sessions in the same transaction as the change and security audit insertion. Requests already authorized in flight may finish; bounded evidence ingestion rechecks after streaming. Cross-department/assignment checks remain in owning domain services. Clean empty downgrade is testable; downgrade refuses session history or demo identities to avoid destroying replay evidence/classification.

@@ -18,3 +18,5 @@ mlartifacts
 **/*.pem
 **/*.key
 **/*.log
+
+.demo-credentials*.json

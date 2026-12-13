@@ -1,3 +1,5 @@
+import { apiFetch } from './auth'
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status?: number) {
     super(message)
@@ -9,10 +11,10 @@ export async function getJson(path: `/api/v1/${string}`, signal?: AbortSignal): 
   const timeout = AbortSignal.timeout(5000)
   let response: Response
   try {
-    response = await fetch(path, {
+    response = await apiFetch(path, {
       headers: { Accept: 'application/json' },
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    })
+    }, path !== "/api/v1/health" && path !== "/api/v1/ready")
   } catch {
     throw new ApiError('The API could not be reached. Check that the backend is running.')
   }

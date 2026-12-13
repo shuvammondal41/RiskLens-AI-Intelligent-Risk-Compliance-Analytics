@@ -13,7 +13,16 @@ class JsonFormatter(logging.Formatter):
             "event": record.getMessage(),
         }
         # Deliberately exclude exception text, URLs, headers and arbitrary extras.
-        for key in ("request_id", "method", "status_code", "duration_ms", "exception_type"):
+        for key in (
+            "request_id",
+            "method",
+            "status_code",
+            "duration_ms",
+            "exception_type",
+            "actor_id",
+            "actor_role",
+            "route",
+        ):
             if hasattr(record, key):
                 data[key] = getattr(record, key)
         return json.dumps(data)

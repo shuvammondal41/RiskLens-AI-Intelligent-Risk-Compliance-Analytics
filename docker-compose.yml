@@ -7,6 +7,9 @@ x-backend: &backend
   environment: &backend-env
     ENVIRONMENT: development
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Run infra/create_env.py or --add-auth-key}
+    ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-5}
+    REFRESH_TOKEN_HOURS: ${REFRESH_TOKEN_HOURS:-8}
     DB_HOST: db
     DB_PORT: 5432
     DB_NAME: risklens

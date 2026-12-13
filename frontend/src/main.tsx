@@ -6,6 +6,8 @@ import './index.css'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } })
 
+window.addEventListener('risklens-auth-changed', () => { queryClient.clear() })
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode><QueryClientProvider client={queryClient}><App /></QueryClientProvider></StrictMode>,
 )

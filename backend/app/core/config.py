@@ -1,12 +1,43 @@
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+
+    auth_signing_key: SecretStr | None = None
+    access_token_minutes: int = Field(default=5, ge=1, le=15)
+    refresh_token_hours: int = Field(default=8, ge=1, le=24)
+
+    @model_validator(mode="after")
+    def secure_auth_configuration(self):
+        key = self.auth_signing_key.get_secret_value() if self.auth_signing_key else ""
+        if key and (
+            len(key) != 64
+            or any(char not in "0123456789abcdef" for char in key)
+            or len(set(key)) < 12
+        ):
+            raise ValueError(
+                "AUTH_SIGNING_KEY must be a unique random 32-byte lowercase hex secret"
+            )
+        if self.environment == "production":
+            if (
+                not key
+                or not self.cors_origins
+                or any(not origin.startswith("https://") for origin in self.cors_origins)
+            ):
+                raise ValueError(
+                    "Production requires a strong signing key and explicit HTTPS origins"
+                )
+            for secret in (self.db_password, self.migration_password):
+                if secret and (
+                    len(secret.get_secret_value()) < 24 or len(set(secret.get_secret_value())) < 8
+                ):
+                    raise ValueError("Production database credentials must be strong and unique")
+        return self
 
     ml_artifact_root: str = "reports/generated/ml-models"
     environment: Literal["development", "test", "production"] = "development"

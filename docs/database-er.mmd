@@ -155,3 +155,11 @@ erDiagram
     AUDIT_FINDINGS o|--o{ AUDIT_WORKFLOW_EVENTS : dataset_id_engagement_id_finding_id
     REMEDIATION_ACTIONS o|--o{ AUDIT_WORKFLOW_EVENTS : dataset_id_finding_id_task_id
     USERS ||--o{ AUDIT_WORKFLOW_EVENTS : actor_id
+    USERS ||--o{ AUTH_SESSIONS : user_id
+    AUTH_SESSIONS ||--o{ REFRESH_TOKENS : session_id
+    LOGIN_BUCKETS {
+        uuid id PK
+        varchar bucket_key UK
+        integer attempts
+        timestamptz expires_at
+    }

@@ -100,3 +100,20 @@ The original seeded three-invoice sample actually ran RC-001/RC-003: **2 duplica
 Current source inventory through **0009: 52 tables / 156 FKs / 156 view-only relationships / 168 indexes / 78 uniques / 140 checks**. Three new tables and 20 audit method/path source definitions; these are not deployed counts or verified business-endpoint targets. Ruff, 120-file format, syntax, source schema and whitespace checks passed. Installation failed DNS (exit 2), backend tests fail conftest before execution (exit 4), mypy missing (exit 1), Docker/psql absent. Actual migrations/grants/mapper/NUMERIC/HTTP/concurrency/restore remain Not measured.
 
 [Workflow](AUDIT_WORKFLOW.md), [exact verification](docs/verification-audit-workflow.md). Retained source/results: reports/generated/audit-source-verified/, audit-checks.json and audit-sample-release.json. All earlier generator/control/data-quality/ML/ERM reports remain unchanged. No data regeneration, real client evidence, credentials, model promotion, financial savings or audit-assurance claim.
+
+## Authentication/security source verification — 2026-12-13
+
+| Measure | Actual result and scope |
+| --- | --- |
+| Defined application roles | Four stable codes/display names and explicit server route policy; live four-role HTTP flow not measured |
+| Current schema source | 55 tables / 158 FKs and view-only relationships / 171 explicit indexes / 80 uniques / 146 checks; migration 0010 not applied |
+| Available Python regression suite | 583 passed / four skipped, 2.16 s; includes real scrypt/PyJWT plus pure/source/domain regressions; excludes backend HTTP/SQL suite |
+| Final focused security/source/environment checks | 150 passed, 1.06 s; crypto/RBAC plus schema inventory and secret-file guards, not HTTP/SQL |
+| Frontend tests | 11 passed in three files; memory-only auth client/CSRF/single-tab refresh/logout and existing connectivity tests; mocked fetch, no real server |
+| Frontend build/lint | Passed locally; no image or browser E2E claim |
+| Access/session defaults | Configured five-minute access, eight-hour absolute refresh family; policy values, not latency/performance measurements |
+| Live security/migration results | Not measured: backend conftest could not import FastAPI; Docker/psql unavailable |
+| Authentication throughput/hash calibration/HTTP latency | Not measured; correctness tests are not deployment capacity benchmarks |
+| Accounts seeded / migrations applied in this phase | Zero; no database available, not a verified database count |
+
+Evidence: docs/verification-security.md and ignored reports/generated/security-checks.json/source manifest. No security scan certification, perfect detection claim or production assurance follows from these results. Previous data/control/ML/audit measurements remain unchanged.

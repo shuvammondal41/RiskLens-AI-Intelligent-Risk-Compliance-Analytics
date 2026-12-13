@@ -1,0 +1,215 @@
+"""Disposable PostgreSQL and real HTTP lifecycle gate, including replay and deactivation."""
+
+import os
+import secrets
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.orm import sessionmaker
+
+from app.core.config import Settings
+from app.main import create_app
+from app.modules.identity.crypto import hash_password, issue_access
+from app.modules.identity.models import AuthSession, Department, RefreshToken, Role, User, UserRole
+from tests.backend.integration.test_migrations import disposable_database, migrate  # noqa: F401
+
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(
+        os.getenv("RUN_MIGRATION_TESTS") != "1", reason="Disposable PostgreSQL required"
+    ),
+]
+ORIGIN = {"Origin": "http://localhost:5173"}
+
+
+@pytest.fixture
+def auth_system(disposable_database):  # noqa: F811
+    migrate(disposable_database, "head")
+    factory = sessionmaker(disposable_database, expire_on_commit=False)
+    password = secrets.token_urlsafe(24)
+    encoded = hash_password(password)
+    identities = {}
+    with factory.begin() as session:
+        roles = {str(r.code): r.id for r in session.scalars(select(Role))}
+        department = Department(id=uuid4(), code=str(uuid4()), name="Synthetic identity department")
+        session.add(department)
+        session.flush()
+        for code, role_id in roles.items():
+            user = User(
+                id=uuid4(),
+                email=f"{code}@example.invalid",
+                display_name="Synthetic " + code,
+                password_hash=encoded,
+                department_id=None if code == "admin" else department.id,
+            )
+            session.add(user)
+            session.flush()
+            session.add(UserRole(user_id=user.id, role_id=role_id))
+            identities[code] = user.id
+    settings = Settings(
+        _env_file=None,
+        environment="test",
+        db_password="test-only-placeholder",
+        auth_signing_key=SecretStr(secrets.token_hex(32)),
+    )
+    with TestClient(create_app(settings)) as client:
+        client.app.state.session_factory = factory
+        yield client, factory, password, identities
+
+
+def sign_in(client, password, role="analyst"):
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": f"{role}@example.invalid", "password": password},
+        headers=ORIGIN,
+    )
+    assert response.status_code == 200
+    assert "HttpOnly" in response.headers.get_list("set-cookie")[0]
+    assert response.headers["Cache-Control"] == "no-store"
+    return response.json()["access_token"]
+
+
+def csrf(client):
+    return {
+        **ORIGIN,
+        "X-CSRF-Token": client.cookies.get("risklens_csrf"),
+        "Content-Type": "application/json",
+    }
+
+
+def test_rotation_replay_revokes_access_and_database_stores_hashes(auth_system):
+    client, factory, password, identities = auth_system
+    access = sign_in(client, password)
+    old = client.cookies.get("risklens_refresh")
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"}).status_code
+        == 200
+    )
+    assert (
+        client.get("/api/v1/users", headers={"Authorization": f"Bearer {access}"}).status_code
+        == 403
+    )
+    assert client.post("/api/v1/auth/refresh", json={}, headers=ORIGIN).status_code == 403
+    rotated = client.post("/api/v1/auth/refresh", json={}, headers=csrf(client))
+    assert rotated.status_code == 200 and client.cookies.get("risklens_refresh") != old
+    with factory() as session:
+        hashes = list(session.scalars(select(RefreshToken.token_hash)))
+        assert len(hashes) == 2 and all(len(h) == 64 and h != old for h in hashes)
+    client.cookies.set("risklens_refresh", old, domain="testserver.local", path="/api/v1/auth")
+    assert client.post("/api/v1/auth/refresh", json={}, headers=csrf(client)).status_code == 401
+    assert (
+        client.get(
+            "/api/v1/auth/me", headers={"Authorization": f"Bearer {rotated.json()['access_token']}"}
+        ).status_code
+        == 401
+    )
+    with factory() as session:
+        assert session.scalar(select(AuthSession.revoked_at)) is not None
+
+
+def test_logout_deactivation_and_current_role_check(auth_system):
+    client, factory, password, identities = auth_system
+    access = sign_in(client, password, "viewer")
+    assert (
+        client.post(
+            "/api/v1/control-runs", json={}, headers={"Authorization": f"Bearer {access}"}
+        ).status_code
+        == 403
+    )
+    with factory.begin() as session:
+        session.get(User, identities["viewer"]).is_active = False
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"}).status_code
+        == 401
+    )
+    access = sign_in(client, password, "analyst")
+    assert client.post("/api/v1/auth/logout", json={}, headers=csrf(client)).status_code == 204
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"}).status_code
+        == 401
+    )
+
+
+def test_login_rate_limit_and_generic_failure(auth_system):
+    client, _, _, _ = auth_system
+    for _ in range(5):
+        response = client.post(
+            "/api/v1/auth/login",
+            json={"email": "unknown@example.invalid", "password": "synthetic wrong password"},
+            headers=ORIGIN,
+        )
+        assert response.status_code == 401 and "unknown@" not in response.text
+    assert (
+        client.post(
+            "/api/v1/auth/login",
+            json={"email": "unknown@example.invalid", "password": "synthetic wrong password"},
+            headers=ORIGIN,
+        ).status_code
+        == 429
+    )
+
+
+def test_migration_refuses_loss_of_session_history(auth_system):
+    client, factory, password, _ = auth_system
+    sign_in(client, password)
+    with factory() as session:
+        engine = session.get_bind()
+    with pytest.raises(DBAPIError):
+        migrate(engine, "0009", downgrade=True)
+
+
+def test_user_session_binding_and_expired_session(auth_system):
+    client, factory, password, identities = auth_system
+    access = sign_in(client, password)
+    with factory() as session:
+        family = session.scalar(select(AuthSession))
+        sid = family.id
+    forged_binding = issue_access(
+        client.app.state.settings.auth_signing_key.get_secret_value(), identities["admin"], sid, 5
+    )
+    assert (
+        client.get(
+            "/api/v1/users", headers={"Authorization": f"Bearer {forged_binding}"}
+        ).status_code
+        == 401
+    )
+    with factory.begin() as session:
+        family = session.get(AuthSession, sid)
+        # Preserve DB expiry integrity while simulating a session that has elapsed.
+        family.created_at = datetime.now(UTC) - timedelta(hours=2)
+        family.expires_at = datetime.now(UTC) - timedelta(hours=1)
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {access}"}).status_code
+        == 401
+    )
+
+
+def test_administrator_update_revokes_sessions_and_keeps_final_administrator(auth_system):
+    client, factory, password, identities = auth_system
+    old = sign_in(client, password)
+    admin = sign_in(client, password, "admin")
+    auth = {"Authorization": f"Bearer {admin}"}
+    with factory() as session:
+        department = session.get(User, identities["analyst"]).department_id
+    update = {"role": "analyst", "department_id": str(department), "is_active": False}
+    assert (
+        client.put(f"/api/v1/users/{identities['analyst']}", json=update, headers=auth).status_code
+        == 200
+    )
+    assert (
+        client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {old}"}).status_code == 401
+    )
+    assert (
+        client.put(
+            f"/api/v1/users/{identities['admin']}",
+            json={"role": "admin", "is_active": False},
+            headers=auth,
+        ).status_code
+        == 409
+    )
+    assert client.get("/api/v1/users", headers=auth).status_code == 200

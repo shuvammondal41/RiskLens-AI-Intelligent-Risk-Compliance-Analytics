@@ -116,7 +116,7 @@ flowchart LR
     Auditor --> Reviews[(Append-only review history)]
 ```
 
-The governance module uses the same application/database/roles/audit boundary. Files are never extracted to disk or promoted automatically. At most 5 MiB / 10,000 rows are synchronously parsed/validated; no request-lifetime background job is used. Larger import processing is explicitly outside this bounded contract and must adopt the durable worker. Raw source bytes/rows remain isolated from operational control/ML inputs. Typed imports do not exist yet. All business HTTP access still denies by default until trusted authentication is implemented. See [data governance contract](DATA_QUALITY.md).
+The governance module uses the same application/database/roles/audit boundary. Files are never extracted to disk or promoted automatically. At most 5 MiB / 10,000 rows are synchronously parsed/validated; no request-lifetime background job is used. Larger import processing is explicitly outside this bounded contract and must adopt the durable worker. Raw source bytes/rows remain isolated from operational control/ML inputs. Typed imports do not exist yet. Business HTTP now uses the identity/session/explicit route-policy boundary; live authenticated integration remains unverified. See [data governance contract](DATA_QUALITY.md).
 
 ## ML source and research boundary
 
@@ -136,7 +136,7 @@ flowchart LR
     Alerts --> Review[Independent append-only auditor dispositions]
 ```
 
-Only baseline/offline mechanics have executed. Candidate fitting/SHAP/MLflow, trusted authentication, SQL approval/queue/review integration remain acceptance gates. No new network service. ml/ imports pure control artifact-reading helpers, not HTTP routes. Backend owns ready snapshot selection, scope, approval and persistence. A global benchmark is research only under current department-only independent approval; --department yields matching train/serve context. Mutable scoring jobs are not tamper-proof evidence; source snapshots and append-only reviews retain their existing boundaries. See MODEL_CARD.md for simulated label maturity and incomplete real ingestion-time history.
+Only baseline/offline mechanics have executed. Candidate fitting/SHAP/MLflow, live authentication and SQL approval/queue/review integration remain acceptance gates. No new network service. ml/ imports pure control artifact-reading helpers, not HTTP routes. Backend owns ready snapshot selection, scope, approval and persistence. A global benchmark is research only under current department-only independent approval; --department yields matching train/serve context. Mutable scoring jobs are not tamper-proof evidence; source snapshots and append-only reviews retain their existing boundaries. See MODEL_CARD.md for simulated label maturity and incomplete real ingestion-time history.
 
 ## Enterprise risk source boundary
 
@@ -177,3 +177,26 @@ flowchart LR
 ```
 
 Existing five audit models are reused; only assignment/attachment/event tables are added. One engagement transaction/lock/version guards all nested writes. Original source controls/invoices never mutate; control-to-draft preserves detected facts while the auditor supplies judgment. Small attachments stay in PostgreSQL for atomic evidence/history publication. The pure detector-to-closure scenario ran; PostgreSQL/HTTP acceptance remains blocked. See AUDIT_WORKFLOW.md and docs/verification-audit-workflow.md.
+
+## Authentication boundary (revision 0010)
+
+The modular identity service now owns local credentials, session rotation/revocation, PostgreSQL login counters and explicit operator seeding; it remains in the existing API process. React holds access JWTs in memory, while an HttpOnly refresh cookie and a separate session-bound CSRF token support same-origin restoration. Principal verifies signature/claims and persisted session/user/current role before an explicit route policy and existing object-scope checks. Production docs are disabled; TLS terminates at an explicitly trusted proxy. Runtime acceptance remains open; see SECURITY.md.
+
+```mermaid
+sequenceDiagram
+    participant UI as Same-origin React UI
+    participant API as FastAPI identity/principal
+    participant DB as PostgreSQL
+    UI->>API: JSON login + exact Origin
+    API->>DB: Atomic attempt counters
+    API->>API: scrypt verification
+    API->>DB: Session + refresh hash + audit transaction
+    API-->>UI: Short JWT (memory) + HttpOnly refresh + CSRF cookie
+    UI->>API: Protected request with Bearer
+    API->>DB: Live session + current identity/role/department
+    API->>API: Route policy + owning domain object authorization
+    UI->>API: Refresh cookie + Origin + CSRF header
+    API->>DB: Lock user/session/token; consume old hash; insert new hash
+    API-->>UI: Rotated cookie + short JWT
+    Note over API,DB: Spent-token replay commits family revocation before denial
+```

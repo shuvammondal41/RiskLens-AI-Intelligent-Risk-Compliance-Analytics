@@ -91,6 +91,8 @@ async def upload(
         parsed = await run_in_threadpool(
             parse, bytes(data), filename, request.headers.get("content-type", "")
         )
+        session.expire_all()
+        actor = await run_in_threadpool(principal, request, session)
         uid = await run_in_threadpool(
             store_upload, session, actor, dataset_id, bytes(data), filename, parsed
         )

@@ -2,7 +2,7 @@
 
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
-**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 52 tables and 156 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication, PostgreSQL control execution, trained ML candidates and RAG remain unverified or unimplemented. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
+**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 55 tables and 158 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication source is now implemented; real authenticated HTTP, PostgreSQL execution, trained ML candidates and RAG remain unverified or unimplemented. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
 
 RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
 
@@ -17,7 +17,7 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 435 available Python cases passed, 4 skipped; backend/API/DB tests blocked; 6 historical frontend cases passed |
+| Automated tests | 50 or more | 583 available Python cases passed, 4 skipped; backend/API/DB tests blocked; 11 frontend cases passed |
 | RAG evaluation questions | 30 | Not measured |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -89,3 +89,34 @@ ML: [model card](MODEL_CARD.md), [actual baseline evaluation and candidate block
 Enterprise risk: [illustrative methodology](RISK_METHODOLOGY.md), [register/workflow API commands](docs/enterprise-risk.md), and [actual verification](docs/verification-enterprise-risk.md). Source migration head 0008 extends existing risk models with preserved policies, assessments, evidence and change logs, independent review, configurable appetite/severity and a 5×5 heatmap. This is not an official PwC scoring methodology or a framework-conformance claim; database/authenticated API acceptance remains open.
 
 Internal audit: [end-to-end workflow and Mermaid diagrams](AUDIT_WORKFLOW.md), [API contract](docs/audit-api.md), [actual verification](docs/verification-audit-workflow.md). Two seeded synthetic engagement plans and executed control-to-closure domain guards are available through the sample CLI. Twenty audit method/path definitions, attachments, responses/tasks and review history are source implemented; PostgreSQL/authenticated HTTP acceptance remains open. Current readiness/migration head is 0009.
+
+## Authentication development commands
+
+See [security matrix/threat model](SECURITY.md), [API contract](docs/authentication-api.md) and [actual verification](docs/verification-security.md). The account screen is `/sign-in`. Backend dependencies/PostgreSQL are required before these runtime commands can work; they were not available in this session.
+
+```bash
+# New checkout only: create private random secrets, never overwrite an existing .env.
+python3 infra/create_env.py
+# Existing private .env only: add a missing auth key without replacing DB credentials.
+python3 infra/create_env.py --add-auth-key
+# Start/build and apply Alembic head through the migrate service.
+docker compose up --build -d
+# Explicit migration, if running the services separately.
+docker compose run --rm migrate
+# Explicit development seed only; generated passwords go to a private ignored file in the container.
+docker compose exec backend python -m app.modules.identity.seed --demo
+# First real administrator instead (private interactive password prompt; no defaults).
+docker compose exec backend python -m app.modules.identity.seed --bootstrap-admin --email YOUR_EMAIL
+# Real backend and disposable database/security gates when dependencies are available.
+docker compose run --rm database-tests
+# Available local crypto/policy checks and frontend checks.
+.venv/bin/python -m pytest tests/security tests/test_env_setup.py -q
+npm test --workspace frontend
+npm run build --workspace frontend
+npm run lint --workspace frontend
+# Stop without deleting PostgreSQL volumes; rebuild images after dependency/source changes.
+docker compose down
+docker compose build --no-cache
+```
+
+Choose either new-file creation or the existing-file upgrade; do not run both blindly. Demo credentials stay in `/workspace/.demo-credentials.json` inside that backend container (exclusive creation; no password is printed). Move them only into approved private storage if needed; never paste them into CI/public logs or commit an alternate output filename. The bootstrap command refuses an existing active non-demo administrator. Production rejects demo accounts and requires strong environment secrets, HTTPS origins and a trusted TLS proxy; this local Compose file remains development-only. Never delete volumes to work around a migration/security failure.
