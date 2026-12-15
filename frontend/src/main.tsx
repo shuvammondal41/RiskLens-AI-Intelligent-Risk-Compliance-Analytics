@@ -4,7 +4,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { App } from './app'
 import './index.css'
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } })
+const queryClient = new QueryClient({ defaultOptions: { queries: {
+  staleTime: 30_000, refetchOnWindowFocus: false, retry: false,
+} } })
 
 window.addEventListener('risklens-auth-changed', () => { queryClient.clear() })
 

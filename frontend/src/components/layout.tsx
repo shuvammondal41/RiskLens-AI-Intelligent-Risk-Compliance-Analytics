@@ -1,25 +1,64 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Suspense, useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { Drawer } from '@/components/ui/overlay'
+import { LoadingState, PageBoundary } from '@/components/ui/states'
+import type { Identity } from '@/lib/auth'
+import { navigationFor, pageInfo } from '@/lib/navigation'
+import { usePreferences } from '@/lib/preferences'
+import { cn } from '@/lib/utils'
+import type { Workspace } from '@/lib/workspace'
+import { Header } from './shell/header'
+import { Sidebar } from './shell/sidebar'
+import { WorkspaceSearch } from './shell/search'
 
-export function Layout() {
-  return <div className="min-h-screen bg-background text-foreground md:grid md:grid-cols-[240px_1fr]">
+export function Layout({ user }: { user: Identity }) {
+  const { pathname } = useLocation()
+  const { collapsed } = usePreferences()
+  const [datasetId, setDatasetId] = useState<string>()
+  const [overlay, setOverlay] = useState<'search' | 'navigation' | null>(null)
+  const items = navigationFor(user)
+  const current = pageInfo(pathname, user)
+  useEffect(() => {
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        if (!document.querySelector('[role="dialog"]')) setOverlay('search')
+      }
+    }
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const resize = () => { if (desktop.matches) setOverlay(open => open === 'navigation' ? null : open) }
+    desktop.addEventListener('change', resize)
+    window.addEventListener('keydown', shortcut)
+    return () => {
+      desktop.removeEventListener('change', resize)
+      window.removeEventListener('keydown', shortcut)
+    }
+  }, [])
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const main = document.getElementById('main')
+      main?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [pathname])
+  return <div className={cn('min-h-dvh lg:grid', collapsed ? 'lg:grid-cols-[72px_minmax(0,1fr)]' : 'lg:grid-cols-[238px_minmax(0,1fr)]')}>
     <a href="#main" className="skip-link">Skip to content</a>
-    <aside className="bg-[#18344b] text-white px-6 py-8 md:min-h-screen">
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg border border-white/40 font-semibold">R</span>
-        <span className="text-xl font-semibold tracking-tight">RiskLens AI</span>
-      </div>
-      <p className="mt-4 text-sm leading-6 text-slate-300">Enterprise risk &amp;<br className="hidden md:block" /> compliance intelligence</p>
-      <nav aria-label="Main navigation" className="mt-8 flex flex-wrap gap-2 md:flex-col">
-        <NavLink to="/status" className="rounded-md bg-white/10 px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-white">System status</NavLink>
-        <NavLink to="/copilot" className="px-3 py-2.5 text-sm">Compliance Copilot</NavLink>
-        <NavLink to="/sign-in" className="px-3 py-2.5 text-sm">Account access</NavLink>
-        <a href="http://localhost:8000/docs" className="px-3 py-2.5 text-sm text-slate-200 underline-offset-4 hover:underline">API documentation</a>
-      </nav>
-      <p className="mt-10 text-xs leading-5 text-slate-300">Development environment<br />Independent portfolio project</p>
-    </aside>
-    <div>
-      <header className="border-b border-border px-6 py-5 text-sm text-muted-foreground md:px-12">RiskLens AI workspace</header>
-      <main id="main" className="mx-auto max-w-5xl px-6 py-10 md:px-12 md:py-16"><Outlet /></main>
+    <aside className="sticky top-0 hidden h-dvh lg:block"><Sidebar items={items} compact={collapsed} /></aside>
+    <Drawer title="Main navigation" open={overlay === 'navigation'} onOpenChange={open => { if (!open) setOverlay(null) }} navigation>
+      <Sidebar items={items} close={() => setOverlay(null)} />
+    </Drawer>
+    {overlay === 'search' && <WorkspaceSearch items={items} close={() => setOverlay(null)} />}
+    <div className="min-w-0">
+      <Header user={user} current={current}
+        openNav={() => setOverlay('navigation')} openSearch={() => setOverlay('search')} />
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1700px] scroll-mt-16 space-y-gutter p-page focus:outline-none">
+        <PageBoundary key={pathname}>
+          <Suspense fallback={<LoadingState label="Loading page" />}>
+            <Outlet context={{ user, datasetId, setDatasetId } satisfies Workspace} />
+          </Suspense>
+        </PageBoundary>
+      </main>
     </div>
   </div>
 }

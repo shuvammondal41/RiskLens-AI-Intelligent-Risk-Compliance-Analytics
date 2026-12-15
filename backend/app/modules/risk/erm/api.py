@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal, NoReturn
 from uuid import UUID, uuid4
 
@@ -13,6 +13,7 @@ from app.core.database import get_session
 from app.modules.risk.controls.access import Actor, principal
 from app.modules.risk.erm import analytics, service
 from app.modules.risk.erm.domain import Policy, evidence_target, score
+from app.modules.risk.erm.reports import analytics_data, scoped_query, trend_report
 
 router = APIRouter(prefix="/api/v1", tags=["enterprise risk"])
 PRINCIPAL, SESSION = Depends(principal), Depends(get_session)
@@ -218,13 +219,6 @@ def create(
         failure(session, exc)
 
 
-def scoped_query(actor: Actor, dataset_id: UUID) -> Any:
-    query = select(models.RiskRegister).where(models.RiskRegister.dataset_id == dataset_id)
-    if actor.department_id:
-        query = query.where(models.RiskRegister.department_id == actor.department_id)
-    return query
-
-
 @router.get("/risks")
 def risks(
     dataset_id: UUID,
@@ -247,68 +241,6 @@ def risks(
     ]
 
 
-def analytics_data(
-    session: Session, actor: Actor, dataset_id: UUID, as_of: datetime
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
-    if as_of.tzinfo is None or as_of > datetime.now(UTC):
-        raise HTTPException(422, "Explicit timezone and nonfuture as-of required")
-    ids = list(
-        session.scalars(
-            scoped_query(actor, dataset_id).with_only_columns(models.RiskRegister.id).limit(5001)
-        )
-    )
-    if len(ids) > 5000:
-        raise HTTPException(422, "Analytics bound exceeds 5000 risks; narrow the dataset")
-    events = session.scalars(
-        select(models.RiskChangeEvent)
-        .where(models.RiskChangeEvent.risk_id.in_(ids), models.RiskChangeEvent.created_at <= as_of)
-        .order_by(models.RiskChangeEvent.created_at, models.RiskChangeEvent.version)
-        .limit(100001)
-    ).all()
-    history = session.scalars(
-        select(models.RiskAssessment)
-        .where(models.RiskAssessment.risk_id.in_(ids), models.RiskAssessment.assessed_at <= as_of)
-        .order_by(models.RiskAssessment.assessed_at, models.RiskAssessment.id)
-        .limit(100001)
-    ).all()
-    if len(events) > 100000 or len(history) > 100000:
-        raise HTTPException(422, "Analytics history bound exceeded")
-    documented = {e.risk_id for e in events}
-    legacy = (
-        session.scalar(
-            select(func.count())
-            .select_from(models.RiskRegister)
-            .where(
-                models.RiskRegister.id.in_(ids),
-                models.RiskRegister.created_at <= as_of,
-                ~models.RiskRegister.id.in_(documented),
-            )
-        )
-        or 0
-    )
-    return (
-        [
-            {
-                "risk_id": str(e.risk_id),
-                "at": e.created_at,
-                "version": e.version,
-                "state": e.after_state,
-            }
-            for e in events
-        ],
-        [
-            {
-                "id": str(a.id),
-                "risk_id": str(a.risk_id),
-                "at": a.assessed_at,
-                "score": a.details["score"] if a.details else None,
-            }
-            for a in history
-        ],
-        legacy,
-    )
-
-
 @router.get("/risks/heatmap")
 def heatmap(
     dataset_id: UUID, as_of: datetime, actor: Actor = PRINCIPAL, session: Session = SESSION
@@ -326,14 +258,7 @@ def trends(
     actor: Actor = PRINCIPAL,
     session: Session = SESSION,
 ) -> Any:
-    events, history, legacy = analytics_data(session, actor, dataset_id, end)
-    try:
-        return {
-            "legacy_without_history_at_end": legacy,
-            "months": analytics.trends(events, history, start, end),
-        }
-    except ValueError as exc:
-        failure(session, exc)
+    return trend_report(session, actor, dataset_id, start, end)
 
 
 @router.get("/risks/{risk_id}")

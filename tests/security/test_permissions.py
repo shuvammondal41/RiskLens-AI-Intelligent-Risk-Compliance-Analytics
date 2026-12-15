@@ -9,6 +9,7 @@ from app.modules.identity.permissions import (
     ROUTE_ROLES,
     authorize_route,
     mask_email,
+    permissions_for,
     same_department,
 )
 
@@ -58,6 +59,8 @@ def test_every_business_route_is_explicitly_protected_and_registered():
 def test_viewer_is_read_only_aggregate_reports_or_own_identity(method, path):
     permitted = method == "GET" and path in {
         "/api/v1/auth/me",
+        "/api/v1/reports/datasets",
+        "/api/v1/reports/executive",
         "/api/v1/risks/heatmap",
         "/api/v1/risks/trends",
     }
@@ -66,6 +69,17 @@ def test_viewer_is_read_only_aggregate_reports_or_own_identity(method, path):
     else:
         with pytest.raises(PermissionError):
             authorize_route("viewer", method, path)
+
+
+@pytest.mark.parametrize("role", [*ROLE_NAMES, "unknown"])
+def test_navigation_permissions_follow_the_live_route_allowlist(role):
+    grants = permissions_for(role)
+    for (method, path), roles in ROUTE_ROLES.items():
+        assert (f"{method} {path}" in grants) == (role in roles)
+    assert ("GET /api/v1/audit-logs" in grants) == (role == "admin")
+    assert ("GET /api/v1/reports/risk-trends/export" in grants) == (
+        role in {"admin", "analyst", "auditor"}
+    )
 
 
 @pytest.mark.parametrize("role", ["analyst", "auditor", "viewer", "superadmin", "", "ADMIN"])

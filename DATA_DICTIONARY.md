@@ -1,5 +1,7 @@
 # Data dictionary
 
+Dashboard migration 0013 adds five indexes documented in DATABASE_SCHEMA.md. Column definitions and relationships are unchanged.
+
 Source schema definition for revisions 0002–0011. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
 
 Money is NUMERIC(20,4); quantity/unit price NUMERIC(20,6). No currency field is floating point. FK and JSON values are synthetic or approved nonsecret data. All FK deletes RESTRICT. ORM relationships are view-only navigation; write FK IDs explicitly.

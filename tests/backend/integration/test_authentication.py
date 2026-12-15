@@ -2,7 +2,8 @@
 
 import os
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from uuid import uuid4
 
 import pytest
@@ -12,10 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
+from app import models
 from app.core.config import Settings
 from app.main import create_app
 from app.modules.identity.crypto import hash_password, issue_access
 from app.modules.identity.models import AuthSession, Department, RefreshToken, Role, User, UserRole
+from app.modules.identity.permissions import permissions_for
 from tests.backend.integration.test_migrations import disposable_database, migrate  # noqa: F401
 
 pytestmark = [
@@ -80,6 +83,116 @@ def csrf(client):
         "X-CSRF-Token": client.cookies.get("risklens_csrf"),
         "Content-Type": "application/json",
     }
+
+
+def test_shell_permission_contract_and_scoped_reports(auth_system):
+    client, factory, password, identities = auth_system
+    with factory.begin() as session:
+        department = session.get(User, identities["analyst"]).department_id
+        other = uuid4()
+        session.add(Department(id=other, code=other.hex, name="Outside scope"))
+        dataset = models.DatasetGenerationRun(
+            name="Synthetic reporting scope",
+            version=1,
+            seed=1,
+            generator_version="test",
+            schema_version="0012",
+            config_hash="a" * 64,
+            reporting_start=date(2025, 1, 1),
+            reporting_end=date(2025, 1, 31),
+        )
+        session.add(dataset)
+        session.flush()
+        dataset_id = dataset.id
+        vendor = models.Vendor(
+            dataset_id=dataset_id,
+            source_record_id="vendor",
+            vendor_number="V1",
+            name="Synthetic vendor",
+            tax_identifier="exclude-private-fields",
+        )
+        session.add(vendor)
+        session.flush()
+        for number, scope in (("allowed", department), ("denied", other)):
+            session.add(
+                models.Invoice(
+                    dataset_id=dataset_id,
+                    vendor_id=vendor.id,
+                    department_id=scope,
+                    source_record_id=number,
+                    invoice_number=number,
+                    invoice_date=date(2025, 1, 1),
+                    due_date=date(2025, 1, 31),
+                    currency="USD",
+                    net_amount=Decimal("100.1234"),
+                    gross_amount=Decimal("100.1234"),
+                )
+            )
+        session.flush()
+        dataset.status = "ready"
+        dataset.record_count = 2
+        dataset.output_checksum = "b" * 64
+        dataset.completed_at = datetime.now(UTC)
+
+    for role in ("analyst", "auditor", "viewer", "admin"):
+        access = sign_in(client, password, role)
+        headers = {"Authorization": f"Bearer {access}"}
+        account = client.get("/api/v1/auth/me", headers=headers)
+        assert account.status_code == 200
+        assert account.json()["permissions"] == permissions_for(role)
+        assert account.json()["display_name"] == "Synthetic " + role
+        assert "password_hash" not in account.json()
+        scopes = client.get("/api/v1/reports/datasets", headers=headers)
+        assert scopes.status_code == 200
+        # No risk rows exist, so the invoice-only dataset is not disclosed to a viewer.
+        if role == "viewer":
+            assert scopes.json() == []
+        else:
+            assert scopes.json() == [
+                {"id": str(dataset_id), "name": "Synthetic reporting scope", "version": 1}
+            ]
+        params = {"dataset_id": str(dataset_id)}
+        records = client.get("/api/v1/transactions", headers=headers, params=params)
+        assert records.status_code == (403 if role == "viewer" else 200)
+        if role != "viewer":
+            assert "exclude-private-fields" not in records.text
+            assert all(r["gross_amount"] == "100.1234" for r in records.json())
+            assert {r["invoice_number"] for r in records.json()} == (
+                {"allowed", "denied"} if role == "admin" else {"allowed"}
+            )
+        for path in ("/anomalies/runs", "/audits/remediation"):
+            result = client.get(
+                "/api/v1" + path,
+                headers=headers,
+                params={**params, "as_of": "2025-01-31"},
+            )
+            assert result.status_code == (403 if role == "viewer" else 200)
+        export_url = "/api/v1/reports/risk-trends/export"
+        window = {"start": "2025-01-01T00:00:00Z", "end": "2025-01-31T00:00:00Z"}
+        exported = client.get(export_url, headers=headers, params={**params, **window})
+        assert exported.status_code == (403 if role == "viewer" else 200)
+        if role != "viewer":
+            assert exported.json()["months"][0]["open_risks"] == 0
+            unknown = uuid4()
+            denied = client.get(
+                export_url, headers=headers, params={"dataset_id": str(unknown), **window}
+            )
+            assert denied.status_code == 404
+            with factory() as session:
+                events = session.scalars(
+                    select(models.AuditLog).where(
+                        models.AuditLog.action == "reports.risk_trends.export",
+                        models.AuditLog.actor_id == identities[role],
+                    )
+                )
+                assert {event.object_id: event.outcome for event in events} == {
+                    dataset_id: "success",
+                    unknown: "denied",
+                }
+        logs = client.get("/api/v1/audit-logs", headers=headers)
+        assert logs.status_code == (200 if role == "admin" else 403)
+        if role == "admin":
+            assert logs.json() and "safe_metadata" not in logs.text
 
 
 def test_rotation_replay_revokes_access_and_database_stores_hashes(auth_system):

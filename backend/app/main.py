@@ -24,6 +24,7 @@ from app.modules.identity.api import router as identity_router
 from app.modules.intelligence.anomalies.api import router as anomalies_router
 from app.modules.intelligence.copilot.api import router as copilot_router
 from app.modules.model_governance.api import router as model_governance_router
+from app.modules.reporting.api import router as reporting_router
 from app.modules.risk.controls.api import router as controls_router
 from app.modules.risk.erm.api import router as erm_router
 
@@ -59,14 +60,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, validation_error)  # type: ignore[arg-type]
     app.add_exception_handler(Exception, internal_error)
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=config.cors_origins,
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT"],
-        allow_headers=["Accept", "Content-Type", "Authorization", "X-CSRF-Token"],
-        expose_headers=["X-Request-ID"],
-    )
+    if config.environment == "development":
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=config.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT"],
+            allow_headers=["Accept", "Content-Type", "Authorization", "X-CSRF-Token"],
+            expose_headers=["X-Request-ID"],
+        )
 
     @app.middleware("http")
     async def request_context(request: Request, call_next: RequestResponseEndpoint) -> Response:
@@ -149,4 +151,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(audit_router)
     app.include_router(copilot_router)
     app.include_router(model_governance_router)
+    app.include_router(reporting_router)
     return app

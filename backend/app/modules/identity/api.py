@@ -12,7 +12,7 @@ from app.core.database import get_session
 from app.modules.identity import service
 from app.modules.identity.crypto import hash_password
 from app.modules.identity.models import Department, Role, User, UserRole
-from app.modules.identity.permissions import mask_email, retain_administrator
+from app.modules.identity.permissions import mask_email, permissions_for, retain_administrator
 from app.modules.risk.controls.access import Actor, principal, resolve_actor
 
 router = APIRouter(prefix="/api/v1", tags=["identity and access"])
@@ -129,8 +129,22 @@ def logout(request: Request, response: Response, session: Session = SESSION) -> 
 
 
 @router.get("/auth/me")
-def me(actor: Actor = ACTOR) -> dict[str, UUID | str | None]:
-    return {"id": actor.id, "role": actor.role, "department_id": actor.department_id}
+def me(
+    actor: Actor = ACTOR, session: Session = SESSION
+) -> dict[str, UUID | str | bool | list[str] | None]:
+    user = session.get(User, actor.id)
+    if user is None or not user.is_active:
+        raise HTTPException(401, "Active account required")
+    department = session.get(Department, actor.department_id) if actor.department_id else None
+    return {
+        "id": actor.id,
+        "role": actor.role,
+        "display_name": user.display_name,
+        "department_id": actor.department_id,
+        "department_name": department.name if department else None,
+        "is_demo": user.is_demo,
+        "permissions": permissions_for(actor.role),
+    }
 
 
 def membership(session: Session, role: str, department_id: UUID | None) -> Role:
@@ -153,8 +167,10 @@ def users(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=1000000),
 ) -> list[dict[str, UUID | str | bool | None]]:
-    rows = session.scalars(
-        select(User).order_by(User.created_at, User.id).limit(limit).offset(offset)
+    rows = session.execute(
+        select(User, Role.code).join(UserRole, UserRole.user_id == User.id)
+        .join(Role, Role.id == UserRole.role_id)
+        .order_by(User.created_at, User.id).limit(limit).offset(offset)
     )
     return [
         {
@@ -165,7 +181,8 @@ def users(
             "is_demo": u.is_demo,
             "department_id": u.department_id,
         }
-        for u in rows
+        | {"role": str(role)}
+        for u, role in rows
     ]
 
 

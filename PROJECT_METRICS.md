@@ -1,6 +1,6 @@
 # Verified metrics ledger
 
-Updated: 2026-12-13. Only the amount baseline has measured research outcomes; ML candidates and PostgreSQL loading remain **Not measured**. Twenty control rules have qualified offline measurements below. Synthetic file generation has qualified measurements below. Six frontend behavior tests have passed as recorded below. A planned definition, directory, stub, mocked business response or test collection is not an achieved business capability. No production performance, savings, comprehensive coverage or real-world accuracy claim is made.
+Updated 2026-12-15. See the dated entries for scope, evidence and limitations. Test fixtures provide no production business metrics.
 
 | Metric | Development target | Verified result | Counting rule and required evidence |
 | --- | ---: | --- | --- |
@@ -9,7 +9,7 @@ Updated: 2026-12-13. Only the amount baseline has measured research outcomes; ML
 | KRIs | 15 | Not measured | Distinct implemented K01–K15 computed from persisted facts with reconciled numerator/denominator and no-data tests |
 | Meaningful business endpoints | At least 25 | Not measured | Unique implemented HTTP method + canonical path in business OpenAPI inventory with authorization/contract tests; exclude health/readiness/docs, aliases, OPTIONS and generated framework routes |
 | Roles | 4 | Not measured | Admin/analyst/auditor/viewer have enforced distinct permissions and passing access-matrix tests; role names in a file are insufficient |
-| Automated tests | At least 50 | 435 available Python cases passed, 4 skipped; separate generation scale case passed; 6 historical frontend cases passed. API/DB tests unrun | `npm test`: two files, six distinct behaviors; mocked fetch, not backend/DB integration. See docs/verification-phase-1.md. Generator tests use stubbed display names with real NumPy/Pandas; normal real-Faker case skipped. No combined full-suite/coverage claim. Backend tests unexecuted |
+| Automated tests | At least 50 | 893 non-integration Python tests, 63 Vitest tests and 11 browser journeys passed | [Shell verification](docs/verification-shell.md) documents skips, environment and scope. |
 | RAG evaluation questions | 30 | Not measured | Unique reviewed question IDs, expected sources/abstentions/denials, corpus versions and retained evaluation run; tests alone do not establish answer quality |
 | API p95 response time | Proposed at most 1 s | Not measured | NF07 benchmark scope, hardware, concurrency, sample count, latency distribution and errors |
 | Full control run wall time | Proposed at most 5 min | 40.397939500 s offline detection; DB/complete-coverage NF08 gate open | NF08 fixed dataset, hardware, complete coverage and peak memory |
@@ -200,3 +200,16 @@ Evidence: [AI_GOVERNANCE.md](AI_GOVERNANCE.md), [verification](docs/verification
 Existing training/held-out model and RAG metrics remain historical; no retraining or provider call occurred. Current suite totals include newly covered cases from existing route parametrizations; counts do not establish security or regulatory assurance. Feature drift flags do not establish actual model degradation, fraud or compliance failures.
 
 Drift-run environment: Python 3.12.13 / cached NumPy 2.5.4 (declared project NumPy pin 2.2.6). The seed, source hashes, file hashes and environment are retained; reproduction on the clean pinned stack remains unverified.
+
+## Application shell — 2026-12-15
+
+[Commands, environment, source manifest, failures and verification boundaries](docs/verification-shell.md) are recorded for the working tree based on `a539abfea800d216eac3f1a073e3dedd1bf2915e`. Local evidence is in `reports/generated/shell-verification/`. No independent reviewer.
+
+- 63 Vitest cases in eight files and 11 Playwright Chrome journeys passed. All 13 production files matched the clean build by SHA-256.
+- 16 fixture-backed destinations at five viewport sizes yielded no page overflow or axe violations in those views. No accessibility certification or live financial metrics are inferred.
+- 893 non-integration Python tests passed, two opt-in scale tests skipped, 33 integration tests deselected. Mypy passed on 75 source files and Ruff formatting on 171 files.
+- Live PostgreSQL role enforcement, business endpoint acceptance, audit commits and dashboard-to-SQL reconciliation remain unmeasured.
+
+## Executive Dashboard — 2026-12-15
+
+Fifteen KPI definitions and a scoped API are implemented in source. **897 non-integration Python tests passed, four skipped and 33 integration tests were deselected** (`.venv/bin/python -m pytest -m 'not integration' -q`); **65 Vitest tests passed**; **11 Playwright Chrome browser journeys passed** against a fixture-backed API. ESLint, the TypeScript/Vite production build, Ruff and mypy (76 source files in the fuller Python environment) passed. The repository `.venv` mypy invocation could not resolve optional XGBoost and MLflow imports; this is an environment difference, not a dashboard type failure. Actual dashboard API latency, 100,000-invoice response time, PostgreSQL migration application and SQL reconciliation are **Not measured** because Docker and psql were unavailable locally. Fixture browser timings are not API response times.

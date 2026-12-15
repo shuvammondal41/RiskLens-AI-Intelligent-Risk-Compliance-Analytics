@@ -11,6 +11,14 @@ ROLE_NAMES = {
     "viewer": "Executive Viewer",
 }
 ROUTE_ROLES = {
+    ("GET", "/api/v1/reports/executive"): ("admin", "analyst", "auditor", "viewer"),
+    ("GET", "/api/v1/reports/datasets"): ("admin", "analyst", "auditor", "viewer"),
+    ("GET", "/api/v1/reports/risk-trends/export"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/transactions"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/transactions/{invoice_id}"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/anomalies/runs"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/audits/remediation"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/audit-logs"): ("admin",),
     ("POST", "/api/v1/copilot/documents"): ("admin",),
     ("GET", "/api/v1/copilot/documents"): ("admin", "analyst", "auditor"),
     ("POST", "/api/v1/copilot/documents/{document_id}/index"): ("admin",),
@@ -136,6 +144,13 @@ for _method, _suffix, _roles in (
     ("POST", "/versions/{version_id}/risks/{issue_id}/actions", ("admin", "analyst", "auditor")),
 ):
     ROUTE_ROLES[_method, "/api/v1/model-governance" + _suffix] = _roles
+
+
+def permissions_for(role: str) -> list[str]:
+    """Presentation hints derived from the same allowlist used by principal."""
+    return sorted(
+        f"{method} {path}" for (method, path), roles in ROUTE_ROLES.items() if role in roles
+    )
 
 
 def authorize_route(role: str, method: str, path: str) -> None:

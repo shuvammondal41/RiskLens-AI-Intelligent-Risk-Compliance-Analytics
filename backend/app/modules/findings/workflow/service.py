@@ -7,13 +7,30 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app import models
 from app.core.enums import ActionStatus, AuditStatus, FindingStatus, Severity
 from app.modules.findings.workflow import domain, files
 from app.modules.risk.controls.access import Actor, resolve_actor
+
+
+def visible_engagements(actor: Actor) -> Select[tuple[models.AuditEngagement]]:
+    """Shared read scope for engagement, remediation and dataset discovery queries."""
+    query = select(models.AuditEngagement)
+    if actor.department_id:
+        query = query.where(models.AuditEngagement.department_id == actor.department_id)
+    if actor.role == "auditor":
+        query = query.where(
+            models.AuditEngagement.id.in_(
+                select(models.AuditAssignment.engagement_id).where(
+                    models.AuditAssignment.auditor_id == actor.id,
+                    models.AuditAssignment.active.is_(True),
+                )
+            )
+        )
+    return query
 
 
 def assigned(session: Session, actor: Actor, engagement: models.AuditEngagement) -> bool:

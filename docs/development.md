@@ -29,7 +29,15 @@ docker compose logs --tail 100 backend frontend
 
 Compose starts PostgreSQL, runs the one-shot migration task, starts the API after migration success, and starts the frontend after API readiness. Only three services persist; `migrate` exits after success. PostgreSQL data lives in the named postgres_data volume. No Redis, Kafka, Kubernetes, MLflow or worker service is started in this phase.
 
-URLs: UI http://localhost:5173/status, Swagger http://localhost:8000/docs, OpenAPI http://localhost:8000/openapi.json.
+Open the [workspace](http://localhost:5173/), [sign-in page](http://localhost:5173/sign-in) or [public connection check](http://localhost:5173/status). In development, Swagger is at http://localhost:8000/docs and OpenAPI is at http://localhost:8000/openapi.json. Use the configured `localhost` origin for browser login.
+
+For a new local demonstration database only, use the explicit seed after the migration task succeeds. The backend creates the private credentials file exclusively. Protect the local copy and never include it in reports or screenshots.
+
+```bash
+docker compose exec backend python -m app.modules.identity.seed --demo
+```
+
+The generated file is `/workspace/.demo-credentials.json` in the running backend container. For host development with an installed backend and migrated database, use `.venv/bin/python -m app.modules.identity.seed --demo` from the repository root instead. Choose one method. Each account needs data in scope before report pages can show records. See [workspace navigation and data requirements](application-shell.md).
 
 ```bash
 curl --fail http://localhost:8000/api/v1/health
@@ -81,7 +89,11 @@ npm ci
 npm run lint
 npm test
 npm run build
+./node_modules/.bin/playwright install --only-shell chromium
+npm run test:e2e
 ```
+
+Playwright starts Vite on port 5173. The browser tests require Python 3.12 to read the repository’s permission map and intercept only their test browser's API requests with synthetic responses. Set `PYTHON=.venv/bin/python` if needed. For an already running Vite server and an installed Chrome, use `PLAYWRIGHT_CHANNEL=chrome PLAYWRIGHT_EXTERNAL_SERVER=1 npm run test:e2e`. Test discovery alone can be checked with `npm run test:e2e -- --list`. The [verification record](verification-shell.md) distinguishes browser fixtures from live API tests.
 
 The ordinary backend run skips real PostgreSQL integrity tests unless RUN_DB_TESTS=1; migration lifecycle testing additionally requires RUN_MIGRATION_TESTS=1 and a privileged disposable-DB configuration. The test profile supplies both. Unit readiness tests use mocked sessions and are not DB evidence. All integration tests use PostgreSQL/pgvector, never SQLite. Dependency-free environment/source checks are also available:
 
@@ -116,7 +128,7 @@ docker compose run --rm migrate alembic upgrade head
 .venv/bin/uvicorn app.main:create_app --factory --app-dir backend --reload --host 127.0.0.1 --port 8000 --no-access-log
 
 # Terminal 2, from repository root.
-npm run dev --workspace frontend -- --host 127.0.0.1
+npm run dev --workspace frontend -- --host localhost
 ```
 
 Local migrations and checks can also use the .env credentials:
@@ -134,7 +146,7 @@ Ctrl-C stops host development servers; `docker compose down` stops the database/
 
 ## CI and known limits
 
-.github/workflows/ci.yml defines static/unit checks, frontend install/lint/test/build, a repository secret scan and a Compose/database/migration smoke check. It has not run in GitHub Actions in this session. Dependency/image pins and CI configuration do not prove that a clean backend/container build succeeds. Remaining phase 1 gates, including backend resolution/testing and runtime image verification, are listed in PROJECT_PLAN.md and the verification record. Scientific/ML packages remain deferred; their Python 3.12 wheel compatibility must be checked when phase 4 introduces them.
+`.github/workflows/ci.yml` defines static and unit checks, frontend install, lint, tests and build, Chromium shell journeys, a repository secret scan and Compose database and migration checks. GitHub Actions execution and the clean backend and container builds remain open gates. See [project plan](../PROJECT_PLAN.md) and [shell verification](verification-shell.md).
 
 Implementation references: [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/), [Vite runtime requirements](https://vite.dev/guide/), and [shadcn Tailwind v4 setup](https://ui.shadcn.com/docs/tailwind-v4). Backend package availability was checked against public package metadata; availability is not proof of a resolved compatible dependency graph.
 
@@ -149,3 +161,7 @@ ML source migration head is now 0007; run `docker compose run --rm migrate` afte
 Enterprise risk readiness/source head is now 0008. See [ERM development commands](enterprise-risk.md), [methodology](../RISK_METHODOLOGY.md), and [actual verification](verification-enterprise-risk.md). Relevant pure tests: `.venv/bin/python -m pytest tests/erm -q`. Backend/CORS now permits PUT for validated full-profile edits; no frontend business UI was added.
 
 Audit workflow readiness head is now 0009; standard migration command remains `docker compose run --rm migrate`. [Workflow/sample commands](../AUDIT_WORKFLOW.md) and [audit verification](verification-audit-workflow.md) describe bounded attachments and the separate unavailable PostgreSQL gate. No service was added to Compose.
+
+## AI model governance
+
+Migration head is now **0012**. [AI_GOVERNANCE.md](../AI_GOVERNANCE.md) supplies lifecycle/registry/card/drift/issue contracts, [model card template](../reports/templates/model-card.md) and reproducible demo commands. Run `python -m ml.governance_demo --seed 42 --rows 2000 --output-dir reports/generated/my-new-drift-run` for private synthetic feature CSV/report artifacts; choose a fresh directory. `pytest tests/model_governance -q` covers pure rules. In a complete backend environment run `alembic upgrade head`, the real model-governance/database integration gates and strict mypy. Legacy approved versions now need explicit enrollment/review before inference; direct operator approve/retire commands are disabled. No migration/HTTP workflow was executed locally in this phase.

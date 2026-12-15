@@ -1,5 +1,7 @@
 # Database schema
 
+Revision 0013 adds five composite dashboard indexes and no tables or foreign keys. The indexes cover invoice dataset, department and date, control run completion, finding creation, remediation due dates and model evaluation time. Apply this ordinary index migration in a reviewed maintenance window on populated databases. Local PostgreSQL execution remains unverified.
+
 Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security → `0011` Compliance Copilot → `0012` AI model governance. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
 ## Source inventory

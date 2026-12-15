@@ -123,7 +123,12 @@ def approval_checks(
         ("false_positive_rate", rule["maximum_false_positive_rate"], True),
     ):
         value = evaluation.get(key)
-        if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+        if (
+            value is None
+            or type(value) not in (int, float)
+            or not math.isfinite(value)
+            or not 0 <= value <= 1
+        ):
             raise ValueError("Measured finite evaluation metrics required")
         if value > limit if maximum else value < limit:
             raise ValueError("Evaluation fails the illustrative approval policy")

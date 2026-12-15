@@ -28,9 +28,9 @@ def compare(
         raise ValueError("Invalid monitoring configuration")
     if not minimum <= len(reference) <= 5000 or not minimum <= len(observed) <= 5000:
         raise ValueError("Each monitoring window must contain minimum..5000 rows")
-    for values in (reference, observed):
+    for window in (reference, observed):
         if any(
-            v is not None and (type(v) not in (int, float) or not np.isfinite(v)) for v in values
+            v is not None and (type(v) not in (int, float) or not np.isfinite(v)) for v in window
         ):
             raise ValueError("Only finite numeric observations or explicit missing values")
     a, b = [

@@ -13,7 +13,20 @@ from app.modules.identity.api import CreateUser, LoginRequest
 
 @pytest.mark.parametrize(
     "path",
-    ["/users", "/auth/me", "/controls", "/risks", "/audits/engagements", "/data-quality/rules"],
+    [
+        "/users",
+        "/auth/me",
+        "/controls",
+        "/risks",
+        "/audits/engagements",
+        "/data-quality/rules",
+        "/reports/datasets",
+        "/reports/risk-trends/export",
+        "/transactions",
+        "/anomalies/runs",
+        "/audits/remediation",
+        "/audit-logs",
+    ],
 )
 def test_missing_or_spoofed_identity_denied(client, path):
     client.app.dependency_overrides[get_session] = lambda: MagicMock()

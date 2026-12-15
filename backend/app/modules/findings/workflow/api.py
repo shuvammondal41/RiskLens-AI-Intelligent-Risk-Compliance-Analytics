@@ -180,18 +180,9 @@ def engagements(
     actor: Actor = PRINCIPAL,
     session: Session = SESSION,
 ) -> Any:
-    query = select(models.AuditEngagement).where(models.AuditEngagement.dataset_id == dataset_id)
-    if actor.department_id:
-        query = query.where(models.AuditEngagement.department_id == actor.department_id)
-    if actor.role == "auditor":
-        query = query.where(
-            models.AuditEngagement.id.in_(
-                select(models.AuditAssignment.engagement_id).where(
-                    models.AuditAssignment.auditor_id == actor.id,
-                    models.AuditAssignment.active.is_(True),
-                )
-            )
-        )
+    query = service.visible_engagements(actor).where(
+        models.AuditEngagement.dataset_id == dataset_id
+    )
     return [
         eng_payload(e)
         for e in session.scalars(
@@ -432,7 +423,7 @@ def responses(
 async def upload(
     finding_id: UUID,
     request: Request,
-    version: Version,
+    version: Annotated[int, Query(ge=1)],
     filename: str = Query(min_length=1, max_length=160),
     purpose: Literal["support", "remediation", "validation"] = "support",
     actor: Actor = PRINCIPAL,

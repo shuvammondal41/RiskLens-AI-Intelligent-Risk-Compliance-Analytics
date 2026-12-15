@@ -31,6 +31,10 @@ jobs:
           npm run lint
           npm test
           npm run build
+      - name: Browser shell tests with isolated API fixtures
+        run: |
+          ./node_modules/.bin/playwright install --with-deps --only-shell chromium
+          npm run test:e2e
       - name: Scan repository for secrets
         run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact
       - name: Generate private local credentials

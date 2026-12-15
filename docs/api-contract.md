@@ -1,6 +1,6 @@
 # Planned API contract
 
-Business/session routes below remain planned. Phase 1 adds public operational `/api/v1/health` and `/api/v1/ready` source routes only, plus Swagger `/docs` and OpenAPI `/openapi.json`; live execution remains unverified. Base path: `/api/v1`. FastAPI OpenAPI/Pydantic models define implemented contracts. Future business routes require authenticated sessions; login/refresh follow their dedicated authentication rules. Protected routes enforce current role plus object scope. See SECURITY.md for the full permission matrix.
+The inventory combines planned routes and implemented contracts. Use the linked module contracts and FastAPI OpenAPI schema for each implemented path. The base path is /api/v1. Public health and readiness are separate from authentication. Protected routes enforce current role and object scope. See [SECURITY.md](../SECURITY.md).
 
 ## Conventions
 
@@ -21,9 +21,11 @@ Business/session routes below remain planned. Phase 1 adds public operational `/
 | POST /auth/logout | Revoke current session and clear cookie |
 | GET /auth/me | Return current user/role and allowed capabilities |
 
+The [identity response contract](authentication-api.md) documents the exact grant format used by the browser. The [application shell API table](application-shell.md#data-contract-and-interpretation) describes six protected reads implemented alongside the existing domain routes. Its list projections return arrays with bounded limit and offset. The browser requests one extra row to detect the next page. Its monthly trend download uses an audited aggregate JSON response and client-side CSV formatting. The larger report artifact workflow below remains planned.
+
 ## Business endpoint inventory
 
-Read access below means all four roles where object scope allows. Admin-only staging, restricted documents and report artifacts are exceptions. A method/path pair counts only once after meaningful implementation and authorization/contract tests. This inventory deliberately covers real workflows rather than counting generic CRUD aliases.
+The planned inventory below does not grant access. Executive Viewers can read only permitted aggregate summaries and their own identity. All exports require explicit permissions.
 
 | Method and path | Purpose | Permission |
 | --- | --- | --- |

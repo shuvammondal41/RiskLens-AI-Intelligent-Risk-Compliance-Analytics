@@ -167,7 +167,7 @@ def parse(data: bytes, filename: str, content_type: str) -> Parsed:
             text = data.decode("utf-8-sig")
             if "\x00" in text or text.startswith("PK"):
                 raise FileRejected("Invalid CSV content")
-            grid: list[list[str]] = []
+            grid = []
             for row in csv.reader(io.StringIO(text, newline=""), strict=True):
                 if len(grid) > MAX_ROWS:
                     raise FileRejected("Row limit exceeded")

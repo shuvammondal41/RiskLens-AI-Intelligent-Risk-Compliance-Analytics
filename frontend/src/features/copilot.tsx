@@ -1,7 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
+import { BookOpenText, Search } from 'lucide-react'
+import { PageHeader } from '@/components/shell/page'
+import { Button } from '@/components/ui/button'
+import { Select, Textarea } from '@/components/ui/fields'
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
+import { Status } from '@/components/ui/status'
 import { getJson } from '@/lib/api'
-import { askPolicy, decodeDocuments, type CopilotAnswer, type PolicyDocument } from '@/lib/copilot'
+import { askPolicy, decodeDocuments, type CopilotAnswer } from '@/lib/copilot'
+import { useWorkspace } from '@/lib/workspace'
 
 const tasks = [
   ['policy_qa', 'Policy question'], ['summarization', 'Summarize a policy'], ['comparison', 'Compare two policies'],
@@ -9,60 +17,128 @@ const tasks = [
   ['control_recommendation', 'Recommend controls'], ['mitigation_suggestion', 'Suggest risk mitigation'],
 ]
 
+function ResponsePanel({ answer }: { answer: CopilotAnswer }) {
+  return <article aria-label="Copilot response" className="panel space-y-4 p-panel">
+    <div className="flex flex-wrap items-center gap-2">
+      <Status tone="info">{answer.mode === 'offline_retrieval' ? 'Offline retrieval' : 'AI-assisted · review required'}</Status>
+      <p className="text-caption text-muted-foreground">{answer.external_called ? 'External provider response received' : answer.external_request_attempted ? 'External request attempted without a response' : 'No external model call'}</p>
+    </div>
+    <p className="leading-6 whitespace-pre-wrap">{answer.answer}</p>
+    {answer.uncertainty.map((item, i) => <p className="text-body text-muted-foreground" key={i}>{item}</p>)}
+    {answer.citations.length > 0 && <h2>Supporting sources</h2>}
+    {answer.citations.map(item => <details key={item.id} className="rounded-md border p-3 text-body">
+      <summary>[{item.id}] {item.title} · v{item.version} · page {item.page}{item.section ? ' · ' + item.section : ''}</summary>
+      <blockquote className="mt-3 leading-6 whitespace-pre-wrap">{item.excerpt}</blockquote>
+    </details>)}
+  </article>
+}
+
 export function CopilotPage() {
+  const { user } = useWorkspace()
+  const cache = useQueryClient()
   const [question, setQuestion] = useState('')
   const [facts, setFacts] = useState('')
   const [task, setTask] = useState('policy_qa')
   const [external, setExternal] = useState(false)
-  const [documents, setDocuments] = useState<PolicyDocument[]>([])
   const [selected, setSelected] = useState<string[]>([])
-  const [answer, setAnswer] = useState<CopilotAnswer>()
-  const [notice, setNotice] = useState('Sign in, then load the policies you are authorized to use.')
-  const identityVersion = useRef(0)
-  const ask = useMutation({ mutationFn: async () => {
-    const version = identityVersion.current
-    const result = await askPolicy(question, task, selected, external, facts)
-    if (version !== identityVersion.current) throw new Error('Account changed. Submit the question again.')
-    return result
-  },
-    onSuccess: setAnswer, onError: () => { setAnswer(undefined) } })
-  useEffect(() => {
-    const clear = () => { identityVersion.current += 1; setDocuments([]); setSelected([]); setAnswer(undefined); setFacts(''); setQuestion('') }
-    window.addEventListener('risklens-auth-changed', clear)
-    return () => { window.removeEventListener('risklens-auth-changed', clear) }
-  }, [])
-  async function load() {
-    try { setDocuments(decodeDocuments(await getJson('/api/v1/copilot/documents'))); setNotice('Only authorized policies are listed. Select two for comparison.') }
-    catch { setDocuments([]); setNotice('Policies unavailable. Check sign-in and backend connectivity.') }
+  const [conversationId, setConversationId] = useState('')
+  const [formError, setFormError] = useState('')
+  const conversations = useQuery({ queryKey: ['copilot-conversations', user.id], queryFn: async ({ signal }) => {
+    const data = await getJson('/api/v1/copilot/conversations?limit=50&offset=0', signal)
+    if (!Array.isArray(data) || !data.every(item => item && typeof item === 'object' && typeof item.id === 'string')) throw new Error('Invalid conversation list.')
+    return data as { id: string; created_at: string }[]
+  } })
+  const history = useQuery({ queryKey: ['copilot-history', conversationId], enabled: !!conversationId,
+    queryFn: async ({ signal }) => getJson(`/api/v1/copilot/conversations/${conversationId}?limit=50&offset=0`, signal) })
+  const policies = useInfiniteQuery({
+    queryKey: ['authorized-policies', user.id],
+    initialPageParam: 0,
+    queryFn: async ({ signal, pageParam }) => decodeDocuments(await getJson(
+      `/api/v1/copilot/documents?limit=100&offset=${pageParam}`, signal)),
+    getNextPageParam: (last, pages) => last.length === 100 ? pages.length * 100 : undefined,
+    gcTime: 0,
+  })
+  const documents = policies.data?.pages.flat() ?? []
+  const ask = useMutation({
+    mutationFn: () => askPolicy(question.trim(), task, selected, external, facts.trim(), conversationId || undefined),
+    onSuccess: answer => { if (answer.conversation_id) setConversationId(answer.conversation_id)
+      void cache.invalidateQueries({ queryKey: ['copilot-conversations', user.id] })
+      void cache.invalidateQueries({ queryKey: ['copilot-history', answer.conversation_id] }) },
+    gcTime: 0,
+  })
+  const selectionError = task === 'comparison' && selected.length !== 2 ? 'Select exactly two published policies.'
+    : task === 'summarization' && !selected.length ? 'Select at least one published policy.' : ''
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const checked = z.object({ question: z.string().trim().min(1).max(2000), facts: z.string().max(2000),
+      document_ids: z.array(z.uuid()).max(10) }).safeParse({ question, facts, document_ids: selected })
+    if (!checked.success) { setFormError(checked.error.issues[0].message); return }
+    setFormError('')
+    if (!selectionError && !ask.isPending) ask.mutate()
   }
-  function submit(event: FormEvent) { event.preventDefault(); setAnswer(undefined); ask.mutate() }
-  return <section className="space-y-7">
-    <div><p className="text-sm text-muted-foreground">Evidence-led policy research</p><h1 className="mt-2 text-3xl font-semibold">Compliance Copilot</h1></div>
-    <p className="max-w-3xl text-muted-foreground">Explore policies and review cited source excerpts. Generated findings and recommendations require human review. This portfolio uses synthetic data.</p>
-    <div className="space-y-3 rounded-xl border p-5">
-      <button type="button" className="underline" onClick={() => { void load() }}>Load authorized policies</button>
-      <p className="text-sm" role="status">{notice}</p>
-      {documents.map(doc => <label key={doc.id} className="flex items-center gap-3 text-sm">
-        <input type="checkbox" disabled={doc.status !== 'published'} checked={selected.includes(doc.id)} onChange={event => {
-          setSelected(values => event.target.checked ? [...values, doc.id] : values.filter(id => id !== doc.id))
-        }} />{doc.title} · version {doc.version}{doc.status !== 'published' ? ' · awaiting indexing' : ''}
-      </label>)}
-    </div>
-    <form onSubmit={submit} className="space-y-4">
-      <label className="block">Research task<select className="mt-2 block w-full rounded border bg-background p-3" value={task} onChange={event => { setTask(event.target.value) }}>{tasks.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label className="block">Question<textarea className="mt-2 block min-h-28 w-full rounded border bg-background p-3" required maxLength={2000} value={question} onChange={event => { setQuestion(event.target.value) }} /></label>
-      <label className="block">Observed facts, if relevant<textarea className="mt-2 block w-full rounded border bg-background p-3" maxLength={2000} value={facts} onChange={event => { setFacts(event.target.value) }} /><span className="text-sm text-muted-foreground">Use synthetic facts. Exclude credentials, personal details and bank account numbers.</span></label>
-      <label className="flex items-start gap-3 text-sm"><input className="mt-1" type="checkbox" checked={external} onChange={event => { setExternal(event.target.checked) }} /><span>Allow the configured external provider to process this question and approved policy excerpts. Restricted documents stay local.</span></label>
-      {!external && <p className="text-sm text-muted-foreground">Offline retrieval returns excerpts only. It does not generate findings, comparisons or recommendations.</p>}
-      <button disabled={ask.isPending} className="rounded bg-primary px-5 py-3 text-primary-foreground disabled:opacity-50">{ask.isPending ? 'Reviewing evidence…' : 'Find policy evidence'}</button>
+  return <>
+    <PageHeader title="Compliance Copilot">Search authorized policies and inspect the cited excerpts. Recommendations require human review.</PageHeader>
+    <section className="panel p-panel"><div className="flex flex-wrap items-center justify-between gap-2"><h2>Conversation history</h2>
+      <Button variant="outline" size="sm" onClick={() => { setConversationId(''); ask.reset() }}>New conversation</Button></div>
+      {conversations.isPending ? <LoadingState /> : conversations.isError ? <ErrorState message={conversations.error.message} retry={() => void conversations.refetch()} /> :
+        <div className="mt-3 flex flex-wrap gap-2">{conversations.data.map(item => <Button key={item.id} type="button"
+          variant={conversationId === item.id ? 'default' : 'outline'} size="sm" onClick={() => { setConversationId(item.id); ask.reset() }}>
+          {new Date(item.created_at).toLocaleDateString()}</Button>)}
+          {!conversations.data.length && <p className="text-body text-muted-foreground">No conversations yet.</p>}</div>}
+      {conversationId && (history.isPending ? <LoadingState /> : history.isError ? <ErrorState message={history.error.message} retry={() => void history.refetch()} /> :
+        Array.isArray(history.data) ? <div className="mt-4 max-h-72 space-y-3 overflow-auto text-body">{history.data.map((turn, index) =>
+          <article key={index} className="rounded-md border p-3">{turn && typeof turn === 'object' && 'redacted' in turn && turn.redacted ?
+            <p>Source access changed. This turn is unavailable.</p> : <><p className="font-medium">{'question' in (turn ?? {}) ? String(turn.question) : 'Question unavailable'}</p>
+              <p className="mt-2 whitespace-pre-wrap">{'response' in (turn ?? {}) ? JSON.stringify(turn.response) : 'Response unavailable'}</p></>}</article>)}</div> :
+          <ErrorState message="Invalid conversation history." />)}
+    </section>
+    <form onSubmit={submit} className="grid items-start gap-gutter min-[850px]:grid-cols-[minmax(0,1fr)_minmax(260px,0.6fr)]">
+      <fieldset disabled={ask.isPending} className="panel flex flex-col gap-4 p-panel text-body">
+        <legend className="sr-only">Policy research</legend>
+        <label className="flex flex-col gap-1.5 font-medium">Research task
+          <Select value={task} onChange={event => setTask(event.target.value)}>
+            {tasks.map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+          </Select>
+        </label>
+        <label className="flex flex-col gap-1.5 font-medium">Question
+          <Textarea required maxLength={2000} value={question} onChange={event => setQuestion(event.target.value)} className="font-normal" />
+        </label>
+        <label className="flex flex-col gap-1.5 font-medium">Observed facts (optional)
+          <Textarea maxLength={2000} value={facts} onChange={event => setFacts(event.target.value)} className="min-h-20 font-normal" />
+          <span className="font-normal text-muted-foreground">Use synthetic facts. Exclude credentials, personal details and account numbers.</span>
+        </label>
+        <label className="flex items-start gap-3 border-t pt-4">
+          <input type="checkbox" name="external" className="mt-0.5 size-4 shrink-0" checked={external} onChange={event => setExternal(event.target.checked)} />
+          Allow the configured external provider to process this question and approved excerpts. Restricted documents stay local.
+        </label>
+        {!external && <p className="text-muted-foreground">Offline retrieval returns excerpts only. It cannot generate findings, comparisons or recommendations.</p>}
+        {selectionError && <p className="text-warning" role="status">{selectionError}</p>}
+        {formError && <p className="text-danger" role="alert">{formError}</p>}
+        <Button type="submit" disabled={!!selectionError || !question.trim() || ask.isPending} className="self-start">
+          <Search />{ask.isPending ? 'Reviewing evidence…' : 'Find policy evidence'}
+        </Button>
+      </fieldset>
+      <section className="panel p-panel">
+        <h2 className="flex items-center gap-2"><BookOpenText size={18} aria-hidden className="text-accent" />Source policies</h2>
+        <p className="mt-2 mb-3 text-body text-muted-foreground">Choose up to ten policies to narrow the search. Leave the list clear to search all authorized sources.</p>
+        {policies.isError ? <ErrorState message={policies.error.message} retry={() => void policies.refetch()} /> :
+          policies.isPending ? <LoadingState label="Loading authorized policies" /> :
+          documents.length === 0 ? <EmptyState title="No available policies" /> :
+            <div className="max-h-[45dvh] divide-y overflow-auto">
+              {documents.map(doc => <label key={doc.id} className="flex min-h-11 items-start gap-3 px-1 py-3 text-body">
+                <input type="checkbox" className="mt-0.5 size-4 shrink-0" name="document" value={doc.id}
+                  disabled={ask.isPending || doc.status !== 'published' || (!selected.includes(doc.id) && selected.length >= 10)}
+                  checked={selected.includes(doc.id)} onChange={event => {
+                    const checked = event.target.checked
+                    setSelected(values => checked ? [...values, doc.id] : values.filter(id => id !== doc.id))
+                  }} />
+                <span className="wrap-anywhere">{doc.title} · v{doc.version}{doc.status !== 'published' ? ' · unavailable' : ''}</span>
+              </label>)}
+            </div>}
+        {policies.hasNextPage && <Button variant="link" disabled={policies.isFetching} onClick={() => void policies.fetchNextPage()}>Load more policies</Button>}
+      </section>
     </form>
-    {ask.error && <p role="alert">{ask.error.message}</p>}
-    {answer && <article aria-label="Copilot response" className="space-y-5 rounded-xl border p-6">
-      <p className="text-sm font-semibold">{answer.mode === 'offline_retrieval' ? 'Offline · retrieved excerpts' : 'AI-assisted · human review required'} · {answer.external_called ? 'External provider response received' : answer.external_request_attempted ? 'External request attempted; no response received' : 'No external model call'}</p>
-      <p className="whitespace-pre-wrap">{answer.answer}</p>
-      {answer.uncertainty.map((item, i) => <p className="text-sm text-muted-foreground" key={i}>{item}</p>)}
-      <h2 className="text-xl font-semibold">Supporting sources</h2>
-      {answer.citations.map(item => <details key={item.id} className="rounded border p-4"><summary className="cursor-pointer">[{item.id}] {item.title} · v{item.version} · page {item.page}{item.section ? ` · ${item.section}` : ''}</summary><blockquote className="mt-3 whitespace-pre-wrap text-sm">{item.excerpt}</blockquote></details>)}
-    </article>}
-  </section>
+    {ask.error && <ErrorState message={ask.error.message} />}
+    {ask.data && <ResponsePanel answer={ask.data} />}
+  </>
 }

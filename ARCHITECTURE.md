@@ -1,6 +1,8 @@
 # System architecture
 
-Business services below remain planned. Phase 1 added API/core, frontend connectivity and Docker/CI scaffolds; the database/control steps now define 62 SQLAlchemy tables, 173 FK relationships and frozen migrations through 0012. Frontend checks are historical phase 1 evidence; backend/database execution remains blocked. See [actual schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [database verification](docs/verification-database.md). The modular monolith still serves one demonstration organization, not multi-tenant SaaS.
+The modular monolith serves one demonstration organization. The schema defines 62 SQLAlchemy tables and 173 foreign keys through migration 0012. See the [schema](DATABASE_SCHEMA.md), [dictionary](DATA_DICTIONARY.md) and [runtime verification limits](docs/verification-shell.md).
+
+The [React shell](docs/application-shell.md) uses the same origin for API requests. A session store holds the access token in memory. The API returns canonical grants from its live role allowlist. One route registry drives protected navigation and search. TanStack Query keys separate accounts and datasets, and identity changes clear cached responses. The reporting router reuses ERM analytics and audit engagement scopes. It adds no tables or services.
 
 dataset_generation_runs identifies a source snapshot. Each control run references one exact definition version; a future suite orchestrates multiple runs. Relationally valid but anomalous P2P records remain representable for controls. Ready source rows are guarded in SQL; derived findings remain mutable. Normalized role, evidence, document and model registry tables do not imply implemented authentication, control execution or AI services.
 

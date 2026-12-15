@@ -42,15 +42,14 @@ PYTHONPATH=backend .venv/bin/python -m app.modules.intelligence.anomalies.regist
   --actor <existing-analyst-uuid> --key my-run --algorithm baseline \
   --confirm-sha256 <manifest-sha256>
 
-PYTHONPATH=backend .venv/bin/python -m app.modules.intelligence.anomalies.register approve \
-  --actor <different-auditor-uuid> --version <registered-model-version-uuid> \
-  --confirm-sha256 <manifest-sha256>
+# Enroll the version and obtain independent approval through /api/v1/model-governance.
+# Direct legacy approve/retire commands are disabled; see AI_GOVERNANCE.md.
 
 # Drain the same PostgreSQL-backed queue; no Redis/Kafka required.
 PYTHONPATH=backend .venv/bin/python -m app.modules.intelligence.anomalies.service
 ```
 
-Registration stores evaluation/split metadata in existing registry tables and status=registered; it never promotes automatically. Required explanations and exact ready training snapshot checksum are checked. Approval checks independent auditor/scope and unchanged evaluation/manifest. `retire` with version, actor and checksum disables future scoring; choose a separately approved prior version explicitly to roll back. These are privileged local operator workflows and have not executed here. Container inference requires a read-only operator artifact mount and the optional scientific dependencies; the existing base backend image only supports baseline inference dependencies. No container build was run.
+Registration stores evaluation/split metadata in existing registry tables and status=registered; it never promotes automatically. Required explanations and exact ready training snapshot checksum are checked. Registration remains a trusted local operator workflow. Model enrollment, submit/approve, deprecate and retire now use the authenticated governance API with expected revisions, independent review and required evaluation/drift/card evidence. Unenrolled or overdue versions cannot infer. Choose a separately governed approved version explicitly for fallback. These SQL/HTTP workflows have not executed locally; see [AI governance](../AI_GOVERNANCE.md). Container inference requires a read-only operator artifact mount and the optional scientific dependencies; the existing base backend image only supports baseline inference dependencies. No container build was run.
 
 ## Source API contract
 
@@ -66,4 +65,4 @@ All paths prefix `/api/v1/anomalies`; currently deny by default without trusted 
 | POST | /runs/{run_id}/invoices/{invoice_id}/reviews | Independent auditor; flagged invoice only; decision/rationale/previous_review_id |
 | GET | /runs/{run_id}/invoices/{invoice_id}/reviews | Scoped latest 100 immutable review events |
 
-Use explicit source UUIDs after the validation cutoff; earlier invoices are rejected to protect novelty inference and trained/validation separation. The service reconstructs historical context internally, never accepts label/features from HTTP, and rechecks scope at execution. Repeating an unchanged request returns the same run (including terminal failure); no hidden retraining/retry/promotion. Create a corrected source/model version when context changes. No frontend anomaly screen, operational fraud decision, automatic payment action, live drift monitor or retraining scheduler is introduced.
+Use explicit source UUIDs after the validation cutoff; earlier invoices are rejected to protect novelty inference and trained/validation separation. The service reconstructs historical context internally, never accepts label/features from HTTP, and rechecks scope at execution. Repeating an unchanged request returns the same run (including terminal failure); no hidden retraining/retry/promotion. Create a corrected source/model version when context changes. No frontend anomaly screen, operational fraud decision, automatic payment action or retraining scheduler is introduced. Revision 0012 adds an explicit canonical-window drift API; live runtime acceptance remains open.

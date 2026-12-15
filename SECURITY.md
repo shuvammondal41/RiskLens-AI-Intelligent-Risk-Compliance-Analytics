@@ -19,9 +19,22 @@ Role codes remain `admin`, `analyst`, `auditor`, `viewer`; display names are Adm
 | Review control/DQ/ML exceptions; approve/validate/close findings | No | No | Independent auditor; historical contributors excluded | No |
 | Upload finding evidence | No | Authorized control/task owner | Assigned auditor | No |
 | View risk heatmap and risk trends | Organization scope | Own department | Own department | Own department, aggregate reports only |
+| Discover ready report datasets | All ready | Departmental risks, invoices or visible engagements | Departmental risks, invoices or assigned engagements | Departmental risks only |
+| Export monthly aggregate risk CSV | Organization scope | Own department | Own department | No |
+| Read security and workflow log summaries | Yes, metadata excluded | No | No | No |
+| Research permitted policies and browse model inventory | Yes | Scoped | Scoped | No |
+| Approve a model version | No | No | Independent review only | No |
 | Read own identity; rotate session; logout | Yes | Yes | Yes | Yes |
 
-The matrix describes implemented APIs, not planned features. KRIs, report exports, model approval and a security-audit browsing API remain unavailable. The later Compliance Copilot source now exposes scoped policy research to administrators/analysts/auditors, as described below. Existing APIs may apply narrower restrictions: e.g. anomaly evaluation is administrator/auditor only, audit access requires engagement assignment/ownership, and analysts cannot review their own work. Administrators cannot bypass independent finding/risk decisions. Viewer access to raw risks, finding records, ingestion rows, evidence and control results is now denied. Future reports must receive an explicit permission decision before exposure.
+The matrix describes API policy in source. Individual services apply narrower object, assignment and independent-review rules. Administrators cannot bypass independent finding or risk decisions. Executive Viewers have no access to raw risks, findings, ingestion rows, evidence, control results or report exports. The current export covers aggregate monthly risk counts only. Evidence packs and KRIs remain open work.
+
+## Application shell boundary
+
+`GET /api/v1/auth/me` projects the live account’s allowed method/path pairs from the server allowlist. The sidebar, command search, protected routes and report action use those grants. Every API operation still checks the active session, role and domain scope. Browser changes to roles, navigation or URLs confer no authority. The Settings page changes only local appearance. The profile, dataset choice, search terms and query results are held in memory. Local storage is limited to `risklens.theme` and `risklens.collapsed`.
+
+Protected 401 responses and failed refreshes remove the private workspace. Explicit logout clears cached data before contacting the server and reports unconfirmed revocation separately. The client checks cookie continuity and token expiry on focus, visibility changes and while the page is visible. Concurrent tabs can still race refresh rotation. Previously rendered information may remain visible until a session check detects revocation.
+
+Report downloads require an independent grant, a fresh server query, a visible ready dataset and an audit commit before release. The server records successful releases and out-of-scope dataset denials on this route. Client CSV serialization allowlists validated month, ISO timestamp and integer columns. Audit summaries omit actor IDs, request bodies, bank details and event metadata. Downloaded files fall outside browser-session cleanup. Restrict their retention and distribution. See the [shell verification](docs/verification-shell.md) for the remaining live authorization gates.
 
 ## Authentication decisions
 

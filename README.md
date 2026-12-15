@@ -2,7 +2,13 @@
 
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
-**Status: development/schema/generator/control/governance source implemented; acceptance partly blocked.** The schema defines 62 tables and 173 FKs. A controlled-name test generated, validated and exported 100,000 synthetic invoice headers; full Faker and PostgreSQL loading remain unverified. Core financial tests use real NumPy/Pandas. The frontend's six tests/build are historical phase 1 evidence. Twenty deterministic controls have run offline against retained synthetic data; authentication source is now implemented; real authenticated HTTP, PostgreSQL execution, trained ML candidates remain unverified; the Compliance Copilot source and offline research flow are now implemented, with live semantic/provider/SQL acceptance still open. See [generation verification](docs/verification-generation.md), [database verification](docs/verification-database.md), and [phase 1 results](docs/verification-phase-1.md).
+The [application shell](docs/application-shell.md) connects 16 permission-aware destinations across reporting, risk, audit, compliance and administration. Explore risk trends and the 5×5 heatmap, inspect scoped records and ask policy questions. The business catalogs are read-only in this release.
+
+![Executive Dashboard with synthetic browser fixtures](docs/screenshots/dashboard-fixture.png)
+
+**Preview with synthetic test data.** [Mobile](docs/screenshots/mobile-fixture.png) · [Dark theme](docs/screenshots/dashboard-dark-fixture.png) · [Sign in](docs/screenshots/sign-in.png) · [Verification and limitations](docs/verification-shell.md)
+
+The production frontend uses scoped APIs. Authenticated PostgreSQL integration remains unverified. See [data generation](docs/verification-generation.md) and [database verification](docs/verification-database.md) for the limits of the financial data evidence.
 
 RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
 
@@ -17,7 +23,7 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 753 available Python cases passed, 5 skipped; backend/API/DB tests blocked; 14 frontend cases passed |
+| Automated tests | 50 or more | 63 Vitest and 11 Playwright tests passed. [Backend and browser evidence](docs/verification-shell.md) |
 | RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -46,7 +52,7 @@ risklens-ai/
 ├── pyproject.toml            # Python 3.12 backend/dev pins and check configuration
 ├── package-lock.json         # resolved frontend workspace dependency graph
 ├── docker-compose.yml        # PostgreSQL, migration task, API, frontend
-├── frontend/src/             # connectivity UI, routing, Query, API client
+├── frontend/src/             # authenticated shell, design system, views and API clients
 ├── backend/app/              # API factory, settings, sessions, health and ready
 ├── backend/alembic/          # vector baseline, frozen 40-table schema and role seed
 ├── data_generation/          # seeded generator, isolated labels, CLI and batch loader
@@ -73,7 +79,7 @@ Unimplemented module directories retain .gitkeep placeholders. Runtime artifacts
    docker compose up --build --wait --wait-timeout 180
    ```
 
-   The credential command refuses to overwrite an existing .env. Open http://localhost:5173/status and http://localhost:8000/docs after startup. This Docker flow could not be executed on the inspected machine.
+   The credential command refuses to overwrite an existing .env. Open http://localhost:5173/ and use the [development account instructions](#authentication-development-commands). The public status page remains at http://localhost:5173/status.
 4. Use [docs/environment.md](docs/environment.md) for original observations and [phase 1 verification](docs/verification-phase-1.md) for current results and unresolved gates.
 
 Database contracts: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [complete Mermaid ER source](docs/database-er.mmd). Other contracts: [controls and KRIs](docs/control-catalog.md), [API](docs/api-contract.md), [testing strategy](docs/testing-strategy.md). Existing sibling projects are outside this repository's scope.
@@ -82,7 +88,7 @@ Synthetic data commands and assumptions: [DATA_GENERATION.md](DATA_GENERATION.md
 
 Automated controls: [risk-control matrix](RISK_CONTROL_MATRIX.md), [execution/API/worker commands](docs/controls.md), and [measured control evaluation](docs/verification-controls.md). Business endpoints currently deny access until the planned authentication layer supplies a trusted identity. Human review is required for all investigative conclusions.
 
-Data governance: [CSV/XLSX staging, 18 rules, scores, review and sample workflow](DATA_QUALITY.md). [Measured offline results](docs/verification-data-quality.md) cover the bounded parser/validator; PostgreSQL persistence and authorized HTTP acceptance remain open. Migration head is 0007.
+Data governance: [CSV/XLSX staging, 18 rules, scores, review and sample workflow](DATA_QUALITY.md). [Measured offline results](docs/verification-data-quality.md) cover the bounded parser/validator; PostgreSQL persistence and authorized HTTP acceptance remain open. Migration head is 0012; later schema/runtime gates remain open.
 
 ML: [model card](MODEL_CARD.md), [actual baseline evaluation and candidate blockers](ML_MODEL_EVALUATION.md), [training/scoring/registration commands and seven API paths](docs/ml-development.md). On 10,221 mature held-out synthetic invoice records, the amount baseline measured precision 12.30%, recall 34.87%, F1 18.18%. Candidate models/SHAP/MLflow could not run because dependency installation failed DNS. No model is approved or deployed; synthetic results do not establish real-world fraud detection. Migration source head is 0007.
 

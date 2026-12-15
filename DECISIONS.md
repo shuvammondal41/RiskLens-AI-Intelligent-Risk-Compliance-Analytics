@@ -155,3 +155,20 @@ Available checks: 676 passes/five skips, Ruff lint/153-file formatting, syntax/w
 | ADR-059 | Template/source integration implemented; MLflow unexecuted | Reuse existing local-file MLflow research tracking and checksum-pinned operator registration; keep governance authority in SQL. No MLflow service, extra broker or binary-upload route. Required original model cards and owner-attested training dates do not manufacture evaluation truth. Inspired by voluntary NIST AI RMF 1.0, without certification/audit assurance claims. |
 
 Available selected suite: 753 passes/five skips. Migration 0012 is additive with new-table indexes and bounded lock acquisition; empty downgrade is possible, populated history refuses destructive downgrade. Full database/HTTP/mapper/grants/type/security/deployment gates remain open. See AI_GOVERNANCE.md and docs/verification-ai-governance.md.
+
+## Application shell — 2026-12-15
+
+| ADR | Status | Decision and consequence |
+| --- | --- | --- |
+| ADR-060 | Browser verified with fixtures | Derive navigation, search and route guards from one React registry and the method/path grants returned by the authenticated identity endpoint. Server authorization and record scopes remain authoritative. Keep access tokens in memory and persist only appearance preferences. |
+| ADR-061 | Source and unit checks passed | Reuse the existing ERM queries and engagement visibility rules for six scoped reporting projections. Limit exports to authorized non-viewers, record release before responding and create monthly CSV from validated aggregate fields. Live SQL verification remains open. |
+| ADR-062 | Browser and production builds verified | Keep a shared Tailwind and shadcn/ui component layer, lazy views and data tables with compact mobile lists. Restrict Tailwind discovery to frontend sources. Keep browser fixtures outside the runtime bundle. Domain lists remain read-only. |
+| ADR-063 | Regression checks passed | Retain the documented same-origin deployment and enable CORS only in development. Validate evidence version as a positive query integer while preserving strict JSON types. Separate API test imports from integration tests. |
+
+## Executive Dashboard — 2026-12-15
+
+| ADR | Status | Decision and consequence |
+| --- | --- | --- |
+| ADR-064 | Source implementation | Treat posted invoice headers as financial transactions. Aggregate amounts by currency and exposure by distinct flagged invoice ID. Do not infer fraud loss from flagged value. |
+| ADR-065 | Source implementation | Use the latest successful control run per definition and latest assessment per risk before the selected end. Return unavailable when evidence or denominators are missing. |
+| ADR-066 | Migration authored, database unverified | Add five composite indexes in 0013. Apply on populated databases only in a reviewed maintenance window. |
