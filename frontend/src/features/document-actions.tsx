@@ -1,10 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/fields'
 import { apiFetch } from '@/lib/auth'
-import { sendJson } from '@/lib/api'
+import { getJson, sendJson } from '@/lib/api'
 import { isObject } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
 
@@ -61,4 +61,28 @@ export function DocumentIndex({ id, status }: { id: string; status: string }) {
     {index.isError && <p role="alert" className="text-danger">{index.error.message}</p>}
     {index.isSuccess && <p role="status">Index request completed. Refresh to see the latest status.</p>}
   </div>
+}
+
+export function DocumentAccess({ id }: { id: string }) {
+  const { user } = useWorkspace()
+  const cache = useQueryClient()
+  const [selection, setSelection] = useState<string[] | null>(null)
+  const source = useQuery({ queryKey: ['document-access', id], enabled: user.permissions.includes('PUT /api/v1/copilot/documents/{document_id}/access'), queryFn: ({ signal }) =>
+    getJson(`/api/v1/copilot/documents/${id}/source`, signal) })
+  const current = isObject(source.data) && Array.isArray(source.data.roles) ? source.data.roles.filter((role): role is string => typeof role === 'string') : []
+  const roles = selection ?? current
+  const update = useMutation({ mutationFn: () => sendJson(`/api/v1/copilot/documents/${id}/access`, 'PUT',
+    { roles: z.array(z.enum(['admin', 'analyst', 'auditor'])).min(1).parse(['admin', ...roles.filter(role => role !== 'admin')]) }),
+    onSuccess: () => { setSelection(null); void cache.invalidateQueries({ queryKey: ['document-access', id] }) } })
+  if (!user.permissions.includes('PUT /api/v1/copilot/documents/{document_id}/access')) return null
+  return <section className="space-y-3 border-t pt-4 text-body"><h3 className="font-semibold">Authorized roles</h3>
+    {source.isPending ? <p>Loading document access…</p> : source.isError ? <p role="alert">{source.error.message}</p> : <>
+      {(['admin', 'analyst', 'auditor'] as const).map(role => <label key={role} className="flex items-center gap-2">
+        <input type="checkbox" checked={role === 'admin' || roles.includes(role)} disabled={role === 'admin'}
+          onChange={event => setSelection(event.target.checked ? [...roles, role] : roles.filter(item => item !== role))} />{role}</label>)}
+      <Button disabled={update.isPending || selection === null} onClick={() => update.mutate()}>Save access</Button>
+      {update.isError && <p role="alert" className="text-danger">{update.error.message}</p>}
+      {update.isSuccess && <p role="status">Access updated.</p>}
+    </>}
+  </section>
 }

@@ -223,6 +223,7 @@ def create(
 def risks(
     dataset_id: UUID,
     status: Literal["open", "mitigating", "accepted", "closed"] | None = None,
+    search: str | None = Query(default=None, min_length=1, max_length=200),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=1000000),
     actor: Actor = PRINCIPAL,
@@ -231,6 +232,11 @@ def risks(
     query = scoped_query(actor, dataset_id)
     if status:
         query = query.where(models.RiskRegister.status == status)
+    if search:
+        query = query.where(
+            models.RiskRegister.code.ilike(f"%{search}%")
+            | models.RiskRegister.title.ilike(f"%{search}%")
+        )
     return [
         service.state(r)
         for r in session.scalars(

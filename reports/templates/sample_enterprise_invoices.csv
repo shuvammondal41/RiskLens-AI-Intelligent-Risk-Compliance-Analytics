@@ -1,0 +1,5 @@
+invoice_id,invoice_date,status,currency,gross_amount
+SYN-INV-001,2025-03-10,posted,USD,125000.00
+SYN-INV-002,2025-03-18,posted,USD,75000.25
+SYN-INV-003,2025-03-21,posted,EUR,40000.00
+SYN-INV-004,2025-03-22,void,USD,10000.00

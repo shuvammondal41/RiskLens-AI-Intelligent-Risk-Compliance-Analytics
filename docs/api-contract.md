@@ -78,6 +78,8 @@ A control result includes control_id/version, run_id, dataset_id, entity_type/id
 
 ## Implemented control route contracts
 
+Workspace transaction reads now accept `dataset_id` with bounded `limit`/`offset`, optional `search` (invoice number or vendor name), and optional invoice `status`. `GET /api/v1/transactions/{invoice_id}?dataset_id=…` returns only a scoped invoice with its purchase order, approvals, payment allocations and invoice-linked control flags; an inaccessible ID returns 404. `GET /api/v1/risks` also accepts bounded `search` on code/title alongside status and pagination. Authorized document source metadata includes current role grants; changing those grants still requires the administrator-only access route.
+
 The current RC-001–RC-020 registry and eleven control method/path pairs are documented in [control execution](controls.md). They supersede planned control paths in the inventory above for this implementation slice. Source presence is not an accepted endpoint metric: identity integration, real OpenAPI/API and PostgreSQL acceptance are still blocked. All business routes deny access until trusted identity is supplied; no caller-controlled role/identity header is accepted.
 
 Data quality source routes: [DATA_QUALITY.md](../DATA_QUALITY.md) specifies eleven `/api/v1/data-quality` method/path pairs for raw uploads, configurable validation, summaries, rejected rows, exceptions, history, trends, lineage and independent review. They require the existing trusted identity boundary and do not yet count as accepted live business endpoints. CSV/XLSX bodies are raw binary with bounded size, not multipart; all reference facts come from the authorized ready database snapshot.
@@ -87,3 +89,8 @@ ML source adds seven scoped method/path pairs, documented in [ML API contract](m
 Enterprise risk adds 19 protected method/path source definitions documented in [ERM API contract](enterprise-risk.md), with explicit scoring/configuration/history/heatmap/trend behavior. They are not counted as verified business endpoints until HTTP authorization and real database acceptance pass.
 
 Internal audit adds 20 source method/path definitions: [audit API contract](audit-api.md), [workflow](../AUDIT_WORKFLOW.md). Real HTTP/SQL authorization/closure acceptance remains open; source counts do not satisfy verified business-endpoint targets.
+
+### Client reporting downloads
+
+- `GET /api/v1/reports/exports/{kind}.{format}?dataset_id=<UUID>&offset=<0..10000000>`: bearer roles admin/analyst/auditor; `kind` is one of `transactions`, `control_results`, `control_violations`, `risks`, `audit_findings`, `remediation_actions`, `model_evaluations`, `data_quality`; `format` is `csv` or `xlsx`. Returns a scoped, allowlisted, spreadsheet-safe file with up to 10,000 rows and `X-Rows-Returned`/`X-Next-Offset` headers. Dataset must be ready. Unavailable kind/format/scope returns 404. See `REPORTING_GUIDE.md`.
+- `GET /api/v1/reports/audits/{engagement_id}.pdf`: bearer roles admin/analyst/auditor, further restricted by engagement scope and auditor assignment. Produces a current-record audit report with separate currency totals and evidence references. Does not issue a frozen signed audit opinion.

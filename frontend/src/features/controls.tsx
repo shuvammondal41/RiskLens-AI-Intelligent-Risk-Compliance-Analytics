@@ -9,20 +9,38 @@ import { Drawer } from '@/components/ui/overlay'
 import { ErrorState, LoadingState } from '@/components/ui/states'
 import { getJson, sendJson } from '@/lib/api'
 import { catalog, decodeRecords } from '@/lib/catalog-data'
-import { label } from '@/lib/data'
+import { isObject, label } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
 
 const execution = z.object({ start: z.iso.date(), end: z.iso.date(), controls: z.array(z.string()).min(1).max(20) })
 type Run = { id: string; status: string; definition_id: string; started_at: string | null; completed_at: string | null }
 
 function RunDetail({ id, close }: { id: string; close: () => void }) {
+  const [exceptionId, setExceptionId] = useState('')
+  const [offset, setOffset] = useState(0)
   const detail = useQuery({ queryKey: ['control-run', id], queryFn: ({ signal }) => getJson(`/api/v1/control-runs/${id}`, signal) })
-  const results = useQuery({ queryKey: ['control-results', id], queryFn: ({ signal }) => getJson(`/api/v1/control-runs/${id}/results`, signal) })
+  const results = useQuery({ queryKey: ['control-results', id, offset], queryFn: ({ signal }) =>
+    getJson(`/api/v1/control-runs/${id}/results?limit=51&offset=${offset}`, signal) })
+  const evidence = useQuery({ queryKey: ['control-evidence', exceptionId], enabled: !!exceptionId,
+    queryFn: ({ signal }) => getJson(`/api/v1/control-exceptions/${exceptionId}/evidence`, signal) })
+  const summary = isObject(detail.data) && isObject(detail.data.summary) ? detail.data.summary : undefined
+  const exceptions = Array.isArray(results.data) ? results.data.slice(0, 50) : []
   return <Drawer open title="Control execution" description="Pass/fail and exception evidence" onOpenChange={open => { if (!open) close() }} className="max-w-xl">
     {detail.isPending || results.isPending ? <LoadingState /> : detail.isError ? <ErrorState message={detail.error.message} /> :
       results.isError ? <ErrorState message={results.error.message} /> : <div className="space-y-5 text-body">
-        <section><h3 className="font-semibold">Execution summary</h3><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(detail.data, null, 2)}</pre></section>
-        <section><h3 className="font-semibold">Results and exceptions</h3><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(results.data, null, 2)}</pre></section>
+        <section><h3 className="font-semibold">Execution result</h3><p>Status: {isObject(detail.data) ? String(detail.data.status) : 'Unavailable'}</p>
+          <dl className="mt-2 grid grid-cols-2 gap-3">{['records_processed', 'exception_count', 'not_evaluated_count', 'duration_seconds'].map(key =>
+            <div key={key}><dt className="text-muted-foreground">{label(key)}</dt><dd className="font-semibold tabular-nums">{summary?.[key] == null ? 'Unavailable' : String(summary[key])}</dd></div>)}</dl>
+          <p className="mt-2 text-muted-foreground">Exceptions are failed control checks. A record can have more than one exception; no pass rate is inferred.</p></section>
+        <section><h3 className="font-semibold">Exceptions</h3>{exceptions.length ? <ul className="mt-2 divide-y">{exceptions.map((item, index) =>
+          <li key={index} className="flex items-center justify-between gap-2 py-2">{isObject(item) ? `${String(item.description)} · ${String(item.severity)}` : 'Invalid exception'}
+            {isObject(item) && typeof item.id === 'string' && <Button variant="outline" size="sm" onClick={() => setExceptionId(String(item.id))}>Evidence</Button>}</li>)}</ul> :
+          <p className="text-muted-foreground">No exceptions returned for this run.</p>}
+          <div className="mt-2 flex gap-2"><Button variant="outline" disabled={!offset} onClick={() => setOffset(offset - 50)}>Previous</Button>
+            <Button variant="outline" disabled={!Array.isArray(results.data) || results.data.length <= 50} onClick={() => setOffset(offset + 50)}>Next</Button></div></section>
+        {exceptionId && <section className="border-t pt-4"><h3 className="font-semibold">Exception evidence</h3>
+          {evidence.isPending ? <LoadingState /> : evidence.isError ? <ErrorState message={evidence.error.message} /> :
+            <pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(evidence.data, null, 2)}</pre>}</section>}
       </div>}
   </Drawer>
 }
@@ -62,9 +80,14 @@ function ControlsContent({ dataset, picker }: { dataset: string; picker: ReactNo
         {run.isSuccess && <p role="status" className="w-full">Execution queued. Refresh history to track the result.</p>}
       </form> : <p className="mt-3 text-body text-muted-foreground">Execution is unavailable for your role.</p>}
     </section>
-    <section className="panel overflow-hidden"><div className="flex justify-between p-panel"><h2>Control catalogue</h2><span className="text-body text-muted-foreground">Risk and Control Matrix</span></div>
+    <section className="panel overflow-hidden"><div className="flex justify-between p-panel"><h2>Control catalogue</h2></div>
       {definitions.isPending ? <LoadingState /> : definitions.isError ? <ErrorState message={definitions.error.message} retry={() => void definitions.refetch()} /> :
         <RecordsTable data={definitions.data} def={catalog['/controls']} caption="Control catalogue" />}</section>
+    {definitions.data && <section className="panel overflow-auto p-panel"><h2>Risk and Control Matrix</h2>
+      <table className="mt-3 w-full min-w-[600px] text-left text-body"><thead><tr><th>Control</th><th>Risk</th><th>Objective</th><th>Evidence</th><th>Corrective action</th></tr></thead>
+        <tbody>{definitions.data.map(item => <tr key={String(item.code)} className="border-t align-top">
+          {[item.code, item.risk, item.objective, item.evidence, item.action].map((value, i) =>
+            <td key={i} className="px-2 py-3">{value == null ? 'Unavailable' : String(value)}</td>)}</tr>)}</tbody></table></section>}
     <section className="panel p-panel"><h2>Execution history</h2>
       {history.isPending ? <LoadingState /> : history.isError ? <ErrorState message={history.error.message} retry={() => void history.refetch()} /> :
         <><ul className="mt-3 divide-y">{rows.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-body">

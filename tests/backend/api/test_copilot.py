@@ -1,4 +1,4 @@
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
@@ -56,3 +56,24 @@ def test_revoked_history_is_redacted_before_response_text_is_loaded():
     result = service.history(session, actor, uuid4(), 0, 50)
     assert result[0]["redacted"] and "response" not in result[0]
     session.get.assert_not_called()
+
+
+def test_document_source_reports_current_role_grants_without_bytes():
+    from types import SimpleNamespace
+
+    from app.modules.intelligence.copilot.api import source
+
+    doc = SimpleNamespace(
+        id=uuid4(),
+        title="Synthetic policy",
+        version=1,
+        content_checksum="abc",
+        media_type="text/plain",
+        ingestion_metadata={"pages": []},
+    )
+    session = MagicMock()
+    session.scalars.return_value.all.return_value = ["admin", "auditor"]
+    with patch("app.modules.intelligence.copilot.api.service.document", return_value=doc):
+        result = source(doc.id, Actor(uuid4(), "admin", None), session)
+    assert result["roles"] == ["admin", "auditor"]
+    assert "content" not in result

@@ -1,0 +1,157 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 2477 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+50 790 Td
+/F1 12 Tf
+(Synthetic enterprise executive audit report) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Executive summary) Tj T*
+/F1 10 Tf
+(Synthetic example: 3 posted invoice headers; EUR 40000.00, USD 200000.25. One illustrative) Tj T*
+/F1 10 Tf
+(high-severity finding. No confirmed loss.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Audit scope) Tj T*
+/F1 10 Tf
+(Synthetic accounts payable workflow, 1 January through 31 March 2025. Source:) Tj T*
+/F1 10 Tf
+(sample_enterprise_invoices.csv.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Business process description) Tj T*
+/F1 10 Tf
+(Purchase order approval, invoice matching, payment authorization and exception review.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Risk assessment methodology) Tj T*
+/F1 10 Tf
+(Illustrative qualitative severity assigned to a synthetic exception. No calibrated expected-) Tj T*
+/F1 10 Tf
+(loss model.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Control testing summary) Tj T*
+/F1 10 Tf
+(One synthetic invoice-matching exception is presented for illustration; this sample is not a) Tj T*
+/F1 10 Tf
+(control-effectiveness opinion.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Key findings) Tj T*
+/F1 10 Tf
+(F-001: Approval evidence missing for SYN-INV-002. Severity: high. Status: draft.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Supporting evidence) Tj T*
+/F1 10 Tf
+(Synthetic invoice SYN-INV-002 and a hypothetical approval-log gap. No external document is) Tj T*
+/F1 10 Tf
+(attached.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Risk severity) Tj T*
+/F1 10 Tf
+(High, illustrative human judgment.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Estimated financial exposure) Tj T*
+/F1 10 Tf
+(USD 75000.25, equal to the single affected invoice face value; not a loss estimate and not) Tj T*
+/F1 10 Tf
+(added to invoice volume.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Root cause analysis) Tj T*
+/F1 10 Tf
+(Hypothetical approval handoff lacked an enforced evidence checkpoint.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Recommendations) Tj T*
+/F1 10 Tf
+(Require recorded approval before posting and independently review exceptions.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Management responses) Tj T*
+/F1 10 Tf
+(Synthetic response: process owner agrees to review the handoff design.) Tj T*
+/F1 10 Tf
+() Tj T*
+/F1 12 Tf
+(Remediation action plans) Tj T*
+/F1 10 Tf
+(Synthetic action: implement approval checkpoint by 30 June 2025; independent closure) Tj T*
+/F1 10 Tf
+(evidence pending.) Tj T*
+/F1 10 Tf
+() Tj T*
+ET
+BT /F1 9 Tf 50 40 Td (Page 1 of 2) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 408 >>
+stream
+BT
+/F1 10 Tf
+13 TL
+50 790 Td
+/F1 12 Tf
+(Methodology and limitations) Tj T*
+/F1 10 Tf
+(All names, transactions, finding and response are synthetic. Totals use posted invoice) Tj T*
+/F1 10 Tf
+(headers once each; the void invoice is excluded. USD and EUR remain separate. The example) Tj T*
+/F1 10 Tf
+(does not represent a real audit or a native Power BI file.) Tj T*
+ET
+BT /F1 9 Tf 50 40 Td (Page 2 of 2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000002720 00000 n 
+0000002846 00000 n 
+0000003305 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+3431
+%%EOF

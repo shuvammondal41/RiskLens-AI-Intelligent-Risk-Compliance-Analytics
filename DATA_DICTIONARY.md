@@ -1308,3 +1308,7 @@ Indexes: `ix_model_issues_01`, `ix_model_issues_02`, `ix_model_issues_03`, `ix_m
 Unique constraints: none beyond UUID PK.
 
 Checks: kind, severity, status, details, closure, title. See frozen migration for exact expressions.
+
+## Analytical view fields
+
+Revision 0014 adds `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_risk_assessment`, `bi_audit_findings`, and `bi_remediation_tracking`. They project typed identifiers, dates, statuses, NUMERIC amounts and recorded scores from source tables. `gross_amount` is invoice face value at one-header grain; `financial_exposure` is a separately recorded finding estimate; `exposure_amount` is a separate risk-assessment estimate. These measures are not additive across facts. `has_control_exception` is an existence flag, and `is_overdue` is computed at query time from current date. Control-run counts come from the stored run summary, not recalculated individual passes. See [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) for exact grain and relationships.

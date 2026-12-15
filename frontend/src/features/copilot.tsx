@@ -10,6 +10,7 @@ import { Status } from '@/components/ui/status'
 import { getJson } from '@/lib/api'
 import { askPolicy, decodeDocuments, type CopilotAnswer } from '@/lib/copilot'
 import { useWorkspace } from '@/lib/workspace'
+import { isObject } from '@/lib/data'
 
 const tasks = [
   ['policy_qa', 'Policy question'], ['summarization', 'Summarize a policy'], ['comparison', 'Compare two policies'],
@@ -20,6 +21,8 @@ const tasks = [
 function ResponsePanel({ answer }: { answer: CopilotAnswer }) {
   return <article aria-label="Copilot response" className="panel space-y-4 p-panel">
     <div className="flex flex-wrap items-center gap-2">
+      <Status tone={answer.status === 'answered' ? 'success' : 'warning'}>{answer.status === 'answered' ? 'Evidence found' :
+        answer.status === 'abstained' ? 'Insufficient evidence' : 'Answer unavailable'}</Status>
       <Status tone="info">{answer.mode === 'offline_retrieval' ? 'Offline retrieval' : 'AI-assisted · review required'}</Status>
       <p className="text-caption text-muted-foreground">{answer.external_called ? 'External provider response received' : answer.external_request_attempted ? 'External request attempted without a response' : 'No external model call'}</p>
     </div>
@@ -30,6 +33,7 @@ function ResponsePanel({ answer }: { answer: CopilotAnswer }) {
       <summary>[{item.id}] {item.title} · v{item.version} · page {item.page}{item.section ? ' · ' + item.section : ''}</summary>
       <blockquote className="mt-3 leading-6 whitespace-pre-wrap">{item.excerpt}</blockquote>
     </details>)}
+    {!answer.citations.length && <p className="text-body text-muted-foreground">No supporting document excerpts were returned. Do not treat this response as a verified policy conclusion.</p>}
   </article>
 }
 
@@ -89,7 +93,10 @@ export function CopilotPage() {
         Array.isArray(history.data) ? <div className="mt-4 max-h-72 space-y-3 overflow-auto text-body">{history.data.map((turn, index) =>
           <article key={index} className="rounded-md border p-3">{turn && typeof turn === 'object' && 'redacted' in turn && turn.redacted ?
             <p>Source access changed. This turn is unavailable.</p> : <><p className="font-medium">{'question' in (turn ?? {}) ? String(turn.question) : 'Question unavailable'}</p>
-              <p className="mt-2 whitespace-pre-wrap">{'response' in (turn ?? {}) ? JSON.stringify(turn.response) : 'Response unavailable'}</p></>}</article>)}</div> :
+              <p className="mt-2 whitespace-pre-wrap">{'response' in (turn ?? {}) && isObject(turn.response) && typeof turn.response.answer === 'string' ?
+                turn.response.answer : 'Response unavailable'}</p>
+              {'response' in (turn ?? {}) && isObject(turn.response) && Array.isArray(turn.response.citations) &&
+                <p className="mt-2 text-caption text-muted-foreground">{turn.response.citations.length} cited sources</p>}</>}</article>)}</div> :
           <ErrorState message="Invalid conversation history." />)}
     </section>
     <form onSubmit={submit} className="grid items-start gap-gutter min-[850px]:grid-cols-[minmax(0,1fr)_minmax(260px,0.6fr)]">

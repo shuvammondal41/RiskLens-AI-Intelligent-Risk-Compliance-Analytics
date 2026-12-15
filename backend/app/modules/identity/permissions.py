@@ -11,6 +11,8 @@ ROLE_NAMES = {
     "viewer": "Executive Viewer",
 }
 ROUTE_ROLES = {
+    ("GET", "/api/v1/reports/exports/{kind}.{format}"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/reports/audits/{engagement_id}.pdf"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/reports/executive"): ("admin", "analyst", "auditor", "viewer"),
     ("GET", "/api/v1/reports/datasets"): ("admin", "analyst", "auditor", "viewer"),
     ("GET", "/api/v1/reports/risk-trends/export"): ("admin", "analyst", "auditor"),

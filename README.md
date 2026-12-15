@@ -2,7 +2,7 @@
 
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
-The [application shell](docs/application-shell.md) connects 16 permission-aware destinations across reporting, risk, audit, compliance and administration. Explore risk trends and the 5×5 heatmap, inspect scoped records and ask policy questions. The business catalogs are read-only in this release.
+The [application shell](docs/application-shell.md) connects 16 permission-aware destinations across reporting, risk, audit, compliance and administration. The frontend now includes scoped transaction search and details, control execution, data quality staging, risk and audit forms, remediation review, document ingestion, model governance actions, user administration and Copilot history. [Frontend workflow verification](docs/verification-frontend-workflows.md) records tested behavior and remaining acceptance gates.
 
 ![Executive Dashboard with synthetic browser fixtures](docs/screenshots/dashboard-fixture.png)
 
@@ -23,7 +23,7 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
 | Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 63 Vitest and 11 Playwright tests passed. [Backend and browser evidence](docs/verification-shell.md) |
+| Automated tests | 50 or more | 901 non-integration Python tests, 66 Vitest tests and 15 fixture-backed Playwright journeys passed. [Frontend workflow evidence](docs/verification-frontend-workflows.md) |
 | RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -140,3 +140,5 @@ Open `/copilot` after signing in to research authorized policies, select version
 ## AI model governance
 
 [AI_GOVERNANCE.md](AI_GOVERNANCE.md) covers the NIST-inspired ownership/card/lifecycle review module, AI risks/incidents, feature PSI and human anomaly review. Three additive schema tables and thirteen API contracts are authored; full backend/SQL/type acceptance remains open. The measured synthetic drift demo flagged both deliberately shifted features, with performance degradation explicitly unmeasured. [Model card template](reports/templates/model-card.md); [verification](docs/verification-ai-governance.md).
+
+Client reporting: [REPORTING_GUIDE.md](REPORTING_GUIDE.md) documents scoped PDF/CSV/Excel downloads and a reproducible synthetic executive audit sample. [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) documents the five analytical SQL views, star schema, DAX and refresh design. No native Power BI report file is claimed.

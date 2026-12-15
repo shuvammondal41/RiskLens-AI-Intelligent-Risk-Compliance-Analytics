@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '@/components/ui/states'
 import { getJson, sendJson } from '@/lib/api'
 import { isObject } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
+import { MetricChart } from '@/components/metric-chart'
 
 const reviewSchema = z.object({ decision: z.enum(['dismissed', 'needs_information', 'escalated_for_investigation']),
   rationale: z.string().trim().min(1).max(2000) })
@@ -62,7 +63,7 @@ export function AnomalyDetail({ id, model, close }: { id: string; model: string;
           explanations.isError ? <ErrorState message={explanations.error.message} /> : <pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(explanations.data, null, 2)}</pre>}</section>
         <section className="border-t pt-4"><h3 className="font-semibold">Model evaluation</h3>{evaluation.isPending ? <LoadingState /> :
           evaluation.isError ? <p className="text-muted-foreground">Evaluation unavailable: {evaluation.error.message}</p> :
-            <pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(evaluation.data, null, 2)}</pre>}</section>
+            <MetricChart metrics={isObject(evaluation.data) ? evaluation.data.metrics : undefined} title="Model evaluation" />}</section>
       </div>}
   </Drawer>
 }

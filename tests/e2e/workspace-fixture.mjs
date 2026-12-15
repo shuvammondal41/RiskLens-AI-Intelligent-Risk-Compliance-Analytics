@@ -76,7 +76,11 @@ export function fixtureResponse(input, options, role, grants) {
     id: String(i), code: 'RSK-00' + (i + 1), title, category, status, review_date: '2027-01-' + (10 + i * 4),
     assessment_stale: false, escalated: i === 1,
   }))
-  if (path === '/risks') return answer(rows)
+  if (path === '/risks') return answer(rows.filter(row =>
+    (!url.searchParams.get('search') || `${row.code} ${row.title}`.toLowerCase().includes(url.searchParams.get('search').toLowerCase())) &&
+    (!url.searchParams.get('status') || row.status === url.searchParams.get('status')))
+    .slice(Number(url.searchParams.get('offset') || 0), Number(url.searchParams.get('offset') || 0) + Number(url.searchParams.get('limit') || 50)))
+  if (path === '/risk-policies') return answer([{ id: 'e89e7c77-7559-4985-87b4-b52bfe502fd5', version: 1, configuration: {} }])
   if (path === '/transactions') {
     const start = Number(url.searchParams.get('offset'))
     return answer(Array.from({ length: 30 }, (_, i) => ({ id: String(i), invoice_number: 'INV-' + (2000 + i),

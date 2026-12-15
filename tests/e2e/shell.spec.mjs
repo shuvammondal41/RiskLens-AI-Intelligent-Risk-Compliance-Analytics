@@ -15,6 +15,7 @@ async function signIn(page, role = 'admin', path = '/') {
     const req = route.request()
     const url = new URL(req.url())
     requests.push(url.pathname)
+    if (url.search) requests.push(url.pathname + url.search)
     const { status, data } = fixtureResponse(url, { method: req.method(), headers: req.headers() }, role, permissions[role])
     const headers = {}
     if (url.pathname === '/api/v1/auth/login') headers['set-cookie'] = 'risklens_csrf=browser-test; Path=/; SameSite=Strict'
@@ -94,6 +95,80 @@ test('control execution form sends a scoped request and reports queue state', as
   expect(submitted.dataset_id).toBe('53649571-3048-45e7-a0ee-58eb5ae33a4f')
   expect(submitted.controls).toEqual(['RC-001'])
   expect(submitted.start).toBe('2026-01-01')
+})
+
+test('risk register search and status filter request the server and clear cleanly', async ({ page }) => {
+  const requests = await signIn(page)
+  await page.getByRole('link', { name: 'Risk Register', exact: true }).click()
+  await expect(page.getByText('Duplicate invoice settlement')).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Search risks' }).fill('vendor')
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByText('Unauthorized vendor bank changes')).toBeVisible()
+  await expect(page.getByText('Duplicate invoice settlement')).toHaveCount(0)
+  expect(requests.some(value => value.includes('/api/v1/risks?') && value.includes('search=vendor'))).toBe(true)
+  await page.getByRole('combobox', { name: 'Risk status' }).selectOption('closed')
+  await expect(page.getByText('No matching risks')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(page.getByText('Duplicate invoice settlement')).toBeVisible()
+})
+
+test('risk creation validates and sends the scoped profile', async ({ page }) => {
+  await signIn(page)
+  let body
+  await page.route('**/api/v1/risks', async route => {
+    if (route.request().method() === 'POST') {
+      body = route.request().postDataJSON()
+      await route.fulfill({ status: 201, json: { id: 'new-risk' } })
+    } else await route.fulfill({ json: [] })
+  })
+  await page.getByRole('link', { name: 'Risk Register', exact: true }).click()
+  await page.getByRole('button', { name: 'Create risk' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Create risk' })
+  await dialog.getByLabel('Risk code').fill('RSK-NEW')
+  await dialog.getByLabel('Title').fill('Synthetic payment risk')
+  await dialog.getByLabel('Category').fill('Financial')
+  await dialog.getByLabel('Business process').fill('Payments')
+  await dialog.getByLabel('Owner ID').fill('b7433dbe-23a5-49bd-a29a-519ecf29fba8')
+  await dialog.getByLabel('Department ID').fill('164fd6b8-e6a8-459c-9a49-9feebc779f72')
+  await dialog.getByLabel('Risk policy').selectOption('e89e7c77-7559-4985-87b4-b52bfe502fd5')
+  await dialog.getByLabel('Review date').fill('2027-01-15')
+  await dialog.getByLabel('Description').fill('Synthetic duplicate settlement scenario')
+  await dialog.getByLabel('Root cause').fill('Manual handoff')
+  await dialog.getByLabel('Mitigation strategy').fill('Independent review')
+  await dialog.getByLabel('Rationale').fill('Documented for synthetic demo')
+  await dialog.getByRole('button', { name: 'Create risk' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(body.dataset_id).toBe('53649571-3048-45e7-a0ee-58eb5ae33a4f')
+  expect(body.code).toBe('RSK-NEW')
+  expect(body.appetite_limit).toBeNull()
+})
+
+test('audit engagement form validates the period and sends scoped data', async ({ page }) => {
+  await signIn(page)
+  let body
+  await page.route('**/api/v1/audits/engagements', async route => {
+    if (route.request().method() === 'POST') {
+      body = route.request().postDataJSON()
+      await route.fulfill({ status: 201, json: { id: 'engagement' } })
+    } else await route.fulfill({ json: [] })
+  })
+  await page.getByRole('link', { name: 'Audit Management', exact: true }).click()
+  await page.getByRole('button', { name: 'Create engagement' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Create audit engagement' })
+  await dialog.getByLabel('Engagement code').fill('AUD-NEW')
+  await dialog.getByLabel('Title').fill('Synthetic audit')
+  await dialog.getByLabel('Department ID').fill('164fd6b8-e6a8-459c-9a49-9feebc779f72')
+  await dialog.getByLabel('Lead auditor ID').fill('b7433dbe-23a5-49bd-a29a-519ecf29fba8')
+  await dialog.getByLabel('Period start').fill('2026-01-01')
+  await dialog.getByLabel('Period end').fill('2026-12-31')
+  await dialog.getByLabel('Business processes (comma separated)').fill('Procurement, Payments')
+  await dialog.getByLabel('Scope').fill('Synthetic invoices')
+  await dialog.getByLabel('Objectives').fill('Inspect approval evidence')
+  await dialog.getByLabel('Rationale').fill('Annual plan')
+  await dialog.getByRole('button', { name: 'Create engagement' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(body.dataset_id).toBe('53649571-3048-45e7-a0ee-58eb5ae33a4f')
+  expect(body.business_processes).toEqual(['Procurement', 'Payments'])
 })
 
 test('aggregates change with the period and export numeric columns only', async ({ page }) => {
@@ -182,3 +257,26 @@ for (const width of [1440, 390]) {
     }
   })
 }
+
+test('client reporting downloads authorized datasets and audit PDF', async ({ page }) => {
+  await signIn(page)
+  await page.route('**/api/v1/reports/exports/**', async route => {
+    await route.fulfill({ status: 200, headers: { 'content-type': 'text/csv', 'x-rows-returned': '1' }, body: 'invoice_id,currency\r\nsynthetic,USD\r\n' })
+  })
+  await page.route('**/api/v1/reports/audits/*.pdf', async route => {
+    await route.fulfill({ status: 200, headers: { 'content-type': 'application/pdf' }, body: '%PDF-1.4\n%%EOF' })
+  })
+  await page.getByRole('link', { name: 'Reports', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Client reporting downloads' })).toBeVisible()
+  await page.getByLabel('Export dataset').selectOption('transactions')
+  await page.getByLabel('Export format').selectOption('csv')
+  const csvPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download dataset' }).click()
+  const csvFile = await csvPromise
+  expect(csvFile.suggestedFilename()).toMatch(/^risklens-transactions-0\.csv$/)
+  await page.getByLabel('Audit engagement').selectOption('audit')
+  const pdfPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download audit PDF' }).click()
+  const pdfFile = await pdfPromise
+  expect(pdfFile.suggestedFilename()).toBe('risklens-audit-audit.pdf')
+})

@@ -6,7 +6,7 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import Settings
 
-SCHEMA_REVISION = "0013"
+SCHEMA_REVISION = "0014"
 
 
 class Base(DeclarativeBase):

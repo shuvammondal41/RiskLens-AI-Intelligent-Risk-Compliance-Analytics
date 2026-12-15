@@ -168,9 +168,12 @@ def users(
     offset: int = Query(0, ge=0, le=1000000),
 ) -> list[dict[str, UUID | str | bool | None]]:
     rows = session.execute(
-        select(User, Role.code).join(UserRole, UserRole.user_id == User.id)
+        select(User, Role.code)
+        .join(UserRole, UserRole.user_id == User.id)
         .join(Role, Role.id == UserRole.role_id)
-        .order_by(User.created_at, User.id).limit(limit).offset(offset)
+        .order_by(User.created_at, User.id)
+        .limit(limit)
+        .offset(offset)
     )
     return [
         {

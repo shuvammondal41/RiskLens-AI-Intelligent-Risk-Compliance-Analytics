@@ -9,6 +9,7 @@ import { apiFetch } from '@/lib/auth'
 import { getJson, sendJson } from '@/lib/api'
 import { isObject, label } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
+import { ObjectView } from '@/components/object-view'
 
 const fileSchema = z.custom<File>(value => value instanceof File && value.size > 0 && value.size <= 5 * 1024 * 1024 &&
   /\.(csv|xlsx)$/i.test(value.name), 'Choose a CSV or XLSX file up to 5 MiB.')
@@ -17,7 +18,7 @@ function JsonPanel({ title, path }: { title: string; path: `/api/v1/${string}` }
   const query = useQuery({ queryKey: ['quality', path], queryFn: ({ signal }) => getJson(path, signal) })
   return <section className="panel p-panel"><h2>{title}</h2>
     {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={query.error.message} retry={() => void query.refetch()} /> :
-      <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap text-body">{JSON.stringify(query.data, null, 2)}</pre>}</section>
+      <div className="mt-3 max-h-80 overflow-auto text-body"><ObjectView value={query.data} /></div>}</section>
 }
 
 function QualityContent({ dataset, picker }: { dataset: string; picker: ReactNode }) {
@@ -50,6 +51,7 @@ function QualityContent({ dataset, picker }: { dataset: string; picker: ReactNod
   return <>
     <PageHeader title="Data Quality">{picker}</PageHeader>
     <section className="panel p-panel"><h2>Upload and validate</h2>
+      <p className="mt-2 text-body text-muted-foreground">Earlier uploads cannot be browsed here after a reload because the backend does not expose an upload-list endpoint.</p>
       {user.permissions.includes('POST /api/v1/data-quality/uploads') ? <div className="mt-4 space-y-4 text-body">
         <label className="block">CSV or XLSX file<Input type="file" accept=".csv,.xlsx" onChange={event => setFile(event.target.files?.[0])} /></label>
         <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>Upload file</Button>

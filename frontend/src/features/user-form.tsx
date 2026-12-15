@@ -19,7 +19,7 @@ export function UserForm({ row, close }: { row?: RecordRow; close: () => void })
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
-  const [roleValue, setRole] = useState(String(row?.role ?? 'analyst'))
+  const [roleValue, setRole] = useState(String(row?.role ?? (row ? '' : 'analyst')))
   const [department, setDepartment] = useState(String(row?.department_id ?? ''))
   const [active, setActive] = useState(row?.is_active !== false)
   const save = useMutation({ mutationFn: () => {
@@ -36,6 +36,7 @@ export function UserForm({ row, close }: { row?: RecordRow; close: () => void })
       {!row && <><label className="block">Email<Input type="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
         <label className="block">Display name<Input value={name} onChange={event => setName(event.target.value)} /></label></>}
       <label className="block">Role<Select value={roleValue} onChange={event => setRole(event.target.value)}>
+        <option value="">Select role</option>
         <option value="admin">Administrator</option><option value="analyst">Risk Analyst</option><option value="auditor">Internal Auditor</option>
         <option value="viewer">Executive Viewer</option></Select></label>
       <label className="block">Department ID<Input value={department} onChange={event => setDepartment(event.target.value)} /></label>

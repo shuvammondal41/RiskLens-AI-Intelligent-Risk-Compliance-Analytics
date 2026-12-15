@@ -228,6 +228,12 @@ def access(
 @router.get("/documents/{document_id}/source")
 def source(document_id: UUID, actor: Actor = ACTOR, session: Session = SESSION) -> Any:
     doc = service.document(session, actor, document_id, draft=True)
+    roles = session.scalars(
+        select(models.Role.code)
+        .join(models.DocumentRoleAccess, models.DocumentRoleAccess.role_id == models.Role.id)
+        .where(models.DocumentRoleAccess.document_id == doc.id)
+        .order_by(models.Role.code)
+    ).all()
     return {
         "document_id": doc.id,
         "title": doc.title,
@@ -235,6 +241,7 @@ def source(document_id: UUID, actor: Actor = ACTOR, session: Session = SESSION) 
         "checksum": doc.content_checksum,
         "media_type": doc.media_type,
         "pages": doc.ingestion_metadata["pages"] if doc.ingestion_metadata else [],
+        "roles": [str(role) for role in roles],
     }
 
 

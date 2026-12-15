@@ -172,3 +172,13 @@ Available selected suite: 753 passes/five skips. Migration 0012 is additive with
 | ADR-064 | Source implementation | Treat posted invoice headers as financial transactions. Aggregate amounts by currency and exposure by distinct flagged invoice ID. Do not infer fraud loss from flagged value. |
 | ADR-065 | Source implementation | Use the latest successful control run per definition and latest assessment per risk before the selected end. Return unavailable when evidence or denominators are missing. |
 | ADR-066 | Migration authored, database unverified | Add five composite indexes in 0013. Apply on populated databases only in a reviewed maintenance window. |
+
+## Frontend workflow integration — 2026-12-16
+
+| ADR | Status | Decision and consequence |
+| --- | --- | --- |
+| ADR-067 | Source and fixture-browser verified | Keep backend domain services authoritative for decisions, scope, approval and evidence. Frontend forms use Zod for input shape and report backend errors; no client-side risk or control score calculation. |
+| ADR-068 | Source and focused checks passed | Search and filter large transaction and risk lists in bounded, scoped backend queries. Use stable ordering and one extra row to signal the next page. Transaction details require dataset scope and never include bank tokens. |
+| ADR-069 | Browser fixtures verified; live SQL open | Display missing model evaluations, missing quality records and access restrictions as unavailable states. Derive charts only from returned metrics. Keep upload bytes in memory and send bounded raw bodies to the existing APIs. |
+
+| ADR-068 | Source implemented; live PostgreSQL verification pending | Client reports are generated from ready scoped engagement records. PDF financial population counts posted invoice headers once per currency; exposure estimates stay separate. CSV/XLSX extracts use explicit column allowlists, 10,000-row deterministic batches, spreadsheet-cell escaping, and audited role-gated release. Five additive SQL views expose stable BI grains but require restricted reporting credentials and dataset/department filters. The synthetic sample is explicitly separate from production DB reports. |

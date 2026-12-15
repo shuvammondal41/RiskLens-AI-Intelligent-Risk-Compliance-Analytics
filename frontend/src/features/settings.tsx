@@ -32,6 +32,7 @@ export default function Settings() {
     <section className="panel max-w-3xl p-panel">
       <h2>Account access</h2>
       <p className="mt-1 text-body text-muted-foreground">{roleNames[user.role]} · {user.department_name ?? (user.department_id ? 'Assigned department' : 'Organization-wide')}</p>
+      <p className="mt-2 text-body text-muted-foreground">These pages reflect your current backend grants. Role policy editing is unavailable here; administrators can change a user’s assigned role on the Users page.</p>
       <ul className="mt-5 grid gap-3 text-body sm:grid-cols-2">{navigationFor(user).map(item =>
         <li key={item.path} className="flex items-center gap-2"><Check aria-hidden className="size-4 text-success" />{item.title}</li>)}</ul>
     </section>

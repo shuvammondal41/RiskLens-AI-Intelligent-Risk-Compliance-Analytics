@@ -93,11 +93,14 @@ export const catalog: Record<CatalogPage, Catalog> = {
 
 export const pageSize = 25
 
-export function listPath(def: Catalog, dataset: string | undefined, offset: number, today: string, limit = pageSize + 1) {
+export function listPath(def: Catalog, dataset: string | undefined, offset: number, today: string, limit = pageSize + 1,
+  search?: string, status?: string) {
   if (def.dataset && !dataset) throw new Error('Select a dataset before loading records.')
   return queryPath(def.path, {
     ...(def.dataset && dataset ? { dataset_id: dataset } : {}),
     ...(def.path === '/api/v1/audits/remediation' ? { as_of: today } : {}),
+    ...(def.path === '/api/v1/risks' && search ? { search } : {}),
+    ...(def.path === '/api/v1/risks' && status ? { status } : {}),
     ...(def.local ? {} : { limit, offset }),
   })
 }

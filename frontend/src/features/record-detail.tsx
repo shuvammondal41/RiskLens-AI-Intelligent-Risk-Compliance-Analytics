@@ -3,15 +3,17 @@ import { Drawer } from '@/components/ui/overlay'
 import { ErrorState, LoadingState } from '@/components/ui/states'
 import { getJson } from '@/lib/api'
 import type { CatalogPage, RecordRow } from '@/lib/catalog-data'
-import { isObject, label, type ApiPath } from '@/lib/data'
+import { isObject, type ApiPath } from '@/lib/data'
 import { RiskForm } from '@/features/risk-form'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { useWorkspace } from '@/lib/workspace'
-import { DocumentIndex } from '@/features/document-actions'
+import { DocumentAccess, DocumentIndex } from '@/features/document-actions'
 import { ModelActions } from '@/features/model-actions'
 import { RiskAssessment } from '@/features/risk-assessment'
 import { RiskAction } from '@/features/risk-action'
+import { MetricChart } from '@/components/metric-chart'
+import { ObjectView } from '@/components/object-view'
 
 type Section = [string, ApiPath]
 function paths(page: CatalogPage, id: string): Section[] {
@@ -25,21 +27,14 @@ function paths(page: CatalogPage, id: string): Section[] {
   }
 }
 
-function Value({ value }: { value: unknown }) {
-  if (value == null || value === '') return <span className="text-muted-foreground">Unavailable</span>
-  if (Array.isArray(value)) return value.length ? <ul className="space-y-2">{value.map((item, i) =>
-    <li key={i} className="rounded-md border p-2"><Value value={item} /></li>)}</ul> : <span className="text-muted-foreground">No records</span>
-  if (isObject(value)) return <dl className="space-y-2">{Object.entries(value).map(([key, item]) =>
-    <div key={key} className="grid gap-1 border-b pb-2"><dt className="text-caption text-muted-foreground">{label(key)}</dt>
-      <dd className="wrap-anywhere"><Value value={item} /></dd></div>)}</dl>
-  return <span>{typeof value === 'boolean' ? value ? 'Yes' : 'No' : String(value)}</span>
-}
-
 function DetailSection({ title, path }: { title: string; path: ApiPath }) {
   const query = useQuery({ queryKey: ['record-detail', path], queryFn: ({ signal }) => getJson(path, signal) })
   return <section className="space-y-3 border-t pt-4"><h3 className="font-semibold">{title}</h3>
     {query.isPending ? <LoadingState /> : query.isError ? <ErrorState message={query.error.message} retry={() => void query.refetch()} /> :
-      <div className="text-body"><Value value={query.data} /></div>}
+      <div className="text-body">{(title === 'Evaluations' || title === 'Drift') && isObject(query.data) && Array.isArray(query.data.items) ?
+        query.data.items.length ? query.data.items.map((item, index) => <div key={index} className="mb-4">
+          <MetricChart metrics={isObject(item) ? item.metrics : undefined} title={title} /></div>) :
+          <p className="text-muted-foreground">No {title.toLowerCase()} recorded.</p> : <ObjectView value={query.data} />}</div>}
   </section>
 }
 
@@ -54,6 +49,7 @@ export function RecordDetail({ page, row, dataset, close }: { page: CatalogPage;
     <div className="space-y-4">{page === '/risks' && dataset && user.permissions.includes('PUT /api/v1/risks/{risk_id}') &&
       <Button onClick={() => setEditing(true)}>Edit risk</Button>}
       {page === '/documents' && <DocumentIndex id={id} status={String(row.status)} />}
+      {page === '/documents' && <DocumentAccess id={id} />}
       {page === '/ai-governance' && <ModelActions id={id} />}
       {page === '/risks' && user.permissions.includes('POST /api/v1/risks/{risk_id}/assessments') &&
         (risk.isPending ? <LoadingState /> : risk.isError ? <ErrorState message={risk.error.message} /> :

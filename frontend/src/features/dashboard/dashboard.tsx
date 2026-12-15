@@ -13,6 +13,7 @@ import { useWorkspace } from '@/lib/workspace'
 import { RegisterPreview } from '../register'
 import { csvReport, matrix, timeline, trendPath, type Timeline } from './analytics'
 import { Heatmap, MonthlyTable, TrendChart } from './charts'
+import { ReportDownloads } from './downloads'
 
 const titles = { '/': 'Executive Dashboard', '/reports': 'Reports', '/heatmap': 'Risk Heatmap' }
 type Page = keyof typeof titles
@@ -87,7 +88,7 @@ function Analytics({ dataset, picker, page }: { dataset: Dataset; picker: ReactN
         <KpiCard title="Unscored or stale" icon={Timer} tone="amber" values={months.map(m => m.unscored_or_stale)} lowerIsBetter />
         <KpiCard title="Assessed risks" icon={ClipboardCheck} tone="green" values={months.map(m => m.scored)} />
       </div>)}
-    {page === '/reports' && <p className="text-muted-foreground">Monthly counts of nonclosed risks. The last month ends at the reporting time shown above. The CSV contains aggregate counts only.</p>}
+    {page === '/reports' && <><p className="text-muted-foreground">Monthly counts of nonclosed risks. The last month ends at the reporting time shown above.</p><ReportDownloads datasetId={dataset.id} /></>}
     <div className={page === '/' ? 'grid gap-gutter md:grid-cols-[minmax(0,1.55fr)_minmax(310px,1fr)]' : 'max-w-5xl'}>
       {page !== '/heatmap' && (trends.isError ? trendError : trends.isPending ? <LoadingState label="Loading risk trends" /> :
         months.length ? <TrendChart months={months} /> : empty)}
