@@ -18,9 +18,13 @@ from app.modules.findings.models import (
     ManagementResponse,
     RemediationAction,
 )
-from app.modules.findings.workflow.service import visible_engagements
+from app.modules.findings.workflow.service import (
+    visible_engagements,
+    visible_findings,
+    visible_tasks,
+)
 from app.modules.governance.models import IngestionUpload, QualityValidationRun
-from app.modules.intelligence.models import ModelEvaluation
+from app.modules.intelligence.models import ModelEvaluation, ModelVersion
 from app.modules.model_governance.models import ModelGovernance
 from app.modules.p2p.models import Invoice
 from app.modules.risk.controls.access import Actor
@@ -193,11 +197,6 @@ def extract(
         ]
         order = (RiskRegister.code, RiskRegister.id)
     elif kind in {"audit_findings", "remediation_actions"}:
-        engagements = (
-            visible_engagements(actor)
-            .where(AuditEngagement.dataset_id == dataset_id)
-            .with_only_columns(AuditEngagement.id)
-        )
         if kind == "audit_findings":
             query = select(
                 AuditFinding.id,
@@ -209,7 +208,8 @@ def extract(
                 AuditFinding.exposure_currency,
                 AuditFinding.due_date,
             ).where(
-                AuditFinding.dataset_id == dataset_id, AuditFinding.engagement_id.in_(engagements)
+                AuditFinding.dataset_id == dataset_id,
+                AuditFinding.id.in_(visible_findings(actor).with_only_columns(AuditFinding.id)),
             )
             columns = [
                 "finding_id",
@@ -224,7 +224,8 @@ def extract(
             order = (AuditFinding.due_date, AuditFinding.id)
         else:
             query = (
-                select(
+                visible_tasks(actor)
+                .with_only_columns(
                     RemediationAction.id,
                     RemediationAction.finding_id,
                     RemediationAction.assigned_to_id,
@@ -233,11 +234,7 @@ def extract(
                     RemediationAction.status,
                     RemediationAction.verified_at,
                 )
-                .join(AuditFinding, AuditFinding.id == RemediationAction.finding_id)
-                .where(
-                    RemediationAction.dataset_id == dataset_id,
-                    AuditFinding.engagement_id.in_(engagements),
-                )
+                .where(RemediationAction.dataset_id == dataset_id)
             )
             columns = [
                 "action_id",
@@ -266,7 +263,12 @@ def extract(
             .where(ModelEvaluation.dataset_id == dataset_id)
         )
         if dep:
-            query = query.where(ModelGovernance.department_id == dep)
+            query = query.join(
+                ModelVersion, ModelVersion.id == ModelEvaluation.model_version_id
+            ).where(
+                ModelGovernance.department_id == dep,
+                ModelVersion.feature_schema["department_ids"] == [str(dep)],
+            )
         columns = [
             "evaluation_id",
             "model_version_id",
@@ -333,7 +335,7 @@ def report_sections(
         raise HTTPException(404, "Engagement unavailable")
     assert_dataset(session, engagement.dataset_id)
     findings = session.scalars(
-        select(AuditFinding)
+        visible_findings(actor)
         .where(
             AuditFinding.dataset_id == engagement.dataset_id,
             AuditFinding.engagement_id == engagement.id,
@@ -343,6 +345,8 @@ def report_sections(
     ).all()
     if len(findings) > 1000:
         raise HTTPException(413, "Report exceeds 1000 findings")
+    if actor.role == "analyst" and not findings:
+        raise HTTPException(404, "Engagement unavailable")
     finding_ids = [row.id for row in findings]
     responses = (
         session.scalars(
@@ -352,34 +356,44 @@ def report_sections(
                 ManagementResponse.finding_id.in_(finding_ids),
             )
             .order_by(ManagementResponse.responded_at, ManagementResponse.id)
+            .limit(MAX_ROWS + 1)
         ).all()
         if finding_ids
         else []
     )
     actions = (
         session.scalars(
-            select(RemediationAction)
+            visible_tasks(actor)
             .where(
                 RemediationAction.dataset_id == engagement.dataset_id,
                 RemediationAction.finding_id.in_(finding_ids),
             )
             .order_by(RemediationAction.due_date, RemediationAction.id)
+            .limit(MAX_ROWS + 1)
         ).all()
         if finding_ids
         else []
     )
     evidence = (
-        session.scalars(
-            select(EvidenceRecord)
+        session.execute(
+            select(
+                EvidenceRecord.finding_id,
+                EvidenceRecord.title,
+                EvidenceRecord.id,
+                EvidenceRecord.checksum,
+            )
             .where(
                 EvidenceRecord.dataset_id == engagement.dataset_id,
                 EvidenceRecord.finding_id.in_(finding_ids),
             )
             .order_by(EvidenceRecord.id)
+            .limit(MAX_ROWS + 1)
         ).all()
         if finding_ids
         else []
     )
+    if max(len(responses), len(evidence), len(actions)) > MAX_ROWS:
+        raise HTTPException(413, "Too many related records for one report")
     by_response: dict[UUID, list[str]] = defaultdict(list)
     by_action: dict[UUID, list[str]] = defaultdict(list)
     by_evidence: dict[UUID, list[str]] = defaultdict(list)
@@ -452,6 +466,11 @@ def report_sections(
         )
         or "No control execution runs recorded in the engagement period"
     )
+    if actor.role == "analyst":
+        summary = (
+            "Limited scope. Only owned or assigned findings and permitted actions appear. "
+            + summary
+        )
     sections = [
         ("Executive summary", summary),
         (

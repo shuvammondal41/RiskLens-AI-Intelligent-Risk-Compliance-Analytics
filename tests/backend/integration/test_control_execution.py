@@ -129,3 +129,63 @@ def test_queue_deduplicates_and_publishes_atomic_results(disposable_database):  
         runtime.dispose()
     migrate(engine, "0004", downgrade=True)
     migrate(engine, "head")
+
+
+@pytest.mark.skipif(
+    os.getenv("RUN_GENERATOR_DB_TESTS") != "1", reason="Generated dataset loading opt-in required"
+)
+def test_all_rules_survive_ingestion_and_publication(disposable_database, monkeypatch, tmp_path):  # noqa: F811
+    """Compare generated facts with their persisted equivalents across the entire queue."""
+    from uuid import UUID
+
+    from app.modules.risk.controls.engine import Snapshot, execute
+    from app.modules.risk.controls.registry import REGISTRY
+    from data_generation.config import Config
+    from data_generation.database import load
+    from data_generation.engine import generate
+    from data_generation.output import write_dataset
+
+    migrate(disposable_database, "head")
+    name = disposable_database.url.database
+    assert name.startswith("risklens_test_")
+    monkeypatch.setenv("DB_NAME", name)
+    settings = Settings()
+    assert settings.database_url().database == name
+    config = Config(transactions=160, employees=12, vendors=32, departments=2, anomaly_rate=0.5)
+    data = generate(config)
+    load(data, write_dataset(data, tmp_path / "snapshot", "csv"), batch_size=75)
+    scope = Scope(config.start, config.end, datetime(2025, 12, 31, 23, 59, tzinfo=UTC))
+    codes = sorted(REGISTRY)
+    assert codes == [f"RC-{i:03}" for i in range(1, 21)]
+    source = execute(Snapshot(data.tables, scope), codes)
+    engine = create_engine(settings.database_url())
+    factory = sessionmaker(engine, expire_on_commit=False)
+    try:
+        with factory.begin() as session:
+            user = models.User(
+                email="qa@example.invalid", display_name="QA", password_hash="invalid"
+            )
+            session.add(user)
+            session.flush()
+            role = session.scalar(select(models.Role.id).where(models.Role.code == "admin"))
+            session.add(models.UserRole(user_id=user.id, role_id=role))
+        with factory() as session:
+            runs = enqueue(session, Actor(user.id, "admin", None), UUID(data.id), scope, codes, {})
+        published = [worker_once(factory) for _ in codes]
+        assert {r["run_id"] for r in published if r["status"] == "succeeded"} == set(runs)
+        assert worker_once(factory) is None
+        with factory() as session:
+            for expected, rid in zip(source, runs, strict=True):
+                summary = session.get(models.ControlExecutionRun, UUID(rid)).summary
+                assert summary["records_processed"] == expected.records_processed, expected.code
+                assert summary["exception_count"] == len(expected.exceptions), expected.code
+                assert len(summary["not_evaluated"]) == len(expected.not_evaluated), expected.code
+                actual = session.scalars(
+                    select(models.ControlViolation.result_key).where(
+                        models.ControlViolation.run_id == UUID(rid)
+                    )
+                ).all()
+                keys = {e["result_key"] for e in expected.exceptions}
+                assert len(actual) == len(keys) and set(actual) == keys, expected.code
+    finally:
+        engine.dispose()

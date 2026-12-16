@@ -86,24 +86,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=400,
                 headers=security_headers(config.environment, request.url.path),
             )
-        if (
-            request.url.path.startswith(
-                ("/api/v1/auth/", "/api/v1/users", "/api/v1/model-governance/")
+        path = request.url.path
+        # Binary routes enforce their own streaming byte and time budgets.
+        binary = request.method == "POST" and (
+            path in {"/api/v1/copilot/documents", "/api/v1/data-quality/uploads"}
+            or (path.startswith("/api/v1/audits/findings/") and path.endswith("/evidence"))
+        )
+        if request.method in {"POST", "PUT"} and not binary:
+            small = path.startswith(
+                ("/api/v1/auth/", "/api/v1/users", "/api/v1/model-governance/", "/api/v1/copilot/")
             )
-            or (
-                request.url.path.startswith("/api/v1/copilot/")
-                and request.url.path != "/api/v1/copilot/documents"
-            )
-        ) and request.method in {
-            "POST",
-            "PUT",
-        }:
+            body_limit = 16384 if small else 256 * 1024
             # Bound before JSON parsing, including chunked requests with no Content-Length.
             payload = bytearray()
             try:
                 async with asyncio.timeout(10):
                     async for chunk in request.stream():
-                        if len(payload) + len(chunk) > 16384:
+                        if len(payload) + len(chunk) > body_limit:
                             from fastapi.responses import JSONResponse
 
                             return JSONResponse(

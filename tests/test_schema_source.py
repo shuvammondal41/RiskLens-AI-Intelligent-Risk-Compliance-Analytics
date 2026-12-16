@@ -7,13 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def migration_ddl(filename="0002_enterprise_schema.py") -> tuple[str, ...]:
+def migration_ddl(filename="0002_enterprise_schema.py", variable="DDL") -> tuple[str, ...]:
     tree = ast.parse((ROOT / "backend/alembic/versions" / filename).read_text())
     assignment = next(
         node
         for node in tree.body
         if isinstance(node, ast.Assign)
-        and any(isinstance(target, ast.Name) and target.id == "DDL" for target in node.targets)
+        and any(isinstance(target, ast.Name) and target.id == variable for target in node.targets)
     )
     return ast.literal_eval(assignment.value)
 
@@ -75,7 +75,9 @@ def test_source_schema_inventory() -> None:
     assert set(created) == set(tables) and len(created) == len(tables) == 62
     assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 173
     assert source_relationship_count == 173
-    assert sum(sql.startswith("CREATE INDEX ") for sql in ddl) == source_index_count == 187
+    dashboard = migration_ddl("0013_dashboard_indexes.py", "INDEXES")
+    indexes = sum(sql.startswith("CREATE INDEX ") for sql in ddl)
+    assert indexes + len(dashboard) == source_index_count == 192
     seen = set()
     for sql in ddl:
         if not sql.startswith("CREATE TABLE "):
@@ -114,4 +116,4 @@ def test_source_schema_inventory() -> None:
 
 if __name__ == "__main__":
     test_source_schema_inventory()
-    print("Source inventory passed: 52 tables, 156 FKs, 168 explicit indexes; not a DB test.")
+    print("Source inventory passed: 62 tables, 173 FKs, 192 explicit indexes; not a DB test.")

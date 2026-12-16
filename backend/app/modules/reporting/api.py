@@ -2,18 +2,18 @@
 """Scoped navigation and list projections. No source payloads, bank data or log metadata."""
 
 from datetime import date, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import Select, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.core.database import get_session
 from app.core.enums import AccessRole, AuditOutcome, DatasetStatus
-from app.modules.findings.models import AuditEngagement, AuditFinding, RemediationAction
+from app.modules.findings.models import AuditFinding, RemediationAction
 from app.modules.findings.workflow.domain import overdue
-from app.modules.findings.workflow.service import visible_engagements
+from app.modules.findings.workflow.service import visible_tasks
 from app.modules.intelligence.models import AnomalyScoringRun
 from app.modules.p2p.models import (
     ApprovalRecord,
@@ -25,10 +25,11 @@ from app.modules.p2p.models import (
 )
 from app.modules.reporting.downloads import extract, report_sections
 from app.modules.reporting.executive import executive as executive_report
+from app.modules.reporting.executive import visible_datasets
 from app.modules.reporting.files import csv_bytes, pdf_bytes, xlsx_bytes
 from app.modules.risk.controls.access import Actor, principal
 from app.modules.risk.erm.reports import trend_report
-from app.modules.risk.models import ControlViolation, RiskRegister
+from app.modules.risk.models import ControlExecutionRun, ControlViolation
 from app.modules.system.models import AuditLog, DatasetGenerationRun
 
 router = APIRouter(prefix="/api/v1", tags=["workspace reports"])
@@ -48,33 +49,6 @@ def executive_dashboard(
     session: Session = SESSION,
 ) -> dict[str, Any]:
     return executive_report(session, actor, dataset_id, start, end, department_id)
-
-
-def visible_datasets(actor: Actor) -> Select[tuple[UUID, str, int]]:
-    run = DatasetGenerationRun
-    query = select(run.id, run.name, run.version).where(run.status == DatasetStatus.READY)
-    if actor.department_id:
-        visible = [
-            select(RiskRegister.id)
-            .where(
-                RiskRegister.dataset_id == run.id,
-                RiskRegister.department_id == actor.department_id,
-            )
-            .exists()
-        ]
-        if actor.role != "viewer":
-            visible.extend(
-                [
-                    select(Invoice.id)
-                    .where(
-                        Invoice.dataset_id == run.id, Invoice.department_id == actor.department_id
-                    )
-                    .exists(),
-                    visible_engagements(actor).where(AuditEngagement.dataset_id == run.id).exists(),
-                ]
-            )
-        query = query.where(or_(*visible))
-    return query
 
 
 @router.get("/reports/datasets")
@@ -150,7 +124,10 @@ def transactions(
         query = query.where(Invoice.department_id == actor.department_id)
     if search:
         query = query.where(
-            or_(Invoice.invoice_number.ilike(f"%{search}%"), Vendor.name.ilike(f"%{search}%"))
+            or_(
+                Invoice.invoice_number.icontains(search, autoescape=True),
+                Vendor.name.icontains(search, autoescape=True),
+            )
         )
     if status:
         query = query.where(Invoice.status == status)
@@ -193,6 +170,11 @@ def transaction_detail(
     po = (
         session.get(PurchaseOrder, invoice.purchase_order_id) if invoice.purchase_order_id else None
     )
+    if po and (
+        po.dataset_id != dataset_id
+        or (actor.department_id and po.department_id != actor.department_id)
+    ):
+        po = None
     approvals = session.scalars(
         select(ApprovalRecord)
         .where(
@@ -201,23 +183,46 @@ def transaction_detail(
                 ApprovalRecord.invoice_id == invoice_id,
                 ApprovalRecord.purchase_order_id == invoice.purchase_order_id,
             )
-            if invoice.purchase_order_id
+            if po
             else ApprovalRecord.invoice_id == invoice_id,
         )
         .order_by(ApprovalRecord.decided_at, ApprovalRecord.id)
         .limit(100)
     ).all()
+    other = aliased(PaymentAllocation)
+    linked = aliased(Invoice)
+    mixed_scope = (
+        select(other.id)
+        .join(linked, linked.id == other.invoice_id)
+        .where(other.payment_id == Payment.id, linked.department_id != actor.department_id)
+        .exists()
+    )
     allocations = session.execute(
         select(PaymentAllocation, Payment)
         .join(Payment, PaymentAllocation.payment_id == Payment.id)
         .where(
-            PaymentAllocation.dataset_id == dataset_id, PaymentAllocation.invoice_id == invoice_id
+            PaymentAllocation.dataset_id == dataset_id,
+            PaymentAllocation.invoice_id == invoice_id,
+            *([~mixed_scope] if actor.department_id else []),
         )
+        .order_by(PaymentAllocation.id)
         .limit(100)
     ).all()
     flags = session.scalars(
         select(ControlViolation)
-        .where(ControlViolation.dataset_id == dataset_id, ControlViolation.invoice_id == invoice_id)
+        .join(ControlViolation.run)
+        .where(
+            ControlViolation.dataset_id == dataset_id,
+            ControlViolation.invoice_id == invoice_id,
+            *(
+                [
+                    ControlExecutionRun.parameters["scope"]["department_id"].as_string()
+                    == str(actor.department_id)
+                ]
+                if actor.department_id
+                else []
+            ),
+        )
         .order_by(ControlViolation.id)
         .limit(100)
     ).all()
@@ -283,17 +288,10 @@ def remediation(
 ) -> list[dict[str, Any]]:
     task = RemediationAction
     query = (
-        select(task, AuditFinding.title, AuditFinding.severity)
-        .join(task.finding)
-        .where(
-            task.dataset_id.in_(ready(dataset_id)),
-            AuditFinding.engagement_id.in_(
-                visible_engagements(actor).with_only_columns(AuditEngagement.id)
-            ),
-        )
+        visible_tasks(actor)
+        .add_columns(AuditFinding.title, AuditFinding.severity)
+        .where(task.dataset_id.in_(ready(dataset_id)))
     )
-    if actor.role == "analyst":
-        query = query.where((task.assigned_to_id == actor.id) | (AuditFinding.owner_id == actor.id))
     rows = session.execute(query.order_by(task.due_date, task.id).offset(offset).limit(limit))
     return [
         {
@@ -359,16 +357,25 @@ def record_release(
 @router.get("/reports/exports/{kind}.{format}")
 def export_dataset(
     request: Request,
-    kind: str,
-    format: str,
+    kind: Literal[
+        "transactions",
+        "risks",
+        "control_results",
+        "control_violations",
+        "audit_findings",
+        "remediation_actions",
+        "data_quality",
+        "model_evaluations",
+    ],
+    format: Literal["csv", "xlsx"],
     dataset_id: UUID,
     offset: int = Query(0, ge=0, le=10_000_000),
     actor: Actor = PRINCIPAL,
     session: Session = SESSION,
 ) -> Response:
-    if format not in {"csv", "xlsx"}:
-        raise HTTPException(404, "Export format unavailable")
     try:
+        if not session.scalar(visible_datasets(actor).where(DatasetGenerationRun.id == dataset_id)):
+            raise HTTPException(404, "Dataset unavailable")
         columns, rows = extract(session, actor, dataset_id, kind, offset)
     except HTTPException as error:
         record_release(
@@ -377,7 +384,7 @@ def export_dataset(
             actor,
             f"reports.export.{kind}",
             dataset_id,
-            dataset_id,
+            None,
             AuditOutcome.DENIED if error.status_code in (403, 404) else AuditOutcome.FAILURE,
         )
         raise

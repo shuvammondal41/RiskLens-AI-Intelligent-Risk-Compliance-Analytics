@@ -172,7 +172,7 @@ def test_real_faker_provider_reproducibility(small_config: Config) -> None:
     os.getenv("RUN_GENERATOR_BENCHMARK") != "1",
     reason="Opt-in 100k scale/export test with stubbed display names",
 )
-def test_default_scale_with_controlled_names(names_stub) -> None:
+def test_default_scale_with_controlled_names(names_stub, tmp_path) -> None:
     config = Config()
     start = perf_counter()
     data = generate(config)
@@ -183,7 +183,7 @@ def test_default_scale_with_controlled_names(names_stub) -> None:
     assert report["valid"], report["errors"]
     assert report["invoice_headers"] == 100_000
     assert set(report["injection_case_counts"]) == set(SCENARIOS)
-    output = Path("data/processed") / f"controlled-names-{data.id}"
+    output = tmp_path / f"controlled-names-{data.id}"
     start = perf_counter()
     export = write_dataset(data, output, "csv")
     export_seconds = perf_counter() - start
@@ -210,7 +210,7 @@ def test_default_scale_with_controlled_names(names_stub) -> None:
     write_json(output / "metadata.json", metadata)
     write_json(output / "validation_report.json", report)
     (output / ".incomplete").unlink()
-    artifact = Path("reports/generated")
+    artifact = tmp_path / "artifacts"
     artifact.mkdir(parents=True, exist_ok=True)
     write_json(
         artifact / "generator-controlled-benchmark.json",

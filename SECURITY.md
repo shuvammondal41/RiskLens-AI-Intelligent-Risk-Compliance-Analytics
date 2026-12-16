@@ -1,6 +1,6 @@
 # Security requirements and threat model
 
-RiskLens AI is a single-organization synthetic portfolio demonstration. Authentication and authorization **source is implemented**, with offline security checks and frontend tests executed. PostgreSQL migrations, real authenticated HTTP, concurrent rotation, runtime grants and deployment behavior remain unverified. This is not a production security certification. Retained results and exact limitations: [security verification](docs/verification-security.md).
+RiskLens AI is a single-organization synthetic portfolio demonstration. Authentication and authorization **source is implemented**, with offline security checks and frontend tests executed. The [current review](SECURITY_REVIEW.md) covers disposable PostgreSQL migrations, selected grants, authenticated HTTP and browser sessions. Concurrent rotation and deployment behavior still require verification. This is not a production security certification. Retained results and exact limitations: [security verification](docs/verification-security.md).
 
 ## Permission matrix
 
@@ -20,13 +20,14 @@ Role codes remain `admin`, `analyst`, `auditor`, `viewer`; display names are Adm
 | Upload finding evidence | No | Authorized control/task owner | Assigned auditor | No |
 | View risk heatmap and risk trends | Organization scope | Own department | Own department | Own department, aggregate reports only |
 | Discover ready report datasets | All ready | Departmental risks, invoices or visible engagements | Departmental risks, invoices or assigned engagements | Departmental risks only |
+| Export CSV/XLSX and audit PDFs | Organization | Own department, owned or assigned findings and authorized tasks | Own department, assigned engagements for audit data | No |
 | Export monthly aggregate risk CSV | Organization scope | Own department | Own department | No |
 | Read security and workflow log summaries | Yes, metadata excluded | No | No | No |
 | Research permitted policies and browse model inventory | Yes | Scoped | Scoped | No |
 | Approve a model version | No | No | Independent review only | No |
 | Read own identity; rotate session; logout | Yes | Yes | Yes | Yes |
 
-The matrix describes API policy in source. Individual services apply narrower object, assignment and independent-review rules. Administrators cannot bypass independent finding or risk decisions. Executive Viewers have no access to raw risks, findings, ingestion rows, evidence, control results or report exports. The current export covers aggregate monthly risk counts only. Evidence packs and KRIs remain open work.
+The matrix describes API policy in source. Individual services apply narrower object, assignment and independent-review rules. Administrators cannot bypass independent finding or risk decisions. Executive Viewers have no access to raw risks, findings, ingestion rows, evidence, control results or report exports. The export endpoints cover monthly risk counts, eight detailed CSV/XLSX extracts and engagement PDFs. Evidence packs and KRIs remain open work.
 
 ## Application shell boundary
 

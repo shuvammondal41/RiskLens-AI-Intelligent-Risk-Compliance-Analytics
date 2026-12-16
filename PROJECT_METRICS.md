@@ -1,23 +1,23 @@
 # Verified metrics ledger
 
-Updated 2026-12-15. See the dated entries for scope, evidence and limitations. Test fixtures provide no production business metrics.
+Updated 2026-12-17. See the dated entries for scope, evidence and limitations. Test fixtures provide no production business metrics.
 
 | Metric | Development target | Verified result | Counting rule and required evidence |
 | --- | ---: | --- | --- |
-| Synthetic transactions | 100,000 | 100,000 generated/exported invoice headers with controlled test names; SQL acceptance not measured | COUNT of accepted posted invoice headers in one ready benchmark dataset; SQL, dataset ID, manifest and checksum; exclude lines, rejected rows, payments and duplicate imports |
-| Automated controls | 20 | 20 RC definitions executed offline; PostgreSQL/API acceptance pending | Distinct implemented RC-001–RC-020 with versioned definitions, positive/negative/boundary tests and completed run evidence |
+| Synthetic transactions | 100,000 | 100,000 posted headers ingested and reconciled against dashboard and PDF, see scale run below | COUNT of accepted posted invoice headers in one ready benchmark dataset; SQL, dataset ID, manifest and checksum; exclude lines, rejected rows, payments and duplicate imports |
+| Automated controls | 20 | 20 rules published and reconciled on 160 invoices via PostgreSQL worker. RC-003 reconciled on 100,000 invoices. Full-volume suite open | Distinct implemented RC-001–RC-020 with versioned definitions, positive/negative/boundary tests and completed run evidence |
 | KRIs | 15 | Not measured | Distinct implemented K01–K15 computed from persisted facts with reconciled numerator/denominator and no-data tests |
 | Meaningful business endpoints | At least 25 | Not measured | Unique implemented HTTP method + canonical path in business OpenAPI inventory with authorization/contract tests; exclude health/readiness/docs, aliases, OPTIONS and generated framework routes |
-| Roles | 4 | Not measured | Admin/analyst/auditor/viewer have enforced distinct permissions and passing access-matrix tests; role names in a file are insufficient |
-| Automated tests | At least 50 | 901 non-integration Python tests, 66 Vitest tests and 15 browser journeys passed | [Frontend workflow verification](docs/verification-frontend-workflows.md) documents skips, environment and scope. |
+| Roles | 4 | Four roles exercised in signed-session and permission tests | Admin/analyst/auditor/viewer have enforced distinct permissions and passing access-matrix tests; role names in a file are insufficient |
+| Automated tests | At least 50 | 1,069 / 1,069 passed, 0 failures or skips | [Test report](TEST_REPORT.md) covers 974 Pytest, 74 Vitest and 21 Playwright cases. |
 | RAG evaluation questions | 30 | Not measured | Unique reviewed question IDs, expected sources/abstentions/denials, corpus versions and retained evaluation run; tests alone do not establish answer quality |
-| API p95 response time | Proposed at most 1 s | Not measured | NF07 benchmark scope, hardware, concurrency, sample count, latency distribution and errors |
+| API p95 response time | Proposed at most 1 s | 100,000 posted invoices, single in-process client. Transactions 167.790 ms, dashboard 138.020 ms. Concurrent NF07 remains open | NF07 benchmark scope, hardware, concurrency, sample count, latency distribution and errors |
 | Full control run wall time | Proposed at most 5 min | 40.397939500 s offline detection; DB/complete-coverage NF08 gate open | NF08 fixed dataset, hardware, complete coverage and peak memory |
 | Model precision/recall, PR-AUC, precision at review capacity | No result target yet | Baseline only: precision 0.122967, recall 0.348703, AP 0.152137; candidates/capacity unmeasured | Frozen holdout, baseline comparison, split manifest, labels, threshold/capacity, slices, MLflow run and artifact hash |
 | RAG support, retrieval relevance and abstention quality | Thresholds set before phase 5 evaluation | Not measured | Reviewer rubric, accessible evidence, provider/prompt/embedding versions and per-question outcomes; all must-deny cases must pass |
-| Security, accessibility, coverage, provider cost and recovery | Report evidence; no achieved claim | Not measured | Exact scan/review/measurement method, limitations and artifacts; no assertion of complete security or conformance |
-| Application table definitions | Schema scope | 52 in source | AST model table names match frozen 0002 + 0005 + 0006 + 0007 + 0008 + 0009 CREATE TABLE inventory; excludes Alembic ledger; installed DB count not measured |
-| FK relationships / explicit indexes | Schema scope | 156 / 168 in source | FK constraints count once per composite; indexes exclude implicit PK/unique indexes. Source check, not live introspection |
+| Security, accessibility, coverage, provider cost and recovery | Report evidence; no achieved claim | [Local security review](SECURITY_REVIEW.md) and desktop axe check. Coverage, cost and recovery unmeasured | Exact scan/review/measurement method, limitations and artifacts; no assertion of complete security or conformance |
+| Application table definitions | Schema scope | 62 tables at 0015 | ORM inventory and disposable PostgreSQL comparison exclude Alembic ledger and five views |
+| FK relationships / explicit indexes | Schema scope | 173 / 192 verified | FK constraints count once per composite; indexes exclude implicit PK/unique indexes. Source inventory and PostgreSQL introspection |
 
 ## Recording a measurement
 
@@ -215,3 +215,39 @@ Drift-run environment: Python 3.12.13 / cached NumPy 2.5.4 (declared project Num
 Fifteen KPI definitions and a scoped API are implemented in source. **897 non-integration Python tests passed, four skipped and 33 integration tests were deselected** (`.venv/bin/python -m pytest -m 'not integration' -q`); **65 Vitest tests passed**; **11 Playwright Chrome browser journeys passed** against a fixture-backed API. ESLint, the TypeScript/Vite production build, Ruff and mypy (76 source files in the fuller Python environment) passed. The repository `.venv` mypy invocation could not resolve optional XGBoost and MLflow imports; this is an environment difference, not a dashboard type failure. Actual dashboard API latency, 100,000-invoice response time, PostgreSQL migration application and SQL reconciliation are **Not measured** because Docker and psql were unavailable locally. Fixture browser timings are not API response times.
 
 Reporting verification (2026-12-16): 327 backend/security tests passed and 33 PostgreSQL/optional integration tests skipped in the retained suite run; focused reporting tests reached 10 passed after the last additions. Frontend build/lint passed, Vitest 66 passed, 16 Playwright Chrome journeys passed together, including the new download journey. Source and command context: [docs/verification-reporting.md](docs/verification-reporting.md). No live PostgreSQL report latency or native Power BI artifact measured.
+
+## Independent local review, 2026-12-17
+
+Base f73485d plus the [working tree manifest and measured counts](docs/qa-results.json). Codex performed the local engineering review. The [test report](TEST_REPORT.md) records earlier failures, corrections, commands and environment. The final 974 Pytest cases (47 integration), 74 Vitest cases and 21 Playwright journeys (18 fixture, three live) passed. No failed or skipped cases. Two Python warnings. Build, lint and strict mypy passed. The [security review](SECURITY_REVIEW.md) records dependency fixes, zero known advisories in scanned inventories and nine low Bandit findings.
+
+[Benchmark configuration](PERFORMANCE_REPORT.md) and [raw timings](docs/qa-benchmark.json) cover one client on Apple M4, 16 GiB, PostgreSQL 16.2 and pgvector 0.6.2. Dataset 0e4df0f6-c6b3-5fb9-872a-f07a6c18a4ff reconciled 5,000 posted headers to USD 162,263,809.6100 in dashboard and PDF.
+
+| Workload | n | Median ms | p95 ms |
+| --- | ---: | ---: | ---: |
+| Synthetic generation | 3 | 409.368 | — |
+| Ingestion, 56,702 rows | 1 | 2392.293 | — |
+| SQL RC-003 | 50 | 2.733 | 2.803 |
+| RC-003 worker | 1 | 517.748 | — |
+| Transaction query via API | 50 | 7.430 | 7.987 |
+| Executive dashboard API | 30 | 7.705 | 7.937 |
+| Isolation Forest, 100 rows | 100 | 1.131 | 1.162 |
+| Offline lexical RAG | 50 | 2.202 | 2.291 |
+| PDF generation via API | 30 | 5.152 | 5.568 |
+
+### Scale run on a fresh cluster
+
+The [100,000-invoice run](docs/qa-scale.json) reconciled **USD 3,368,588,825.8500** across synthetic posted headers, the authenticated dashboard and the parsed PDF. Dataset `4e5d43e7-aec8-50e1-ac57-13952323c4ce` used 500 vendors, 1,000 employees, ten departments and seed 20261216. Both the SQL check and the worker identified the same 312 missing-order invoices.
+
+| Workload | Timed calls | Warmups | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Generate 100,000 invoices and related records | 1 | 0 | 7551.206 | — |
+| Ingest 1,124,366 rows and commit | 1 | 0 | 62518.602 | — |
+| RC-003 reference SQL, 312 matching invoices | 50 | 5 | 103.885 | 137.311 |
+| RC-003 application worker | 1 | 0 | 11612.485 | — |
+| Transactions API, 50 posted rows at offset 50,000 | 50 | 5 | 154.922 | 167.790 |
+| Executive dashboard API, calendar 2025 | 30 | 3 | 117.608 | 138.020 |
+| Isolation Forest inference, batch of 100 | 100 | 5 | 1.385 | 2.055 |
+| Offline retrieval and citations | 50 | 5 | 2.328 | 3.655 |
+| Audit PDF API, 10 findings, 6 pages | 30 | 3 | 50.445 | 53.006 |
+
+Generation, ingestion and the worker each have one observation. The 5,000-invoice reference predates the most recent dashboard changes. Full-scale concurrent SQL and network service objectives, Compose target versions, external AI, production security, full live write coverage and cross-browser behavior remain open. Historical measurements above describe their respective versions.

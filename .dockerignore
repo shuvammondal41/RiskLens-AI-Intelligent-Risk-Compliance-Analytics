@@ -22,3 +22,9 @@ mlartifacts
 **/*.log
 
 .demo-credentials*.json
+
+.uv-cache
+.secrets
+**/.secrets
+playwright-report
+test-results

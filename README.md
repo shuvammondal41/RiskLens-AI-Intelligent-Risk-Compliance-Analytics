@@ -1,5 +1,7 @@
 # RiskLens AI
 
+Current verification for schema revision 0015 is in [Test report](TEST_REPORT.md), [Performance report](PERFORMANCE_REPORT.md) and [Security review](SECURITY_REVIEW.md). Earlier milestone notes below describe the environment at the time of each run.
+
 AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
 
 The [application shell](docs/application-shell.md) connects 16 permission-aware destinations across reporting, risk, audit, compliance and administration. The frontend now includes scoped transaction search and details, control execution, data quality staging, risk and audit forms, remediation review, document ingestion, model governance actions, user administration and Copilot history. [Frontend workflow verification](docs/verification-frontend-workflows.md) records tested behavior and remaining acceptance gates.
@@ -8,7 +10,7 @@ The [application shell](docs/application-shell.md) connects 16 permission-aware 
 
 **Preview with synthetic test data.** [Mobile](docs/screenshots/mobile-fixture.png) · [Dark theme](docs/screenshots/dashboard-dark-fixture.png) · [Sign in](docs/screenshots/sign-in.png) · [Verification and limitations](docs/verification-shell.md)
 
-The production frontend uses scoped APIs. Authenticated PostgreSQL integration remains unverified. See [data generation](docs/verification-generation.md) and [database verification](docs/verification-database.md) for the limits of the financial data evidence.
+The production frontend uses scoped APIs. The QA review exercised signed requests and three browser journeys against a real disposable PostgreSQL database. See [data generation](docs/verification-generation.md) and [database verification](docs/verification-database.md) for the limits of the financial data evidence.
 
 RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
 
@@ -18,12 +20,12 @@ This independent portfolio project targets the skills relevant to a PwC Senior A
 
 | Deliverable | Target | Verified result |
 | --- | ---: | --- |
-| Synthetic posted invoice transactions | 100,000 | 100,000 generated/exported with controlled test names; SQL unverified |
-| Automated controls | 20 | 20 executed offline; SQL/API acceptance pending |
+| Synthetic posted invoice transactions | 100,000 | 100,000 ingested and reconciled in PostgreSQL |
+| Automated controls | 20 | 20 executed and reconciled through the PostgreSQL control worker |
 | Defined and computed KRIs | 15 | Not measured |
 | Meaningful business API endpoints | 25 or more | Not measured |
-| Access roles | 4 | Not measured |
-| Automated tests | 50 or more | 901 non-integration Python tests, 66 Vitest tests and 15 fixture-backed Playwright journeys passed. [Frontend workflow evidence](docs/verification-frontend-workflows.md) |
+| Access roles | 4 | Four roles exercised in signed-session and permission tests |
+| Automated tests | 50 or more | 1,069 passed in the QA run. [Test report](TEST_REPORT.md) |
 | RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
 
 Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
@@ -34,9 +36,9 @@ Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) 
 - Python, FastAPI, SQLAlchemy, Alembic, Pydantic; PostgreSQL with pgvector.
 - Pandas, NumPy, Scikit-learn, XGBoost, SHAP; MLflow for experiment and model governance evidence.
 - Configurable Gemini or OpenAI generation and embeddings, RAG, permission-filtered vector retrieval.
-- JWT, RBAC, Argon2id password hashing, audit events; PyTest, Vitest, Playwright; Docker Compose and GitHub Actions.
+- JWT, RBAC, scrypt password hashing, audit events; PyTest, Vitest, Playwright; Docker Compose and GitHub Actions.
 
-React/Router/Query, Tailwind/shadcn configuration and frontend testing are installed with exact dependency versions and a root npm workspace lockfile. Backend direct dependencies are pinned in pyproject.toml, but installation and backend transitive locking are blocked. Scientific baseline research and ML candidate source now exist; full ML execution, RAG and identity acceptance remain open. See [development commands](docs/development.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
+React/Router/Query, Tailwind/shadcn configuration and frontend testing are installed with exact dependency versions and a root npm workspace lockfile. Python dependencies are pinned in pyproject.toml and resolved with uv.lock. Scientific baseline research and ML candidate source now exist; full ML execution, RAG and identity acceptance remain open. See [development commands](docs/development.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
 
 ## Repository organization
 
@@ -68,19 +70,16 @@ risklens-ai/
 
 Unimplemented module directories retain .gitkeep placeholders. Runtime artifacts, credentials, model binaries, and generated financial records are excluded from source control. Local Git is initialized; no commit or external publication has been created.
 
-## Start here
+## Start from a fresh checkout
 
-1. Read [AGENTS.md](AGENTS.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
-2. Review [ARCHITECTURE.md](ARCHITECTURE.md), [REQUIREMENTS.md](REQUIREMENTS.md), and [SECURITY.md](SECURITY.md).
-3. Follow [docs/development.md](docs/development.md) for start/stop/migrate/test/rebuild commands. With Docker/Compose available, the intended startup is:
+Install Docker with Compose v2, then run the following from the repository root.
 
-   ```bash
-   python3 infra/create_env.py
-   docker compose up --build --wait --wait-timeout 180
-   ```
+```sh
+python3 infra/create_env.py
+docker compose up --build --wait --wait-timeout 180
+```
 
-   The credential command refuses to overwrite an existing .env. Open http://localhost:5173/ and use the [development account instructions](#authentication-development-commands). The public status page remains at http://localhost:5173/status.
-4. Use [docs/environment.md](docs/environment.md) for original observations and [phase 1 verification](docs/verification-phase-1.md) for current results and unresolved gates.
+The credential command creates a private .env and refuses to overwrite one. Compose runs the database migration before starting the API and serves the compiled frontend at <http://localhost:5173>. Follow [Deployment](DEPLOYMENT.md) to create synthetic demo accounts and generate a dataset. Use [Operations](OPERATIONS.md) for HTTPS production setup references, migration checks, logs, backups and restore drills.
 
 Database contracts: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [complete Mermaid ER source](docs/database-er.mmd). Other contracts: [controls and KRIs](docs/control-catalog.md), [API](docs/api-contract.md), [testing strategy](docs/testing-strategy.md). Existing sibling projects are outside this repository's scope.
 
@@ -96,36 +95,9 @@ Enterprise risk: [illustrative methodology](RISK_METHODOLOGY.md), [register/work
 
 Internal audit: [end-to-end workflow and Mermaid diagrams](AUDIT_WORKFLOW.md), [API contract](docs/audit-api.md), [actual verification](docs/verification-audit-workflow.md). Two seeded synthetic engagement plans and executed control-to-closure domain guards are available through the sample CLI. Twenty audit method/path definitions, attachments, responses/tasks and review history are source implemented; PostgreSQL/authenticated HTTP acceptance remains open. Current readiness/migration head is 0009.
 
-## Authentication development commands
+## Accounts and authorization
 
-See [security matrix/threat model](SECURITY.md), [API contract](docs/authentication-api.md) and [actual verification](docs/verification-security.md). The account screen is `/sign-in`. Backend dependencies/PostgreSQL are required before these runtime commands can work; they were not available in this session.
-
-```bash
-# New checkout only: create private random secrets, never overwrite an existing .env.
-python3 infra/create_env.py
-# Existing private .env only: add a missing auth key without replacing DB credentials.
-python3 infra/create_env.py --add-auth-key
-# Start/build and apply Alembic head through the migrate service.
-docker compose up --build -d
-# Explicit migration, if running the services separately.
-docker compose run --rm migrate
-# Explicit development seed only; generated passwords go to a private ignored file in the container.
-docker compose exec backend python -m app.modules.identity.seed --demo
-# First real administrator instead (private interactive password prompt; no defaults).
-docker compose exec backend python -m app.modules.identity.seed --bootstrap-admin --email YOUR_EMAIL
-# Real backend and disposable database/security gates when dependencies are available.
-docker compose run --rm database-tests
-# Available local crypto/policy checks and frontend checks.
-.venv/bin/python -m pytest tests/security tests/test_env_setup.py -q
-npm test --workspace frontend
-npm run build --workspace frontend
-npm run lint --workspace frontend
-# Stop without deleting PostgreSQL volumes; rebuild images after dependency/source changes.
-docker compose down
-docker compose build --no-cache
-```
-
-Choose either new-file creation or the existing-file upgrade; do not run both blindly. Demo credentials stay in `/workspace/.demo-credentials.json` inside that backend container (exclusive creation; no password is printed). Move them only into approved private storage if needed; never paste them into CI/public logs or commit an alternate output filename. The bootstrap command refuses an existing active non-demo administrator. Production rejects demo accounts and requires strong environment secrets, HTTPS origins and a trusted TLS proxy; this local Compose file remains development-only. Never delete volumes to work around a migration/security failure.
+Demo accounts require an explicit seed and are accepted only in development. Production uses the first-administrator bootstrap with a private password prompt and a configured HTTPS origin. See [Deployment](DEPLOYMENT.md), [security model](SECURITY.md) and [authentication API](docs/authentication-api.md).
 
 ## Compliance Copilot
 

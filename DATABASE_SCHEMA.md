@@ -1,6 +1,6 @@
 # Database schema
 
-Revision 0013 adds five composite dashboard indexes and no tables or foreign keys. The indexes cover invoice dataset, department and date, control run completion, finding creation, remediation due dates and model evaluation time. Apply this ordinary index migration in a reviewed maintenance window on populated databases. Local PostgreSQL execution remains unverified.
+Revision 0013 adds five composite dashboard indexes and no tables or foreign keys. The indexes cover invoice dataset, department and date, control run completion, finding creation, remediation due dates and model evaluation time. Apply this ordinary index migration in a reviewed maintenance window on populated databases. Local upgrade, ORM parity and rollback were verified on disposable PostgreSQL 16.2. See [QA results](TEST_REPORT.md).
 
 Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` role seed → `0004` scoped synthetic-reset guards → `0005` control execution/review support → `0006` data governance staging → `0007` anomaly scoring/reviews → `0008` enterprise risk → `0009` audit workflow → `0010` authentication/session security → `0011` Compliance Copilot → `0012` AI model governance. Table/constraint definitions are unchanged by 0004. **Migrations, mapper configuration and PostgreSQL tests have not run:** backend package access and Docker/PostgreSQL are unavailable. No deployed table count or passing DB-test claim is made.
 
@@ -19,7 +19,7 @@ Revision chain: `0001` vector baseline → `0002` enterprise schema → `0003` r
 | AI model governance | 3 | Version enrollment, immutable review events, risks/incidents |
 | Total | **62** | Registered by backend/app/models.py |
 
-The frozen schema contains **173 named foreign-key constraints**, 173 view-only ORM associations, **187 explicit B-tree indexes**, **85 unique constraints**, **167 CHECK constraints**, and 62 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
+The frozen schema contains **173 named foreign-key constraints**, 173 view-only ORM associations, **192 explicit B-tree indexes**, **85 unique constraints**, **167 CHECK constraints**, and 62 UUID PKs. Counts exclude Alembic's version ledger and implicit PK/unique indexes. A composite FK counts as one relationship; distinct actor references count separately even when they join the same tables. These are source-verified counts, not live introspection results.
 
 Five supporting tables supplement the 35 requested entities: goods_receipt_items, payment_allocations, vendor_status_events, document_role_access, and staging_records. They normalize partial receipts/returns, settlement, historical states, policy permissions and rejected input. All fields, relationships, constraints and indexes appear in [DATA_DICTIONARY.md](DATA_DICTIONARY.md). The [full Mermaid ER source](docs/database-er.mmd) includes all 173 edges; this compact view omits common dataset/actor references.
 
@@ -181,7 +181,7 @@ Indexing atomically inserts offline chunks/optional external profile embeddings,
 
 ## AI model governance extension — revision 0012
 
-Current source inventory: **62 tables / 173 FKs and view-only relationships / 187 indexes / 85 uniques / 167 checks**. Three additive tables: model_governance (one enrollment/version), model_governance_events (unique revision/history), model_issues (owned AI risks/incidents with independent closure). Existing model_registry, model_versions, model_evaluations, drift_reports and anomaly_reviews remain the canonical artifact/evidence/oversight stores. No status backfill or legacy approval is invented.
+Current source inventory: **62 tables / 173 FKs and view-only relationships / 192 indexes / 85 uniques / 167 checks**. Three additive tables: model_governance (one enrollment/version), model_governance_events (unique revision/history), model_issues (owned AI risks/incidents with independent closure). Existing model_registry, model_versions, model_evaluations, drift_reports and anomaly_reviews remain the canonical artifact/evidence/oversight stores. No status backfill or legacy approval is invented.
 
 Lock model_versions then model_governance for all mutations and inference; expected revisions reject stale writes. Model ownership, policy, card and artifact context are bound to approval. Risk/incident and distribution evidence can suspend approval; outdated reviews also deny inference. ModelStatus remains compatible with the older CHECK enum: Experimental/Under Review → registered, Approved → approved, Deprecated/Retired → retired. Lifecycle meaning resides in the governance enrollment, not an ambiguous rewrite of historical status.
 
@@ -190,3 +190,7 @@ New indexes are on empty new tables; no existing large-table index build. Upgrad
 ## Analytical views (revision 0014)
 
 `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_risk_assessment`, `bi_audit_findings`, and `bi_remediation_tracking` are read-only PostgreSQL views. They add no tables, foreign keys, or indexes. Their grains are respectively one invoice header, one control execution, one risk with its latest assessment, one finding, and one remediation action. The latest assessment uses deterministic `assessed_at DESC, id DESC`. Views retain `dataset_id` and department context for reporting queries; they do not enforce viewer authorization. See [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md). Revision 0014 drops the views on downgrade without deleting source records.
+
+## Reporting permissions in revision 0015
+
+Run Alembic as risklens_owner. Revision 0015 revokes the legacy reader SELECT default and removes its grants on owner-created public base tables. The NOLOGIN reader retains SELECT on the five analytical views, which span all departments. Application DML on those views and the migration ledger is revoked. Downgrade withdraws view access without restoring unsafe legacy grants. The change adds no data objects. Review separate grants and role memberships before deployment.

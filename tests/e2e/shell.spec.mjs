@@ -280,3 +280,23 @@ test('client reporting downloads authorized datasets and audit PDF', async ({ pa
   const pdfFile = await pdfPromise
   expect(pdfFile.suggestedFilename()).toBe('risklens-audit-audit.pdf')
 })
+
+test('viewer can consult reports without export controls', async ({ page }) => {
+  await signIn(page, 'viewer')
+  await page.getByRole('link', { name: 'Reports', exact: true }).click()
+  await expect(page.getByText('Detailed exports are unavailable for your role.')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Download dataset|Download audit PDF/ })).toHaveCount(0)
+})
+
+test('export denial releases the download form without saving a file', async ({ page }) => {
+  await signIn(page)
+  const downloads = []
+  page.on('download', file => downloads.push(file))
+  await page.route('**/api/v1/reports/exports/**', route => route.fulfill({ status: 403, body: '{}' }))
+  await page.getByRole('link', { name: 'Reports', exact: true }).click()
+  const download = page.getByRole('button', { name: 'Download dataset' })
+  await download.click()
+  await expect(page.getByText('Download failed (HTTP 403).')).toBeVisible()
+  await expect(download).toBeEnabled()
+  expect(downloads).toEqual([])
+})

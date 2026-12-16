@@ -65,7 +65,7 @@ function ControlsContent({ dataset, picker }: { dataset: string; picker: ReactNo
     const parsed = execution.safeParse({ start, end, controls: [control] })
     if (!parsed.success || start > end) throw new Error('Choose a control and a valid date range.')
     return sendJson('/api/v1/control-runs', 'POST', { dataset_id: dataset, ...parsed.data, as_of: new Date().toISOString() })
-  }, onSuccess: () => { setError(''); void cache.invalidateQueries({ queryKey: ['control-history', dataset] }) }, onError: e => setError(e.message) })
+  }, onSuccess: () => { setOffset(0); setError(''); void cache.invalidateQueries({ queryKey: ['control-history', dataset] }) }, onError: e => setError(e.message) })
   const rows = history.data?.slice(0, 25) ?? []
   return <>
     <PageHeader title="Internal Controls">{picker}</PageHeader>
@@ -88,7 +88,10 @@ function ControlsContent({ dataset, picker }: { dataset: string; picker: ReactNo
         <tbody>{definitions.data.map(item => <tr key={String(item.code)} className="border-t align-top">
           {[item.code, item.risk, item.objective, item.evidence, item.action].map((value, i) =>
             <td key={i} className="px-2 py-3">{value == null ? 'Unavailable' : String(value)}</td>)}</tr>)}</tbody></table></section>}
-    <section className="panel p-panel"><h2>Execution history</h2>
+    <section className="panel p-panel"><div className="flex flex-wrap items-center justify-between gap-2">
+      <h2>Execution history</h2>
+      <Button variant="outline" disabled={history.isFetching} onClick={() => void history.refetch()}>Refresh history</Button>
+    </div>
       {history.isPending ? <LoadingState /> : history.isError ? <ErrorState message={history.error.message} retry={() => void history.refetch()} /> :
         <><ul className="mt-3 divide-y">{rows.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-body">
           <span>{label(item.status)} · {item.definition_id}</span><Button variant="outline" onClick={() => setSelected(item.id)}>View results</Button></li>)}</ul>

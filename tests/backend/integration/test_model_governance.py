@@ -5,6 +5,7 @@ import os
 import pytest
 from sqlalchemy import inspect, text
 
+from app.core.database import SCHEMA_REVISION
 from tests.backend.integration.test_migrations import disposable_database, migrate  # noqa: F401
 
 pytestmark = [
@@ -99,5 +100,5 @@ def test_populated_governance_refuses_destructive_downgrade(disposable_database)
     with pytest.raises(DBAPIError, match="reviewed retention plan"):
         migrate(engine, "0011", downgrade=True)
     with engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0012"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == SCHEMA_REVISION
         assert connection.scalar(text("SELECT count(*) FROM model_governance")) == 1

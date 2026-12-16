@@ -9,7 +9,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 
@@ -55,13 +55,19 @@ def auth_system(disposable_database):  # noqa: F811
             session.add(UserRole(user_id=user.id, role_id=role_id))
             identities[code] = user.id
     settings = Settings(
-        _env_file=None,
+        db_name=disposable_database.url.database,
         environment="test",
-        db_password="test-only-placeholder",
+        rag_provider="offline",
+        rag_allow_external=False,
         auth_signing_key=SecretStr(secrets.token_hex(32)),
     )
     with TestClient(create_app(settings)) as client:
-        client.app.state.session_factory = factory
+        # Setup and migration checks use the owner. Requests use the actual application pool.
+        with client.app.state.engine.connect() as conn:
+            assert conn.scalar(text("SELECT current_user")) == "risklens_app"
+            assert (
+                conn.scalar(text("SELECT current_database()")) == disposable_database.url.database
+            )
         yield client, factory, password, identities
 
 

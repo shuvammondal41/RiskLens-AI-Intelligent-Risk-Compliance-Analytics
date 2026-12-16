@@ -47,7 +47,7 @@ def principal(
 ) -> Actor:
     # HTTPBearer describes OpenAPI; direct header validation also supports post-stream rechecks.
     from app.modules.identity.permissions import authorize_route
-    from app.modules.identity.service import authenticated_session
+    from app.modules.identity.service import audit, authenticated_session
 
     authorization = request.headers.get("Authorization", "")
     scheme, _, token = authorization.partition(" ")
@@ -57,7 +57,20 @@ def principal(
     try:
         actor = resolve_actor(session, family.user_id)
         request.state.actor_id, request.state.actor_role = str(actor.id), actor.role
-        authorize_route(actor.role, request.method, request.scope["route"].path)
+        try:
+            authorize_route(actor.role, request.method, request.scope["route"].path)
+        except PermissionError:
+            audit(
+                session,
+                request,
+                "access.denied",
+                None,
+                actor,
+                "denied",
+                {"method": request.method, "route": request.scope["route"].path},
+            )
+            session.commit()
+            raise
         return actor
     except PermissionError as exc:
         raise HTTPException(403, "Access denied") from exc

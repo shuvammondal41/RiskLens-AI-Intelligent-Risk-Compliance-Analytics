@@ -182,3 +182,14 @@ Available selected suite: 753 passes/five skips. Migration 0012 is additive with
 | ADR-069 | Browser fixtures verified; live SQL open | Display missing model evaluations, missing quality records and access restrictions as unavailable states. Derive charts only from returned metrics. Keep upload bytes in memory and send bounded raw bodies to the existing APIs. |
 
 | ADR-068 | Source implemented; live PostgreSQL verification pending | Client reports are generated from ready scoped engagement records. PDF financial population counts posted invoice headers once per currency; exposure estimates stay separate. CSV/XLSX extracts use explicit column allowlists, 10,000-row deterministic batches, spreadsheet-cell escaping, and audited role-gated release. Five additive SQL views expose stable BI grains but require restricted reporting credentials and dataset/department filters. The synthetic sample is explicitly separate from production DB reports. |
+
+## Review decisions, 2026-12-17
+
+- ADR-070 supersedes the reporting grants assumption in the 0014 reporting entry. Remove automatic access to operational tables and keep analytical views organization-wide. Enforce department, engagement, finding and task access in shared backend queries. Security restrictions survive rollback.
+- ADR-071 uses a disposable socket-only PostgreSQL instance for opt-in local verification. Synthetic records, live API calls and compiled-browser journeys run separately from route fixtures. Timings retain raw samples and distinguish the SQL reference query from the control worker.
+- ADR-072 uses the application database account for signed HTTP checks. Only fixture management, migration and independent inspection require elevated privileges. Model visibility requires consistent department attribution. The executive dashboard uses the dataset picker’s authorization query and omits private calculations for risk-only viewers.
+
+## Deployment decisions
+
+- ADR-073 locks Python and JavaScript dependencies and builds separate backend runtime and test targets. Nginx serves the compiled frontend as a non-root user. The one-shot migration command uses the owner role. The control worker uses the existing PostgreSQL queue.
+- ADR-074 uses a same-origin HTTPS edge and trusts scheme forwarding only from the assigned frontend container IP. Production keeps PostgreSQL and the API unexposed and uses separate operator-managed environment files. Offline Copilot is the default for this deployment.

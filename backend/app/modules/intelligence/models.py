@@ -290,6 +290,7 @@ class ModelEvaluation(Record, Base):
             ["evaluated_by_id"], ["users.id"], name="fk_model_evaluations_03", ondelete="RESTRICT"
         ),
         CheckConstraint("split_checksum ~ '^[0-9a-f]{64}$'", name="split_checksum_sha256"),
+        Index("ix_model_evaluations_dashboard", "dataset_id", "evaluated_at"),
         Index("ix_model_evaluations_01", "model_version_id"),
         Index("ix_model_evaluations_02", "dataset_id"),
         Index("ix_model_evaluations_03", "evaluated_by_id"),

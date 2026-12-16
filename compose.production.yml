@@ -1,0 +1,126 @@
+name: risklens-production
+
+x-backend: &backend
+  image: risklens-backend:${RISK_RELEASE:-local}
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  env_file: ${RISK_RUNTIME_ENV:?Set RISK_RUNTIME_ENV}
+  environment:
+    ENVIRONMENT: production
+    RAG_PROVIDER: offline
+    RAG_ALLOW_EXTERNAL: "false"
+  init: true
+  read_only: true
+  tmpfs: ["/tmp:mode=1777"]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: &logs
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  db:
+    profiles: [bundled-db]
+    image: pgvector/pgvector:0.8.1-pg17
+    env_file: ${RISK_BOOTSTRAP_ENV:?Set RISK_BOOTSTRAP_ENV}
+    environment:
+      POSTGRES_DB: risklens
+      POSTGRES_USER: risklens_bootstrap
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/10-risklens.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "risklens_bootstrap", "-d", "risklens"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logs
+    networks: [data]
+
+  migrate:
+    <<: *backend
+    profiles: [maintenance]
+    env_file:
+      - ${RISK_RUNTIME_ENV:?Set RISK_RUNTIME_ENV}
+      - ${RISK_MIGRATION_ENV:?Set RISK_MIGRATION_ENV}
+    command: ["alembic", "upgrade", "head"]
+    networks: [data]
+
+  backend:
+    <<: *backend
+    environment:
+      ENVIRONMENT: production
+      RAG_PROVIDER: offline
+      RAG_ALLOW_EXTERNAL: "false"
+      FORWARDED_ALLOW_IPS: ${RISK_FRONTEND_IP:-172.30.87.10}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+    restart: unless-stopped
+    networks: [edge, data]
+
+  controls-worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker", "controls"]
+    depends_on:
+      backend: {condition: service_healthy}
+    stop_grace_period: 60s
+    restart: unless-stopped
+    networks: [data]
+
+  anomalies-worker:
+    <<: *backend
+    profiles: [models]
+    environment:
+      ENVIRONMENT: production
+      RAG_PROVIDER: offline
+      RAG_ALLOW_EXTERNAL: "false"
+      ML_ARTIFACT_ROOT: /models
+    volumes:
+      - ${RISK_MODEL_DIR:-./reports/generated/ml-models}:/models:ro
+    command: ["python", "-m", "app.worker", "anomalies"]
+    depends_on:
+      backend: {condition: service_healthy}
+    stop_grace_period: 60s
+    restart: unless-stopped
+    networks: [data]
+
+  frontend:
+    image: risklens-frontend:${RISK_RELEASE:-local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      RISK_PROXY_SCHEME: https
+    ports: ["${RISK_EDGE_BIND:-127.0.0.1}:${RISK_EDGE_PORT:-8080}:8080"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/ready"]
+      interval: 10s
+      timeout: 6s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    logging: *logs
+    networks:
+      edge:
+        ipv4_address: ${RISK_FRONTEND_IP:-172.30.87.10}
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: ${RISK_EDGE_SUBNET:-172.30.87.0/24}
+  data:
+
+volumes:
+  postgres_data:

@@ -9,9 +9,12 @@ export function decodeAnswer(value: unknown): CopilotAnswer {
       typeof value.status !== 'string' || typeof value.external_called !== 'boolean' ||
       !Array.isArray(value.uncertainty) || !value.uncertainty.every((item: unknown) => typeof item === 'string') ||
       !Array.isArray(value.citations) || !value.citations.every((item: unknown) => record(item) &&
-        typeof item.id === 'string' && typeof item.title === 'string' && typeof item.version === 'number' &&
-        typeof item.page === 'number' && (item.section === null || typeof item.section === 'string') &&
-        typeof item.excerpt === 'string' && typeof item.chunk_id === 'string')) throw new Error('Invalid copilot response.')
+        typeof item.id === 'string' && /^S[1-6]$/.test(item.id) && typeof item.title === 'string' &&
+        typeof item.version === 'number' && Number.isSafeInteger(item.version) && item.version > 0 &&
+        typeof item.page === 'number' && Number.isSafeInteger(item.page) && item.page > 0 && (item.section === null || typeof item.section === 'string') &&
+        typeof item.excerpt === 'string' && item.excerpt.trim() && typeof item.chunk_id === 'string' && item.chunk_id.trim()) ||
+      (value.status === 'answered' && !value.citations.length) ||
+      new Set(value.citations.map(item => item.id)).size !== value.citations.length) throw new Error('Invalid copilot response.')
   return value as unknown as CopilotAnswer
 }
 export function decodeDocuments(value: unknown): PolicyDocument[] {

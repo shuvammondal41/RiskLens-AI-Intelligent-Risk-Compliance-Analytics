@@ -11,9 +11,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def safe_cell(value: object) -> str:
     if value is None:
         return ""
-    value = str(value)
+    value = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", str(value))
     # Leading whitespace and control characters can conceal spreadsheet expressions.
-    if re.match(r"^[\s\x00-\x1f]*[=+@\-\t\r\n]", value):
+    if re.match(r"^[\s\ufeff\u200b-\u200f]*[=+@\-\t\r\n＝＋－＠]", value):
         return "'" + value
     return value
 

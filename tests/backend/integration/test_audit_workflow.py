@@ -110,7 +110,9 @@ def test_control_violation_finding_remediation_verified_closure_and_rollback_gua
                 )
             )
         session.flush()
-        session.get(models.DatasetGenerationRun, did).status = "ready"
+        dataset = session.get(models.DatasetGenerationRun, did)
+        dataset.status = "ready"
+        dataset.completed_at = datetime.now(UTC)
         session.flush()
         detected = execute(
             load_snapshot(

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, date, datetime
 from typing import Any, Literal
 from uuid import UUID, uuid4
@@ -81,12 +82,16 @@ async def upload(
 ) -> Any:
     require_writer(actor)
     data = bytearray()
-    async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_BYTES:
-            audit(session, actor, None, "quality.file_rejected", uuid4(), "failure")
-            session.commit()
-            raise HTTPException(413, "Upload exceeds 5 MiB")
-        data.extend(chunk)
+    try:
+        async with asyncio.timeout(15):
+            async for chunk in request.stream():
+                if len(data) + len(chunk) > MAX_BYTES:
+                    audit(session, actor, None, "quality.file_rejected", uuid4(), "failure")
+                    session.commit()
+                    raise HTTPException(413, "Upload exceeds 5 MiB")
+                data.extend(chunk)
+    except TimeoutError as exc:
+        raise HTTPException(408, "Upload timed out") from exc
     try:
         parsed = await run_in_threadpool(
             parse, bytes(data), filename, request.headers.get("content-type", "")

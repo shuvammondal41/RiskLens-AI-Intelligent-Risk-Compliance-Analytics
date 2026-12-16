@@ -557,6 +557,7 @@ class Invoice(Record, Base):
             "gross_amount > '-Infinity'::numeric AND gross_amount < 'Infinity'::numeric",
             name="finite_gross_amount",
         ),
+        Index("ix_invoices_dashboard_scope", "dataset_id", "department_id", "invoice_date"),
         Index("ix_invoices_01", "dataset_id"),
         Index("ix_invoices_02", "dataset_id", "vendor_id"),
         Index("ix_invoices_03", "dataset_id", "purchase_order_id"),

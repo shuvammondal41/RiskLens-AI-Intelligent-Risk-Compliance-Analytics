@@ -39,7 +39,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/10-risklens.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U risklens_bootstrap -d risklens"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U risklens_bootstrap -d risklens"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -74,19 +74,40 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
     environment:
-      API_PROXY_TARGET: http://backend:8000
-    ports: ["127.0.0.1:5173:5173"]
+      RISK_PROXY_SCHEME: http
+    ports: ["127.0.0.1:5173:8080"]
     depends_on:
       backend: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/ready"]
       interval: 10s
       timeout: 5s
       retries: 6
       start_period: 10s
 
+  controls-worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker", "controls"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: on-failure
+    stop_grace_period: 60s
+
+  anomalies-worker:
+    <<: *backend
+    profiles: [models]
+    command: ["python", "-m", "app.worker", "anomalies"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: on-failure
+    stop_grace_period: 60s
+
   database-tests:
     <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
     profiles: [test]
     environment:
       <<: *backend-env

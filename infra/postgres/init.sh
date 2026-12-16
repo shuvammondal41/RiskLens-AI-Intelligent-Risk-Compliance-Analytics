@@ -2,8 +2,9 @@
 set -eu
 
 # Only runs on a new PostgreSQL volume; credentials are never printed.
-psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set ON_ERROR_STOP=1 \
-  --set app_password="$DB_PASSWORD" --set owner_password="$MIGRATION_PASSWORD" <<'SQL'
+psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -X --set ON_ERROR_STOP=1 <<'SQL'
+\getenv app_password DB_PASSWORD
+\getenv owner_password MIGRATION_PASSWORD
 CREATE ROLE risklens_owner LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'owner_password';
 CREATE ROLE risklens_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'app_password';
 CREATE ROLE risklens_reader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
@@ -16,5 +17,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE risklens_owner IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE risklens_owner IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO risklens_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE risklens_owner IN SCHEMA public
-  GRANT SELECT ON TABLES TO risklens_reader;
+  REVOKE SELECT ON TABLES FROM risklens_reader;
 SQL

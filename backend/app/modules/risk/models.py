@@ -84,6 +84,7 @@ class ControlExecutionRun(Record, Base):
             "completed_at IS NULL OR (started_at IS NOT NULL AND completed_at >= started_at)",
             name="time_order",
         ),
+        Index("ix_control_runs_dashboard", "dataset_id", "completed_at"),
         Index("ix_control_execution_runs_01", "dataset_id"),
         Index("ix_control_execution_runs_02", "requested_by_id"),
         Index("ix_control_execution_runs_03", "control_definition_id"),

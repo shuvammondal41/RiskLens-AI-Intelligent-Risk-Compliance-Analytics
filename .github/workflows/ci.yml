@@ -1,11 +1,99 @@
-name: Foundation checks
+name: RiskLens checks
 on: [push, pull_request]
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
+
+env:
+  RAG_PROVIDER: offline
+  RAG_ALLOW_EXTERNAL: "false"
 
 jobs:
-  foundation:
-    runs-on: ubuntu-latest
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.6.0
+        with:
+          python-version: '3.12.13'
+      - run: python -m pip install uv==0.5.9
+      - run: uv sync --locked --all-extras
+      - name: Lint and type-check
+        run: |
+          uv run --no-sync ruff check backend tests data_generation ml rag infra
+          uv run --no-sync ruff format --check backend tests data_generation ml rag infra
+          uv run --no-sync mypy
+      - name: Backend automated tests
+        run: uv run --no-sync pytest -m 'not integration'
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Browser journeys with local API fixtures
+        run: |
+          ./node_modules/.bin/playwright install --with-deps --only-shell chromium
+          npm run test:e2e
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Build and start from an empty development database
+        run: |
+          python3 infra/create_env.py
+          docker compose config --quiet
+          docker compose up --build --wait --wait-timeout 180
+      - name: PostgreSQL integration tests and migration cycle
+        run: docker compose --profile test run --rm --build database-tests
+      - name: Seed synthetic data and verify the packaged API through nginx
+        run: |
+          docker compose exec -T backend python -m app.modules.identity.seed --demo --credentials-file /tmp/qa-credentials.json
+          docker compose exec -T backend python -m data_generation generate --transactions 120 --departments 2 --employees 12 --vendors 20 --insert-db --output /tmp/qa-dataset
+          docker compose exec -T backend cat /tmp/qa-credentials.json | python3 infra/smoke.py --invoice-count 120
+          test "$(docker compose exec -T backend id -u)" -eq 10001
+          test "$(docker compose exec -T frontend id -u)" -eq 101
+      - name: Validate production layout
+        run: |
+          mkdir -m 700 .secrets
+          umask 077
+          cp .env .secrets/bootstrap.env
+          awk '/^(DB_PASSWORD|AUTH_SIGNING_KEY)=/' .env > .secrets/runtime.env
+          printf '%s\n' 'DB_HOST=db' 'CORS_ORIGINS=["https://risklens.example.invalid"]' >> .secrets/runtime.env
+          awk '/^MIGRATION_PASSWORD=/' .env > .secrets/migrate.env
+          export RISK_RUNTIME_ENV=.secrets/runtime.env RISK_MIGRATION_ENV=.secrets/migrate.env RISK_BOOTSTRAP_ENV=.secrets/bootstrap.env
+          docker compose -f compose.production.yml --profile bundled-db --profile maintenance config --quiet
+          docker compose -f compose.production.yml build backend frontend
+          docker compose -f compose.production.yml --profile bundled-db up -d --wait db
+          docker compose -f compose.production.yml run --rm migrate
+          docker compose -f compose.production.yml up -d --wait backend controls-worker frontend
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/v1/ready
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/openapi.json)" = 404
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/auth/me)" = 401
+      - name: Clean up runner containers and synthetic test volumes
+        if: always()
+        run: |
+          if test -f .secrets/migrate.env; then
+            RISK_RUNTIME_ENV=.secrets/runtime.env RISK_MIGRATION_ENV=.secrets/migrate.env RISK_BOOTSTRAP_ENV=.secrets/bootstrap.env docker compose -f compose.production.yml --profile bundled-db --profile maintenance down --volumes
+          fi
+          if test -f .env; then docker compose --profile test down --volumes; fi
+
+  dependency-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4.2.2
         with:
@@ -16,42 +104,14 @@ jobs:
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: '24.14.0'
-          cache: npm
-      - name: Install backend dependencies
-        run: python -m pip install '.[dev,data,ml,tracking]'
-      - name: Backend static and unit checks
+      - name: Audit resolved Python packages
         run: |
-          ruff check backend tests/backend data_generation tests/data_generation tests/controls tests/governance ml tests/ml tests/erm tests/audit rag tests/rag tests/security tests/model_governance infra/create_env.py tests/test_env_setup.py tests/test_schema_source.py
-          ruff format --check backend tests/backend data_generation tests/data_generation tests/controls tests/governance ml tests/ml tests/erm tests/audit rag tests/rag tests/security tests/model_governance infra/create_env.py tests/test_env_setup.py tests/test_schema_source.py
-          mypy
-          pytest -m 'not integration'
-      - name: Frontend checks
-        run: |
-          npm ci
-          npm run lint
-          npm test
-          npm run build
-      - name: Browser shell tests with isolated API fixtures
-        run: |
-          ./node_modules/.bin/playwright install --with-deps --only-shell chromium
-          npm run test:e2e
-      - name: Scan repository for secrets
-        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact
-      - name: Generate private local credentials
-        id: credentials
-        run: python infra/create_env.py
-      - name: Validate and start Compose
-        run: |
-          docker compose config --quiet
-          docker compose up --build --wait --wait-timeout 180
-      - name: Exercise database, migrations and proxy
-        run: |
-          curl --fail http://localhost:8000/api/v1/health
-          curl --fail http://localhost:8000/api/v1/ready
-          curl --fail http://localhost:8000/docs
-          curl --fail http://localhost:5173/api/v1/health
-          docker compose --profile test run --rm database-tests
-          curl --fail http://localhost:8000/api/v1/ready
-      - name: Stop isolated services
-        if: always() && steps.credentials.outcome == 'success'
-        run: docker compose down
+          python -m pip install uv==0.5.9 pip-audit==2.10.1
+          uv export --locked --all-extras --no-emit-project --format requirements-txt -o /tmp/risklens-requirements.txt
+          pip-audit --require-hashes --disable-pip -r /tmp/risklens-requirements.txt
+      - name: Audit npm lockfile
+        if: always()
+        run: npm audit --audit-level=high
+      - name: Scan Git history for secrets
+        if: always()
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --no-banner --redact

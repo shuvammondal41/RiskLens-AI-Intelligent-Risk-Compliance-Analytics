@@ -47,3 +47,5 @@ mlartifacts/
 # Explicit development-only identity seed output
 .demo-credentials*.json
 !reports/generated/sample_executive_audit.pdf
+
+/.secrets/

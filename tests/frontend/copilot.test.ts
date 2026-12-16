@@ -16,3 +16,18 @@ describe('copilot response boundaries', () => {
     expect(answer.citations[0].excerpt).toBe('<b>source text</b>')
   })
 })
+
+describe('citation integrity', () => {
+  const source = { id: 'S1', title: 'Policy', version: 1, page: 1, section: null, excerpt: 'Check approvals', chunk_id: 'a' }
+  const response = { answer: 'Check approvals [S1]', mode: 'local', status: 'answered', external_called: false, uncertainty: [] }
+  test('distinguishes unsupported answers from explicit insufficient evidence', () => {
+    expect(() => decodeAnswer({ ...response, citations: [] })).toThrow()
+    expect(decodeAnswer({ ...response, answer: 'Unknown', status: 'insufficient_evidence', citations: [] }).citations).toEqual([])
+  })
+  test('rejects ambiguous references to different chunks', () => {
+    expect(() => decodeAnswer({ ...response, citations: [source, { ...source, chunk_id: 'b' }] })).toThrow()
+  })
+  test.each([{ id: 'S7' }, { version: 1.5 }, { page: 0 }, { excerpt: ' ' }, { chunk_id: '' }])('rejects unusable citation metadata %j', change => {
+    expect(() => decodeAnswer({ ...response, citations: [{ ...source, ...change }] })).toThrow()
+  })
+})

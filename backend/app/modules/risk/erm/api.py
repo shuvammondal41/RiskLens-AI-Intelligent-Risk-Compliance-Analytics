@@ -234,8 +234,8 @@ def risks(
         query = query.where(models.RiskRegister.status == status)
     if search:
         query = query.where(
-            models.RiskRegister.code.ilike(f"%{search}%")
-            | models.RiskRegister.title.ilike(f"%{search}%")
+            models.RiskRegister.code.icontains(search, autoescape=True)
+            | models.RiskRegister.title.icontains(search, autoescape=True)
         )
     return [
         service.state(r)

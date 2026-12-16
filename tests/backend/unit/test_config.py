@@ -33,7 +33,9 @@ def test_password_special_characters_are_not_parsed_as_url() -> None:
     assert settings.database_url().password == "test:@/#?"
 
 
-def test_migration_credentials_are_separate(settings: Settings) -> None:
+def test_migration_credentials_are_separate(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("MIGRATION_PASSWORD", raising=False)
+    settings = Settings(_env_file=None, db_password="runtime-test")
     with pytest.raises(ValueError, match="MIGRATION_PASSWORD"):
         settings.database_url(migration=True)
     migration = Settings(

@@ -33,6 +33,42 @@ def visible_engagements(actor: Actor) -> Select[tuple[models.AuditEngagement]]:
     return query
 
 
+def visible_findings(actor: Actor) -> Select[tuple[models.AuditFinding]]:
+    finding = models.AuditFinding
+    query = select(finding).where(
+        finding.engagement_id.in_(
+            visible_engagements(actor).with_only_columns(models.AuditEngagement.id)
+        )
+    )
+    if actor.role == "analyst":
+        query = query.where(
+            (finding.owner_id == actor.id)
+            | finding.id.in_(
+                select(models.RemediationAction.finding_id).where(
+                    models.RemediationAction.assigned_to_id == actor.id
+                )
+            )
+        )
+    return query
+
+
+def visible_tasks(actor: Actor) -> Select[tuple[models.RemediationAction]]:
+    task = models.RemediationAction
+    finding = models.AuditFinding
+    query = (
+        select(task)
+        .join(task.finding)
+        .where(
+            finding.engagement_id.in_(
+                visible_engagements(actor).with_only_columns(models.AuditEngagement.id)
+            )
+        )
+    )
+    if actor.role == "analyst":
+        query = query.where((task.assigned_to_id == actor.id) | (finding.owner_id == actor.id))
+    return query
+
+
 def assigned(session: Session, actor: Actor, engagement: models.AuditEngagement) -> bool:
     return (
         actor.role == "auditor"

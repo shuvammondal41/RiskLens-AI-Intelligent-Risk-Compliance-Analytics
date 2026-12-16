@@ -24,7 +24,9 @@ def test_transaction_search_uses_bounded_query_with_bound_parameters() -> None:
     compiled = statement.compile()
     sql = str(compiled)
     assert "OR true --" not in sql
-    assert any("vendor%' OR true --" in str(value) for value in compiled.params.values())
+    # Both search columns bind the literal term and explicitly escape the wildcard.
+    assert list(compiled.params.values()).count("vendor/%' OR true --") == 2
+    assert sql.count("ESCAPE '/'") == 2
     assert "invoice_date DESC" in sql
     assert " LIMIT " in sql and " OFFSET " in sql
 

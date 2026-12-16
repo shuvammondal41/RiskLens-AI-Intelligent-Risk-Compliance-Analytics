@@ -75,6 +75,7 @@ def test_malformed_and_unsafe_files(data, filename, mime):
         },
         {"xl/sharedStrings.xml": '<!DOCTYPE x [<!ENTITY e "boom">]><sst>&e;</sst>'},
         {"xl/sharedStrings.xml": "<sst>"},
+        {"xl/metadata.xml": "<part>" * 65 + "</part>" * 65},
         {"xl/worksheets/sheet2.xml": "<worksheet/>"},
         {"xl/sharedStrings.xml": "<sst>" + " " * 100000 + "</sst>"},
     ],

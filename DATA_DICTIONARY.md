@@ -1312,3 +1312,7 @@ Checks: kind, severity, status, details, closure, title. See frozen migration fo
 ## Analytical view fields
 
 Revision 0014 adds `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_risk_assessment`, `bi_audit_findings`, and `bi_remediation_tracking`. They project typed identifiers, dates, statuses, NUMERIC amounts and recorded scores from source tables. `gross_amount` is invoice face value at one-header grain; `financial_exposure` is a separately recorded finding estimate; `exposure_amount` is a separate risk-assessment estimate. These measures are not additive across facts. `has_control_exception` is an existence flag, and `is_overdue` is computed at query time from current date. Control-run counts come from the stored run summary, not recalculated individual passes. See [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) for exact grain and relationships.
+
+## Revision 0015
+
+No column or grain changes. The reporting role can query the five cross-department analytical views. It loses SELECT on the application tables, including user, session, evidence and audit data. Per-user release still requires the scoped API or separate BI security.

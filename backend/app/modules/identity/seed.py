@@ -14,8 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.database import create_database
+from app.models import Department, Role, User, UserRole
 from app.modules.identity.crypto import hash_password
-from app.modules.identity.models import Department, Role, User, UserRole
 from app.modules.identity.permissions import ROLE_NAMES
 from app.modules.identity.service import audit, signing_key
 

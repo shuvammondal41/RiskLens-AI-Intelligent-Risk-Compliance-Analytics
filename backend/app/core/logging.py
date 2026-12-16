@@ -14,6 +14,8 @@ class JsonFormatter(logging.Formatter):
         }
         # Deliberately exclude exception text, URLs, headers and arbitrary extras.
         for key in (
+            "queue",
+            "job_status",
             "request_id",
             "method",
             "status_code",

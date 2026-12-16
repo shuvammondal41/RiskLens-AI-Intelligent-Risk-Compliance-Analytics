@@ -7,12 +7,16 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.core.enums import RunStatus
+from app.core.enums import DatasetStatus, RunStatus
 from app.modules.findings.models import AuditEngagement, AuditFinding, RemediationAction
-from app.modules.findings.workflow.service import visible_engagements
+from app.modules.findings.workflow.service import (
+    visible_engagements,
+    visible_findings,
+    visible_tasks,
+)
 from app.modules.governance.models import IngestionUpload, QualityValidationRun
 from app.modules.identity.models import Department
 from app.modules.intelligence.models import ModelEvaluation
@@ -25,6 +29,33 @@ from app.modules.risk.models import (
     RiskRegister,
 )
 from app.modules.system.models import DatasetGenerationRun
+
+
+def visible_datasets(actor: Actor) -> Select[tuple[UUID, str, int]]:
+    run = DatasetGenerationRun
+    query = select(run.id, run.name, run.version).where(run.status == DatasetStatus.READY)
+    if actor.department_id:
+        visible = [
+            select(RiskRegister.id)
+            .where(
+                RiskRegister.dataset_id == run.id,
+                RiskRegister.department_id == actor.department_id,
+            )
+            .exists()
+        ]
+        if actor.role != "viewer":
+            visible.extend(
+                [
+                    select(Invoice.id)
+                    .where(
+                        Invoice.dataset_id == run.id, Invoice.department_id == actor.department_id
+                    )
+                    .exists(),
+                    visible_engagements(actor).where(AuditEngagement.dataset_id == run.id).exists(),
+                ]
+            )
+        query = query.where(or_(*visible))
+    return query
 
 
 def ratio(numerator: int, denominator: int) -> str | None:
@@ -53,122 +84,110 @@ def executive(
     department_id = actor.department_id or department_id
     if department_id and session.get(Department, department_id) is None:
         raise HTTPException(404, "Department unavailable")
-    ready = session.scalar(
-        select(DatasetGenerationRun.id).where(
-            DatasetGenerationRun.id == dataset_id, DatasetGenerationRun.status == "ready"
-        )
-    )
-    if ready is None:
+    if session.scalar(visible_datasets(actor).where(DatasetGenerationRun.id == dataset_id)) is None:
         raise HTTPException(404, "Dataset unavailable")
-    # A viewer needs an actual departmental risk in the selected snapshot.
-    if actor.role == "viewer" and not session.scalar(
-        select(RiskRegister.id)
-        .where(RiskRegister.dataset_id == dataset_id, RiskRegister.department_id == department_id)
-        .limit(1)
-    ):
-        raise HTTPException(404, "Dataset unavailable")
-
-    invoice_filter = [
-        Invoice.dataset_id == dataset_id,
-        Invoice.invoice_date >= start,
-        Invoice.invoice_date <= end,
-        Invoice.status == "posted",
-    ]
-    if department_id:
-        invoice_filter.append(Invoice.department_id == department_id)
-    invoices = select(Invoice.id).where(*invoice_filter).subquery()
-    # Invoice headers are the financial transaction unit. Related P2P rows never multiply them.
-    volume = session.scalar(select(func.count()).select_from(invoices)) or 0
-    by_currency = session.execute(
-        select(Invoice.currency, func.sum(Invoice.gross_amount))
-        .where(*invoice_filter)
-        .group_by(Invoice.currency)
-    ).all()
-    money = currency_totals([(c, a) for c, a in by_currency])
-    monthly = session.execute(
-        select(
-            func.to_char(Invoice.invoice_date, "YYYY-MM"),
-            func.count(),
-            Invoice.currency,
-            func.sum(Invoice.gross_amount),
-        )
-        .where(*invoice_filter)
-        .group_by(func.to_char(Invoice.invoice_date, "YYYY-MM"), Invoice.currency)
-        .order_by(func.to_char(Invoice.invoice_date, "YYYY-MM"), Invoice.currency)
-    ).all()
-    transaction_trend = [
-        {"month": m, "currency": c, "count": n, "value": format(a, "f")} for m, n, c, a in monthly
-    ]
-
-    # One succeeded execution per control definition in the selected scope and window.
     cutoff = datetime.combine(end + timedelta(days=1), time.min, UTC)
     beginning = datetime.combine(start, time.min, UTC)
-    run_query = select(ControlExecutionRun).where(
-        ControlExecutionRun.dataset_id == dataset_id,
-        ControlExecutionRun.status == RunStatus.SUCCEEDED,
-        ControlExecutionRun.completed_at >= beginning,
-        ControlExecutionRun.completed_at < cutoff,
-    )
-    run_department = ControlExecutionRun.parameters["scope"]["department_id"].as_string()
-    run_query = run_query.where(
-        run_department == str(department_id) if department_id else run_department.is_(None)
-    )
-    runs = session.scalars(
-        run_query.order_by(
-            ControlExecutionRun.completed_at.desc(), ControlExecutionRun.id.desc()
-        ).limit(1001)
-    ).all()
-    if len(runs) > 1000:
-        raise HTTPException(422, "Too many control runs for this range")
-    latest: dict[UUID, ControlExecutionRun] = {}
-    for run in runs:
-        latest.setdefault(run.control_definition_id, run)
-    eligible = sum(int(r.summary.get("records_processed", 0)) for r in latest.values())
-    failures = sum(int(r.summary.get("exception_count", 0)) for r in latest.values())
-    failures = min(failures, eligible)
-    failed_invoice_ids: set[UUID] = set()
-    high_invoice_ids: set[UUID] = set()
-    for row in session.execute(
-        select(ControlViolation.invoice_id, ControlViolation.severity).where(
-            ControlViolation.run_id.in_([r.id for r in latest.values()]),
-            ControlViolation.invoice_id.in_(select(invoices.c.id)),
-        )
-    ):
-        if row.invoice_id:
-            failed_invoice_ids.add(row.invoice_id)
-            if str(row.severity) in ("high", "critical"):
-                high_invoice_ids.add(row.invoice_id)
-    flagged = len(failed_invoice_ids)
-    high = len(high_invoice_ids)
-    exposed = (
-        session.execute(
+    # Restricted metrics must not influence a risk-only response, even via errors.
+    if actor.role != "viewer":
+        invoice_filter = [
+            Invoice.dataset_id == dataset_id,
+            Invoice.invoice_date >= start,
+            Invoice.invoice_date <= end,
+            Invoice.status == "posted",
+        ]
+        if department_id:
+            invoice_filter.append(Invoice.department_id == department_id)
+        invoices = select(Invoice.id).where(*invoice_filter).subquery()
+        # Invoice headers are the financial transaction unit. Related P2P rows never multiply them.
+        volume = session.scalar(select(func.count()).select_from(invoices)) or 0
+        by_currency = session.execute(
             select(Invoice.currency, func.sum(Invoice.gross_amount))
-            .where(Invoice.id.in_(failed_invoice_ids))
+            .where(*invoice_filter)
             .group_by(Invoice.currency)
         ).all()
-        if failed_invoice_ids
-        else []
-    )
-    exposure = currency_totals([(c, a) for c, a in exposed])
-    if latest and not failed_invoice_ids:
-        exposure = {currency: "0" for currency in money}
-    monthly_exposure = (
-        session.execute(
+        money = currency_totals([(c, a) for c, a in by_currency])
+        # Reuse the format bind so PostgreSQL groups and projects the same expression.
+        month_key = func.to_char(Invoice.invoice_date, "YYYY-MM")
+        monthly = session.execute(
             select(
-                func.to_char(Invoice.invoice_date, "YYYY-MM"),
+                month_key,
+                func.count(),
                 Invoice.currency,
                 func.sum(Invoice.gross_amount),
             )
-            .where(Invoice.id.in_(failed_invoice_ids))
-            .group_by(func.to_char(Invoice.invoice_date, "YYYY-MM"), Invoice.currency)
-            .order_by(func.to_char(Invoice.invoice_date, "YYYY-MM"), Invoice.currency)
+            .where(*invoice_filter)
+            .group_by(month_key, Invoice.currency)
+            .order_by(month_key, Invoice.currency)
         ).all()
-        if failed_invoice_ids
-        else []
-    )
-    exposure_trend = [
-        {"month": m, "currency": c, "value": format(a, "f")} for m, c, a in monthly_exposure
-    ]
+        transaction_trend = [
+            {"month": m, "currency": c, "count": n, "value": format(a, "f")}
+            for m, n, c, a in monthly
+        ]
+
+        # One succeeded execution per control definition in the selected scope and window.
+        run_query = select(ControlExecutionRun).where(
+            ControlExecutionRun.dataset_id == dataset_id,
+            ControlExecutionRun.status == RunStatus.SUCCEEDED,
+            ControlExecutionRun.completed_at >= beginning,
+            ControlExecutionRun.completed_at < cutoff,
+        )
+        run_department = ControlExecutionRun.parameters["scope"]["department_id"].as_string()
+        run_query = run_query.where(
+            run_department == str(department_id) if department_id else run_department.is_(None)
+        )
+        runs = session.scalars(
+            run_query.order_by(
+                ControlExecutionRun.completed_at.desc(), ControlExecutionRun.id.desc()
+            ).limit(1001)
+        ).all()
+        if len(runs) > 1000:
+            raise HTTPException(422, "Too many control runs for this range")
+        latest: dict[UUID, ControlExecutionRun] = {}
+        for run in runs:
+            latest.setdefault(run.control_definition_id, run)
+        eligible = sum(
+            int(r.summary.get("records_processed", 0)) - len(r.summary.get("not_evaluated", []))
+            for r in latest.values()
+        )
+        failures = sum(int(r.summary.get("exception_count", 0)) for r in latest.values())
+        if not 0 <= failures <= eligible:
+            raise HTTPException(409, "Inconsistent control coverage")
+        # Keep identifiers in SQL. A large flagged population can exceed the driver bind limit.
+        violations = select(ControlViolation.invoice_id).where(
+            ControlViolation.run_id.in_([r.id for r in latest.values()]),
+            ControlViolation.invoice_id.in_(select(invoices.c.id)),
+        )
+        flagged = high = 0
+        if latest:
+            flagged, high = session.execute(
+                violations.with_only_columns(
+                    func.count(ControlViolation.invoice_id.distinct()),
+                    func.count(ControlViolation.invoice_id.distinct()).filter(
+                        ControlViolation.severity.in_(["high", "critical"])
+                    ),
+                )
+            ).one()
+        monthly_exposure = (
+            session.execute(
+                select(
+                    month_key,
+                    Invoice.currency,
+                    func.sum(Invoice.gross_amount),
+                )
+                .where(Invoice.id.in_(violations))
+                .group_by(month_key, Invoice.currency)
+                .order_by(month_key, Invoice.currency)
+            ).all()
+            if flagged
+            else []
+        )
+        exposure = currency_totals([(c, a) for _, c, a in monthly_exposure])
+        if latest and not flagged:
+            exposure = {currency: "0" for currency in money}
+        exposure_trend = [
+            {"month": m, "currency": c, "value": format(a, "f")} for m, c, a in monthly_exposure
+        ]
 
     risk_filter = [
         RiskRegister.dataset_id == dataset_id,
@@ -185,19 +204,17 @@ def executive(
             RiskRegister.assessment_stale,
         ).where(*risk_filter)
     ).all()
-    risk_ids = [r.id for r in risks]
-    assessments = (
-        session.scalars(
-            select(RiskAssessment)
-            .where(RiskAssessment.risk_id.in_(risk_ids), RiskAssessment.assessed_at < cutoff)
-            .order_by(RiskAssessment.assessed_at.desc(), RiskAssessment.id.desc())
-        ).all()
-        if risk_ids
-        else []
+    # PostgreSQL DISTINCT ON keeps only the latest applicable assessment per risk.
+    assessments = session.scalars(
+        select(RiskAssessment)
+        .join(RiskRegister, RiskRegister.id == RiskAssessment.risk_id)
+        .where(*risk_filter, RiskAssessment.assessed_at < cutoff)
+        .distinct(RiskAssessment.risk_id)
+        .order_by(
+            RiskAssessment.risk_id, RiskAssessment.assessed_at.desc(), RiskAssessment.id.desc()
+        )
     )
-    current: dict[UUID, RiskAssessment] = {}
-    for assessment in assessments:
-        current.setdefault(assessment.risk_id, assessment)
+    current = {assessment.risk_id: assessment for assessment in assessments}
     categories: dict[str, int] = defaultdict(int)
     departments: dict[UUID, dict[str, Any]] = {}
     severity: dict[str, int] = defaultdict(int)
@@ -265,62 +282,67 @@ def executive(
     ]
     comparisons.sort(key=lambda row: (-row["critical"], -row["count"], row["department"]))
 
-    finding_query = select(AuditFinding).where(
-        AuditFinding.dataset_id == dataset_id,
-        AuditFinding.created_at >= beginning,
-        AuditFinding.created_at < cutoff,
-        AuditFinding.engagement_id.in_(
-            visible_engagements(actor).with_only_columns(AuditEngagement.id)
-        ),
-    )
-    if department_id:
-        finding_query = finding_query.join(
-            AuditEngagement, AuditFinding.engagement_id == AuditEngagement.id
-        ).where(AuditEngagement.department_id == department_id)
-    findings = session.scalars(
-        finding_query.order_by(AuditFinding.created_at.desc(), AuditFinding.id.desc()).limit(501)
-    ).all()
-    if len(findings) > 500:
-        raise HTTPException(422, "Too many findings for this range")
-    open_findings = [f for f in findings if str(f.status) != "closed"]
-    finding_ids = [f.id for f in open_findings]
-    overdue_rows = (
-        session.execute(
-            select(
-                RemediationAction.id,
-                RemediationAction.finding_id,
-                RemediationAction.description,
-                RemediationAction.due_date,
-            )
-            .where(
-                RemediationAction.finding_id.in_(finding_ids),
-                RemediationAction.due_date < end,
-                RemediationAction.status != "completed",
-            )
-            .order_by(RemediationAction.due_date, RemediationAction.id)
-            .limit(101)
-        ).all()
-        if finding_ids
-        else []
-    )
-    if len(overdue_rows) > 100:
-        raise HTTPException(422, "Too many overdue actions for this range")
-    recent = [
-        {"id": str(f.id), "title": f.title, "severity": str(f.severity), "status": str(f.status)}
-        for f in findings[:8]
-    ]
-    overdue = [
-        {
-            "id": str(a.id),
-            "finding_id": str(a.finding_id),
-            "description": a.description,
-            "due_date": a.due_date.isoformat(),
-        }
-        for a in overdue_rows[:8]
-    ]
-
     score = None
     if actor.role != "viewer":
+        finding_query = visible_findings(actor).where(
+            AuditFinding.dataset_id == dataset_id,
+            AuditFinding.created_at >= beginning,
+            AuditFinding.created_at < cutoff,
+        )
+        if department_id:
+            finding_query = finding_query.join(
+                AuditEngagement, AuditFinding.engagement_id == AuditEngagement.id
+            ).where(AuditEngagement.department_id == department_id)
+        findings = session.scalars(
+            finding_query.order_by(AuditFinding.created_at.desc(), AuditFinding.id.desc()).limit(
+                501
+            )
+        ).all()
+        if len(findings) > 500:
+            raise HTTPException(422, "Too many findings for this range")
+        open_findings = [f for f in findings if str(f.status) != "closed"]
+        finding_ids = [f.id for f in open_findings]
+        overdue_rows = (
+            session.execute(
+                visible_tasks(actor)
+                .with_only_columns(
+                    RemediationAction.id,
+                    RemediationAction.finding_id,
+                    RemediationAction.description,
+                    RemediationAction.due_date,
+                )
+                .where(
+                    RemediationAction.finding_id.in_(finding_ids),
+                    RemediationAction.due_date < end,
+                    RemediationAction.status != "completed",
+                )
+                .order_by(RemediationAction.due_date, RemediationAction.id)
+                .limit(101)
+            ).all()
+            if finding_ids
+            else []
+        )
+        if len(overdue_rows) > 100:
+            raise HTTPException(422, "Too many overdue actions for this range")
+        recent = [
+            {
+                "id": str(f.id),
+                "title": f.title,
+                "severity": str(f.severity),
+                "status": str(f.status),
+            }
+            for f in findings[:8]
+        ]
+        overdue = [
+            {
+                "id": str(a.id),
+                "finding_id": str(a.finding_id),
+                "description": a.description,
+                "due_date": a.due_date.isoformat(),
+            }
+            for a in overdue_rows[:8]
+        ]
+
         quality = session.execute(
             select(QualityValidationRun.report)
             .join(IngestionUpload)
@@ -347,7 +369,7 @@ def executive(
             .order_by(ModelEvaluation.evaluated_at.desc(), ModelEvaluation.id.desc())
             .limit(1)
         ).scalar()
-        if not department_id
+        if actor.role != "viewer" and not department_id
         else None
     )
     test_metrics = evaluation.get("model", {}).get("test", {}) if evaluation else {}
@@ -394,7 +416,7 @@ def executive(
         "severity_distribution": dict(severity),
         "department_comparison": comparisons,
         "control_effectiveness": {"passed": eligible - failures, "failed": failures}
-        if eligible and actor.role != "viewer"
+        if actor.role != "viewer" and eligible
         else None,
         "risk_categories": dict(categories),
         "recent_findings": recent if actor.role != "viewer" else [],

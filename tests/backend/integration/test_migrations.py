@@ -122,3 +122,23 @@ def test_clean_upgrade_schema_parity_and_rollback(disposable_database: Engine) -
     migrate(engine, "head")
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM roles")) == 4
+
+
+def test_reporting_upgrade_removes_legacy_and_future_table_grants(disposable_database):
+    engine = disposable_database
+    migrate(engine, "0014")
+    with engine.connect() as connection:
+        assert connection.scalar(
+            text("SELECT has_table_privilege('risklens_reader','users','SELECT')")
+        )
+    migrate(engine, "head")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE qa_new_table (id integer)"))
+        for table in ("users", "qa_new_table", "alembic_version"):
+            assert not connection.scalar(
+                text("SELECT has_table_privilege('risklens_reader',:table,'SELECT')"),
+                {"table": table},
+            )
+        assert connection.scalar(
+            text("SELECT has_table_privilege('risklens_reader','bi_transaction_analysis','SELECT')")
+        )

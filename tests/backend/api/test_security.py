@@ -97,3 +97,12 @@ def test_production_rejects_insecure_configuration(overrides):
     options.update(overrides)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, **options)
+
+
+def test_chunked_workflow_request_is_bounded_before_parsing(client):
+    response = client.post(
+        "/api/v1/audits/findings",
+        headers={"Content-Type": "application/json"},
+        content=iter([b" " * 131072, b" " * 131072, b"{}"]),
+    )
+    assert response.status_code == 413

@@ -126,12 +126,23 @@ def serialize(row: models.ModelGovernance) -> dict[str, Any]:
 def inventory(
     actor: Actor = PRINCIPAL, session: Session = SESSION, limit: int = LIMIT, offset: int = OFFSET
 ) -> dict[str, Any]:
-    query = select(models.ModelVersion, models.ModelRegistry).join(
-        models.ModelRegistry, models.ModelVersion.model_id == models.ModelRegistry.id
+    query = (
+        select(
+            models.ModelVersion,
+            models.ModelRegistry,
+            models.ModelGovernance.owner_id,
+            models.ModelGovernance.state,
+        )
+        .join(models.ModelRegistry, models.ModelVersion.model_id == models.ModelRegistry.id)
+        .outerjoin(
+            models.ModelGovernance,
+            models.ModelGovernance.model_version_id == models.ModelVersion.id,
+        )
     )
     if actor.role != "admin":
         query = query.where(
-            models.ModelVersion.feature_schema["department_ids"] == [str(actor.department_id)]
+            models.ModelVersion.feature_schema["department_ids"] == [str(actor.department_id)],
+            ~service.conflicting_enrollment(actor),
         )
     records = session.execute(
         query.order_by(
@@ -141,10 +152,7 @@ def inventory(
         .limit(limit + 1)
     ).all()
     items = []
-    for item, registry in records[:limit]:
-        row = session.scalar(
-            select(models.ModelGovernance).where(models.ModelGovernance.model_version_id == item.id)
-        )
+    for item, registry, owner_id, state in records[:limit]:
         items.append(
             {
                 "model_id": str(registry.id),
@@ -153,8 +161,8 @@ def inventory(
                 "version": item.version,
                 "algorithm": item.feature_schema.get("algorithm"),
                 "training_dataset_id": str(item.training_dataset_id),
-                "owner_id": str(row.owner_id) if row else None,
-                "governance_state": row.state if row else "not_enrolled",
+                "owner_id": str(owner_id) if owner_id else None,
+                "governance_state": state or "not_enrolled",
                 "legacy_status": str(item.status),
             }
         )
@@ -172,7 +180,8 @@ def versions(
     query = select(models.ModelVersion).where(models.ModelVersion.model_id == model_id)
     if actor.role != "admin":
         query = query.where(
-            models.ModelVersion.feature_schema["department_ids"] == [str(actor.department_id)]
+            models.ModelVersion.feature_schema["department_ids"] == [str(actor.department_id)],
+            ~service.conflicting_enrollment(actor),
         )
     rows = session.scalars(
         query.order_by(models.ModelVersion.version, models.ModelVersion.id)

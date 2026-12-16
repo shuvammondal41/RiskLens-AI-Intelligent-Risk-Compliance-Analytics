@@ -13,7 +13,7 @@ MAX_ROWS = 10_000
 MAX_COLUMNS = 32
 MAX_CELL = 2_000
 MAX_EXPANDED = 32 * 1024 * 1024
-PARSER_VERSION = "1.0.0"
+PARSER_VERSION = "1.0.1"
 MIMES = {
     ".csv": {"text/csv", "application/csv", "application/octet-stream"},
     ".xlsx": {
@@ -35,7 +35,7 @@ class Parsed:
     transformations: list[dict[str, str]]
 
 
-def _xml(data: bytes) -> ET.Element:
+def _xml(data: bytes, remaining: int) -> tuple[ET.Element, int]:
     # Restrict XML encodings so DTD scanning cannot be bypassed with UTF-16/32.
     try:
         source = data.decode("utf-8")
@@ -44,7 +44,29 @@ def _xml(data: bytes) -> ET.Element:
     if re.search(r"<!\s*(DOCTYPE|ENTITY)", source, re.I) or "\x00" in source:
         raise FileRejected("XML declarations/entities prohibited")
     try:
-        return ET.fromstring(source)
+        # Bound object growth across all parts, including irrelevant metadata.
+        parser = ET.XMLPullParser(events=("start", "end"))
+        depth = 0
+        root = None
+        for offset in range(0, len(source), 16384):
+            parser.feed(source[offset : offset + 16384])
+            for item in parser.read_events():
+                if len(item) != 2 or not isinstance(item[1], ET.Element):
+                    raise FileRejected("Invalid XML event")
+                event, node = item[0], item[1]
+                if event == "start":
+                    if root is None:
+                        root = node
+                    depth += 1
+                    remaining -= 1
+                    if depth > 64 or remaining < 0:
+                        raise FileRejected("Workbook XML complexity limit exceeded")
+                else:
+                    depth -= 1
+        parser.close()
+        if root is None:
+            raise FileRejected("Empty workbook XML")
+        return root, remaining
     except ET.ParseError as exc:
         raise FileRejected("Malformed workbook XML") from exc
 
@@ -61,7 +83,8 @@ def _excel(data: bytes) -> list[list[str]]:
             for info in infos:
                 path = info.filename
                 if (
-                    info.flag_bits & 1
+                    info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                    or info.flag_bits & 1
                     or path.startswith("/")
                     or "\\" in path
                     or ".." in path.split("/")
@@ -73,7 +96,10 @@ def _excel(data: bytes) -> list[list[str]]:
             required = {"[Content_Types].xml", "xl/workbook.xml", "xl/worksheets/sheet1.xml"}
             if not required <= set(names):
                 raise FileRejected("Unsupported workbook structure")
-            parts = {name: _xml(archive.read(name)) for name in names}
+            parts: dict[str, ET.Element] = {}
+            remaining = 1_000_000
+            for name in names:
+                parts[name], remaining = _xml(archive.read(name), remaining)
             for name, root in parts.items():
                 if any(e.attrib.get("TargetMode", "").lower() == "external" for e in root.iter()):
                     raise FileRejected("External workbook relationships prohibited")

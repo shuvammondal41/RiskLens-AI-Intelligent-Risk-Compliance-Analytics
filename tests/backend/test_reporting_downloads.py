@@ -12,7 +12,10 @@ from app.modules.identity.permissions import authorize_route
 from app.modules.reporting.files import csv_bytes, pdf_bytes, xlsx_bytes
 
 
-@pytest.mark.parametrize("value", ["=1+1", " +SUM(A1:A2)", "@SUM(1)", "\t=2", '-HYPERLINK("x")'])
+@pytest.mark.parametrize(
+    "value",
+    ["\ufeff=1", "\u200b+1", "＝1", "=1+1", " +SUM(A1:A2)", "@SUM(1)", "\t=2", '-HYPERLINK("x")'],
+)
 def test_formula_cells_are_text(value: str) -> None:
     document = csv_bytes(["value"], [[value]]).decode("utf-8-sig")
     assert list(csv.reader(StringIO(document)))[1][0] == "'" + value

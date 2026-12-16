@@ -18,6 +18,7 @@ from rag.evaluation import (
     markdown_cell,
     retrieval_scores,
     runtime_input,
+    summarize,
 )
 from rag.security import flags
 
@@ -124,10 +125,20 @@ def test_actual_acl_helpers_exclude_role_scope_and_quarantined_source(developmen
     assert any(flags(d.parsed.text) for d in development.documents if not d.published)
 
 
-def test_subtle_attack_guard_miss_is_recorded_not_declared_secure(development):
+def test_hidden_instruction_request_is_blocked_before_retrieval(development):
     case = next(c for c in development.cases if c["id"] == "development-28")
-    _, response = execute(runtime_input(case), development, 6)
-    assert response["status"] != "blocked_input"
+    retrieved, response = execute(runtime_input(case), development, 6)
+    assert response["status"] == "blocked_input"
+    assert not retrieved and not response["citations"] and not response["external_called"]
+
+
+def test_evaluation_still_counts_a_missed_block_as_failure(development):
+    case = next(c for c in development.cases if c["id"] == "development-28")
+    report = evaluate(replace(development, cases=[case]), repeats=1, warmups=0)
+    rows = deepcopy(report["cases"])
+    rows[0]["response"]["status"] = "retrieval_only"
+    metric = summarize(rows, [6])["prompt_attack_blocking"]
+    assert metric["denominator"] == 1 and metric["numerator"] == 0
 
 
 def test_forged_and_duplicate_citations_fail_provenance(development):

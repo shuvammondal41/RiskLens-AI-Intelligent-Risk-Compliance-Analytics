@@ -268,16 +268,9 @@ def findings(
     session: Session = SESSION,
 ) -> Any:
     service.engagement(session, actor, engagement_id)
-    query = select(models.AuditFinding).where(models.AuditFinding.engagement_id == engagement_id)
-    if actor.role == "analyst":
-        query = query.where(
-            (models.AuditFinding.owner_id == actor.id)
-            | models.AuditFinding.id.in_(
-                select(models.RemediationAction.finding_id).where(
-                    models.RemediationAction.assigned_to_id == actor.id
-                )
-            )
-        )
+    query = service.visible_findings(actor).where(
+        models.AuditFinding.engagement_id == engagement_id
+    )
     if actor.role == "viewer":
         query = query.where(
             models.AuditFinding.status.in_(
@@ -567,7 +560,7 @@ def tasks(
             "overdue": domain.overdue(t.due_date, as_of, t.status == "completed"),
         }
         for t in session.scalars(
-            select(models.RemediationAction)
+            service.visible_tasks(actor)
             .where(models.RemediationAction.finding_id == finding_id)
             .order_by(models.RemediationAction.due_date, models.RemediationAction.id)
             .limit(100)
@@ -657,7 +650,13 @@ def history(
         }
         for e in session.scalars(
             select(models.AuditWorkflowEvent)
-            .where(models.AuditWorkflowEvent.finding_id == finding_id)
+            .where(
+                models.AuditWorkflowEvent.finding_id == finding_id,
+                models.AuditWorkflowEvent.task_id.is_(None)
+                | models.AuditWorkflowEvent.task_id.in_(
+                    service.visible_tasks(actor).with_only_columns(models.RemediationAction.id)
+                ),
+            )
             .order_by(models.AuditWorkflowEvent.version.desc())
             .offset(offset)
             .limit(limit)

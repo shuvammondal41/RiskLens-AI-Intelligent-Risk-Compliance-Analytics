@@ -7,7 +7,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.orm import Session
 
 from app import models
@@ -18,11 +18,31 @@ from ml.drift import monitor
 from . import domain
 
 
+def conflicting_enrollment(actor: Actor) -> ColumnElement[bool]:
+    """Permit unregistered versions, but fail closed on inconsistent attribution."""
+    return (
+        select(models.ModelGovernance.id)
+        .where(
+            models.ModelGovernance.model_version_id == models.ModelVersion.id,
+            models.ModelGovernance.department_id.is_distinct_from(actor.department_id),
+        )
+        .correlate(models.ModelVersion)
+        .exists()
+    )
+
+
 def version(session: Session, actor: Actor, vid: UUID, lock: bool = False) -> models.ModelVersion:
     item = session.get(models.ModelVersion, vid, with_for_update=lock, populate_existing=lock)
     if item is None or (
         actor.role != "admin"
-        and item.feature_schema.get("department_ids") != [str(actor.department_id)]
+        and (
+            item.feature_schema.get("department_ids") != [str(actor.department_id)]
+            or session.scalar(
+                select(conflicting_enrollment(actor))
+                .select_from(models.ModelVersion)
+                .where(models.ModelVersion.id == vid)
+            )
+        )
     ):
         raise HTTPException(404, "Model version not found")
     return item
