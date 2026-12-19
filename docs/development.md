@@ -4,7 +4,7 @@ Run from the risklens-ai/ repository root. Use [Deployment](../DEPLOYMENT.md) fo
 
 ## Prerequisites and private configuration
 
-- Python **3.12.13**, Node **24.14.0**, npm, and Docker with Compose v2 supporting `up --wait` and dependency health conditions. The local frontend checks ran on Node 26.0.0, not the pinned container runtime.
+- Python **3.12.13** for native checks (3.12.16 in the rebuilt image), Node **24.24.0**, npm, and Docker with Compose v2 supporting `up --wait` and dependency health conditions. The local frontend checks ran on Node 26.0.0, not the pinned container runtime.
 - Ports 5173, 8000 and 5432 available. Compose publishes them only on loopback; the database hostname inside containers is `db`.
 - The frontend dependency graph is locked in the root package-lock.json. Python dependencies are resolved in uv.lock.
 
@@ -78,7 +78,7 @@ Use the opt-in task for clean-database upgrade/rollback/re-upgrade checks. It cr
 docker compose --profile test run --rm database-tests
 ```
 
-0002 downgrade destroys all application tables/data; use it only in the disposable test. 0001 retains vector. Readiness requires revision 0015. For populated deployments use reviewed forward repair and backups. The test task alone receives bootstrap credentials; never run it against production.
+0002 downgrade destroys all application tables/data; use it only in the disposable test. 0001 retains vector. Readiness requires revision 0017. For populated deployments use reviewed forward repair and backups. The test task alone receives bootstrap credentials; never run it against production.
 
 ## Tests and frontend build
 

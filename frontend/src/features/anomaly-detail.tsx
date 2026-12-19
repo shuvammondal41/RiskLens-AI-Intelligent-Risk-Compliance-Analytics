@@ -8,7 +8,7 @@ import { ErrorState, LoadingState } from '@/components/ui/states'
 import { getJson, sendJson } from '@/lib/api'
 import { isObject } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
-import { MetricChart } from '@/components/metric-chart'
+import { FeatureEvidence, HoldoutMetrics } from './anomaly-evidence'
 
 const reviewSchema = z.object({ decision: z.enum(['dismissed', 'needs_information', 'escalated_for_investigation']),
   rationale: z.string().trim().min(1).max(2000) })
@@ -44,7 +44,9 @@ export function AnomalyDetail({ id, model, close }: { id: string; model: string;
   const [invoice, setInvoice] = useState('')
   const run = useQuery({ queryKey: ['anomaly-run', id], queryFn: ({ signal }) => getJson(`/api/v1/anomalies/runs/${id}`, signal) })
   const explanations = useQuery({ queryKey: ['anomaly-explanations', id], queryFn: ({ signal }) => getJson(`/api/v1/anomalies/runs/${id}/explanations`, signal) })
-  const evaluation = useQuery({ queryKey: ['anomaly-evaluation', model], queryFn: ({ signal }) => getJson(`/api/v1/anomalies/models/${model}/evaluation`, signal) })
+  const canEvaluate = user.permissions.includes('GET /api/v1/anomalies/models/{version_id}/evaluation')
+  const canReview = user.permissions.includes('POST /api/v1/anomalies/runs/{run_id}/invoices/{invoice_id}/reviews')
+  const evaluation = useQuery({ enabled: canEvaluate, queryKey: ['anomaly-evaluation', model], queryFn: ({ signal }) => getJson(`/api/v1/anomalies/models/${model}/evaluation`, signal) })
   const result = isObject(run.data) && isObject(run.data.result) ? run.data.result : undefined
   const ids = Array.isArray(result?.invoice_ids) ? result.invoice_ids as string[] : []
   const scores = Array.isArray(result?.scores) ? result.scores as number[] : []
@@ -54,16 +56,16 @@ export function AnomalyDetail({ id, model, close }: { id: string; model: string;
     {run.isPending ? <LoadingState /> : run.isError ? <ErrorState message={run.error.message} retry={() => void run.refetch()} /> :
       <div className="space-y-5 text-body"><p>Status: {String(isObject(run.data) ? run.data.status : 'Unavailable')}</p>
         {ids.length ? <div className="overflow-auto"><table className="w-full text-left"><thead><tr><th>Invoice</th><th>Score</th><th>Flag</th><th>Review</th></tr></thead>
-          <tbody>{ids.map((item, index) => <tr key={item} className="border-t"><td className="py-2"><Button variant="link" onClick={() => setInvoice(item)}>{item}</Button></td>
+          <tbody>{ids.map((item, index) => <tr key={item} className="border-t"><td className="py-2">{canReview && flagged[index] === true ? <Button variant="link" onClick={() => setInvoice(item)}>{item}</Button> : item}</td>
             <td>{Number.isFinite(scores[index]) ? scores[index].toFixed(4) : 'Unavailable'}</td>
-            <td>{flagged[index] ? 'Flagged' : 'Not flagged'}</td><td>{statuses[index] ?? 'Unavailable'}</td></tr>)}</tbody></table></div> :
+            <td>{typeof flagged[index] === 'boolean' ? (flagged[index] ? 'Flagged' : 'Not flagged') : 'Unavailable'}</td><td>{statuses[index] ?? 'Unavailable'}</td></tr>)}</tbody></table></div> :
           <p>No scored invoices available.</p>}
-        {invoice && flagged[ids.indexOf(invoice)] && user.permissions.includes('POST /api/v1/anomalies/runs/{run_id}/invoices/{invoice_id}/reviews') && <Review key={invoice} runId={id} invoiceId={invoice} />}
+        {invoice && flagged[ids.indexOf(invoice)] === true && canReview && <Review key={invoice} runId={id} invoiceId={invoice} />}
         <section className="border-t pt-4"><h3 className="font-semibold">Feature explanations</h3>{explanations.isPending ? <LoadingState /> :
-          explanations.isError ? <ErrorState message={explanations.error.message} /> : <pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(explanations.data, null, 2)}</pre>}</section>
-        <section className="border-t pt-4"><h3 className="font-semibold">Model evaluation</h3>{evaluation.isPending ? <LoadingState /> :
+          explanations.isError ? <ErrorState message={explanations.error.message} /> : <FeatureEvidence payload={explanations.data} />}</section>
+        <section className="border-t pt-4"><h3 className="font-semibold">Model evaluation</h3>{!canEvaluate ? <p>Evaluation unavailable for your role.</p> : evaluation.isPending ? <LoadingState /> :
           evaluation.isError ? <p className="text-muted-foreground">Evaluation unavailable: {evaluation.error.message}</p> :
-            <MetricChart metrics={isObject(evaluation.data) ? evaluation.data.metrics : undefined} title="Model evaluation" />}</section>
+            <HoldoutMetrics payload={evaluation.data} />}</section>
       </div>}
   </Drawer>
 }

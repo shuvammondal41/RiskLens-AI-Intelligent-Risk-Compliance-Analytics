@@ -16,7 +16,7 @@ This is offline parser/rule evidence, not HTTP/PostgreSQL acceptance. Python 3.1
 | `.venv/bin/python -m mypy` | Exit 1; module not installed |
 | `command -v docker; command -v psql` | Exit 1; neither executable present; no SQL/container command ran |
 
-Ruff used the existing cached 0.16.4 binary at `/Users/shuvam/.cache/uv/wheels-v3/pypi/ruff/ruff-0.16.4-py3-none-macosx_11_0_arm64/ruff-0.16.4.data/scripts/ruff`. Three default-command skips: real Faker provider, opt-in original generator scale case, and opt-in data quality scale case. The latter ran separately; the earlier 100k generator/control reports were not modified or rerun. These commands are a selected available regression suite, not a passing full backend suite. New governance behavior contributes 92 passing default cases; existing 133 cases still pass. The nine new backend HTTP/integration cases remain unexecuted.
+Ruff used the existing cached 0.16.4 binary at `~/.cache/uv/wheels-v3/pypi/ruff/ruff-0.16.4-py3-none-macosx_11_0_arm64/ruff-0.16.4.data/scripts/ruff`. Three default-command skips: real Faker provider, opt-in original generator scale case, and opt-in data quality scale case. The latter ran separately; the earlier 100k generator/control reports were not modified or rerun. These commands are a selected available regression suite, not a passing full backend suite. New governance behavior contributes 92 passing default cases; existing 133 cases still pass. The nine new backend HTTP/integration cases remain unexecuted.
 
 ## Retained 10k pipeline measurement
 

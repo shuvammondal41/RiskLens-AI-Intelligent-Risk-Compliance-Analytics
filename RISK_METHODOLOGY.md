@@ -85,4 +85,4 @@ Ordinal labels are not ratio-scale measurements: multiplying them produces a pri
 
 ## Runtime status
 
-Source APIs, model extensions, migration 0008 and tests are implemented; actual PostgreSQL/migration/HTTP authorization acceptance remains blocked by unavailable backend packages/tools. Trusted authentication integration is absent, so business endpoints deny by default. See [risk APIs and commands](docs/enterprise-risk.md), [actual verification](docs/verification-enterprise-risk.md) and [metrics ledger](PROJECT_METRICS.md). No claim of an official PwC methodology or certified ISO/COSO implementation is made.
+The [release test report](TEST_REPORT.md) covers PostgreSQL integration, risk assessment and permission checks through revision 0015. Independent real-world policy validation remains outside this synthetic project.

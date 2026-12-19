@@ -48,3 +48,34 @@ def test_department_scope_is_rejected_before_database_access():
         executive(session, actor, uuid4(), date(2026, 1, 1), date(2026, 1, 2), uuid4())
     assert error.value.status_code == 403
     assert session.mock_calls == []
+
+
+def test_indicator_denominators_exclude_unevaluated_and_preserve_unknown():
+    from app.modules.reporting.executive import indicators
+
+    rows = indicators(
+        {
+            "RC-001": {"records_processed": 5, "exception_count": 1, "not_evaluated": [{}, {}]},
+            "RC-003": {"records_processed": 10, "exception_count": 0},
+            "RC-006": {"records_processed": 2, "exception_count": 0, "not_evaluated": [{}, {}]},
+        }
+    )
+    assert {r["rule"]: r["percent"] for r in rows} == {
+        "RC-001": "33.33",
+        "RC-003": "0.00",
+        "RC-006": None,
+    }
+    assert all(row["percent"] is None for row in indicators({}))
+
+
+def test_bad_run_cannot_hide_in_aggregate_coverage():
+    from app.modules.reporting.executive import indicators
+
+    with pytest.raises(HTTPException) as error:
+        indicators(
+            {
+                "RC-001": {"records_processed": 10, "exception_count": 0},
+                "RC-003": {"records_processed": 1, "exception_count": 2},
+            }
+        )
+    assert error.value.status_code == 409

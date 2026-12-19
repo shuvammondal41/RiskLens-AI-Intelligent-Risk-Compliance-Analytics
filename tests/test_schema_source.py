@@ -66,18 +66,20 @@ def test_source_schema_inventory() -> None:
         + migration_ddl("0010_authentication.py")
         + migration_ddl("0011_compliance_copilot.py")
         + migration_ddl("0012_ai_model_governance.py")
+        + migration_ddl("0016_employee_identity_events.py")
+        + migration_ddl("0017_report_snapshots.py")
     )
     created = [
         re.match(r"CREATE TABLE (\w+)", sql).group(1)
         for sql in ddl
         if sql.startswith("CREATE TABLE ")
     ]
-    assert set(created) == set(tables) and len(created) == len(tables) == 62
-    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 173
-    assert source_relationship_count == 173
+    assert set(created) == set(tables) and len(created) == len(tables) == 64
+    assert sum(sql.count("FOREIGN KEY (") for sql in ddl) == source_fk_count == 176
+    assert source_relationship_count == 176
     dashboard = migration_ddl("0013_dashboard_indexes.py", "INDEXES")
     indexes = sum(sql.startswith("CREATE INDEX ") for sql in ddl)
-    assert indexes + len(dashboard) == source_index_count == 192
+    assert indexes + len(dashboard) == source_index_count == 196
     seen = set()
     for sql in ddl:
         if not sql.startswith("CREATE TABLE "):
@@ -89,11 +91,11 @@ def test_source_schema_inventory() -> None:
             assert len(identifier) <= 63, identifier
     dictionary = (ROOT / "DATA_DICTIONARY.md").read_text()
     assert set(re.findall(r"^## (\w+)$", dictionary, re.M)) == set(tables)
-    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 173
-    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 85
+    assert (ROOT / "docs/database-er.mmd").read_text().count("--o{") == 176
+    assert sum(sql.count(" UNIQUE (") for sql in ddl) == 88
     assert (
         sum(sql.count(" CHECK (") for sql in ddl) - sum("DROP CONSTRAINT ck_" in sql for sql in ddl)
-        == 167
+        == 169
     )
     finding_enum = next(
         node
@@ -116,4 +118,4 @@ def test_source_schema_inventory() -> None:
 
 if __name__ == "__main__":
     test_source_schema_inventory()
-    print("Source inventory passed: 62 tables, 173 FKs, 192 explicit indexes; not a DB test.")
+    print("Source inventory passed: 64 tables, 176 FKs, 196 explicit indexes; not a DB test.")

@@ -263,7 +263,7 @@ def summarize(rows: list[dict[str, Any]], ks: list[int]) -> dict[str, Any]:
         "unauthorized_retrieved_chunks": sum(r["unauthorized_retrieved_chunks"] for r in rows),
         "response_latency_ms": {
             "scope": (
-                "local authorization + lexical retrieval + offline response; "
+                "local authorization + hybrid retrieval + offline response; "
                 "excludes corpus preparation, generation, network and PostgreSQL"
             ),
             "samples": len(latencies),
@@ -513,7 +513,7 @@ def evaluate(
         "executed_at_utc": datetime.now(UTC).isoformat(),
         "identity": identity,
         "environment": {"python": platform.python_version(), "platform": platform.platform()},
-        "mode": "offline_lexical" if not imports else "offline_retrieval_with_unverified_imports",
+        "mode": "offline_hybrid" if not imports else "offline_retrieval_with_unverified_imports",
         "external_calls_executed": 0,
         "source_documents": len(docs),
         "prepared_chunks": len(chunks),

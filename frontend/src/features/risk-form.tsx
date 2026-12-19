@@ -31,20 +31,31 @@ export function RiskForm({ dataset, row, close }: { dataset: string; row?: Recor
     if (!Array.isArray(result) || !result.every(isObject)) throw new Error('Invalid risk policy list.')
     return result
   } })
+  const policy = policies.data?.find(item => item.id === values.policy_id)
+  const categories = isObject(policy?.configuration) ? policy.configuration.categories : undefined
   const save = useMutation({ mutationFn: async () => {
     const checked = (row ? profile : creation).safeParse({ ...values, appetite_limit: values.appetite_limit || null, dataset_id: dataset })
     if (!checked.success) throw new Error(checked.error.issues[0].path.join('.') + ': ' + checked.error.issues[0].message)
     return row ? sendJson(`/api/v1/risks/${String(row.id)}`, 'PUT', { ...checked.data, version: row.lock_version }) :
       sendJson('/api/v1/risks', 'POST', checked.data)
-  }, onSuccess: () => { void cache.invalidateQueries({ queryKey: ['records'] }); close() }, onError: e => setError(e.message) })
+  }, onSuccess: () => { void cache.invalidateQueries({ queryKey: ['records'] })
+    if (row) {
+      void cache.invalidateQueries({ queryKey: ['risk-edit', row.id] })
+      void cache.invalidateQueries({ queryKey: ['record-detail'] })
+    }
+    close() }, onError: e => setError(e.message) })
   const field = (key: string, title: string, area = false) => <label className="flex flex-col gap-1 text-body" key={key}>{title}
     {area ? <Textarea value={values[key]} maxLength={4000} onChange={event => setValues({ ...values, [key]: event.target.value })} /> :
       <Input value={values[key]} onChange={event => setValues({ ...values, [key]: event.target.value })}
         type={key === 'review_date' ? 'date' : 'text'} />}</label>
   return <Dialog open onOpenChange={open => { if (!open) close() }} title={row ? 'Edit risk' : 'Create risk'} description="The backend verifies ownership, scope and version" className="max-w-2xl">
     {policies.isPending ? <LoadingState /> : policies.isError ? <ErrorState message={policies.error.message} retry={() => void policies.refetch()} /> :
+      !policies.data.length ? <p role="status">Risk creation is unavailable until an administrator registers a risk policy.</p> :
       <form className="grid gap-3 sm:grid-cols-2" onSubmit={event => { event.preventDefault(); save.mutate() }}>
-        {!row && field('code', 'Risk code')}{field('title', 'Title')}{field('category', 'Category')}
+        {!row && field('code', 'Risk code')}{field('title', 'Title')}{isObject(categories) ?
+          <label>Category<Select value={values.category} onChange={event => setValues({ ...values, category: event.target.value })}>
+            <option value="">Select category</option>{Object.entries(categories).map(([key, title]) =>
+              <option key={key} value={key}>{String(title)}</option>)}</Select></label> : field('category', 'Category')}
         {field('business_process', 'Business process')}{field('owner_id', 'Owner ID')}
         {!row && field('department_id', 'Department ID')}
         <label className="flex flex-col gap-1 text-body">Risk policy<Select value={values.policy_id} onChange={event => setValues({ ...values, policy_id: event.target.value })}>

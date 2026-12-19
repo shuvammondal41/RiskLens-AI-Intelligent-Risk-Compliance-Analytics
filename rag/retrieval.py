@@ -1,4 +1,4 @@
-"""Offline lexical hashing is a transparent fallback, not semantic model inference."""
+"""Hybrid retrieval on authorized content. Sparse domain concepts, no remote inference."""
 
 import hashlib
 import math
@@ -8,6 +8,59 @@ from dataclasses import dataclass
 from typing import Any
 
 OFFLINE_PROFILE = "offline-hash-v1:256"
+RANK_PROFILE = "local-idf-concepts-v1"
+# Disjoint synonym sets define sparse semantic dimensions. They contain no answers,
+# source identities or benchmark labels. Unknown terms retain their own dimension.
+_GROUPS = (
+    "vendor vendors supplier suppliers counterparty counterparties",
+    "payment payments disbursement disbursements payout payouts remittance settlement",
+    "invoice invoices billing bill bills",
+    "receipt receipts delivery deliveries shipment shipments",
+    "order orders",
+    "procurement purchase purchases purchasing",
+    "risk risks",
+    "bank banking",
+    "amount amounts value values",
+    "employee employees personnel staff worker workers",
+    "expense expenses expenditure expenditures",
+    "verify verification verified validate validation confirm confirmation",
+    "approval approvals approve approves approved "
+    "authorization authorize authorized consent signoff",
+    "review reviews reviewed examine examination",
+    "grant grants granted",
+    "deadline deadlines timeframe timeframes",
+    "limit limits threshold thresholds ceiling cap",
+    "revoke revoked revocation withdraw",
+    "exception exceptions breach breaches violation violations",
+    "mitigate mitigation remediation remediate corrective",
+    "close closed closure",
+    "evidence documentation proof",
+    "duplicate duplicates duplicated repeated repetition",
+    "retain retained retention keep",
+    "external outside thirdparty",
+    "change changes changing changed modification modifications",
+    "independent independently",
+    "control controls safeguard safeguards",
+    "access permissions permission",
+    "audit audits auditing",
+    "finding findings",
+    "confidential sensitive restricted",
+    "currency currencies",
+    "price prices pricing",
+    "account accounts",
+    "require required requirements requires mandatory",
+    "before prior precede precedes",
+    "execution execute executed",
+    "register onboarding activation",
+)
+_CONCEPT = {w: group.split()[0] for group in _GROUPS for w in group.split()}
+
+
+def semantic_vector(text: str) -> set[str]:
+    """Binary sparse concept vector, represented by its non-zero dimensions."""
+    return {_CONCEPT.get(w, w) for w in terms(text)}
+
+
 STOP = frozenset(
     "the a an is are to of and or in for on with what which how must should policy".split()
 )
@@ -74,22 +127,32 @@ def rank(
 ) -> list[Evidence]:
     from dataclasses import replace
 
-    query = embed(question)
-    query_terms = terms(question)
+    query = terms(question)
+    meaning = semantic_vector(question)
+    tokens = [terms(item.text) for item in candidates]
+    # Local IDF is computed strictly after ACL and source filters.
+    df = Counter(word for words in tokens for word in words)
+    weights = {w: 1 + math.log((1 + len(tokens)) / (1 + df[w])) for w in query}
     scored = []
-    for item in candidates:
-        overlap = query_terms & terms(item.text)
-        if not summary and (
-            len(overlap) < min(2, len(query_terms))
-            or not query_terms
-            or len(overlap) / len(query_terms) < 0.2
-        ):
-            continue  # Reject hash collisions and weak one-word matches in longer questions.
-        vector = embed(item.text)
-        score = sum(a * b for a, b in zip(query, vector, strict=True))
-        if summary or score > 0:
-            scored.append(replace(item, score=score))
+    for item, words in zip(candidates, tokens, strict=True):
+        dimensions = {_CONCEPT.get(w, w) for w in words}
+        matched = meaning & dimensions
+        coverage = len(matched) / max(1, len(meaning))
+        # A pair of generic aliases alone cannot establish the topic of a longer question.
+        if not summary and len(query & words) < 2 and coverage < 0.5:
+            continue
+        if not summary and (not matched or len(matched) < min(2, len(meaning)) or coverage < 0.2):
+            continue
+        cosine = len(matched) / math.sqrt(max(1, len(meaning) * len(dimensions)))
+        lexical = sum(weights[w] for w in sorted(query & words)) / (
+            sum(weights[w] for w in sorted(query)) or 1
+        )
+        score = 0.45 * lexical + 0.35 * coverage + 0.2 * cosine
+        scored.append(replace(item, score=score))
     scored.sort(key=lambda item: (-item.score, item.document_id, item.chunk_id))
+    if scored and not summary:
+        # Do not pad citations with tangential passages simply to fill the budget.
+        scored = [item for item in scored if item.score >= 0.52 * scored[0].score]
     selected: list[Evidence] = []
     # Prefer source diversity, then fill remaining context by score.
     seen = set()

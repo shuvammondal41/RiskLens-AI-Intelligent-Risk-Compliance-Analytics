@@ -1,0 +1,996 @@
+{
+  "collected": "2026-12-19T19:05:54.640199+00:00",
+  "controls": {
+    "controls": 20,
+    "detection_seconds": 37.549817374994745,
+    "exposure": {
+      "basis": "unique gross obligations at risk, not estimated loss or cash recoverable",
+      "by_currency": {
+        "USD": "71669480.2400"
+      },
+      "unique_obligations": 7881,
+      "unquantified_exceptions": 0
+    },
+    "implementation_sha256": {
+      "engine.py": "7c4a55e4d307ac282b700dcb79a6ba04947f1cda01de824c8b3695673bf87ddf",
+      "evaluate.py": "5d269157d1bdcf2ff369b6b40d99fc571d2942c19c139898f893bb9f91299188",
+      "registry.py": "dbf42f56acf3d959c0152da8617c02ed69c7cd9f82165e91ee27f90f27d44ec8"
+    },
+    "invoice_records": 100000,
+    "limitations": [
+      "Recipe labels are not exhaustive policy judgments; FP counts are provisional",
+      "RC-013/016/018/020 have no injection reference and are not scored",
+      "Invoice projection collapses payments; this is not payment-level accuracy",
+      "No detector thresholds or source records were adjusted to improve these measurements",
+      "Employee bank and linked user fields are absent in this artifact"
+    ],
+    "metrics": {
+      "RC-001": {
+        "duration_seconds": 0.3399849580018781,
+        "exceptions": 624,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 100000,
+        "reference_positives": 624,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 624
+      },
+      "RC-002": {
+        "duration_seconds": 0.29591662500752136,
+        "exceptions": 624,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-003": {
+        "duration_seconds": 0.10592737499973737,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 100000,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-004": {
+        "duration_seconds": 0.3825072499894304,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 312,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 100000,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-005": {
+        "duration_seconds": 0.2888955419912236,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 312,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 100000,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-006": {
+        "duration_seconds": 0.5520394999912241,
+        "exceptions": 624,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 312,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 100000,
+        "reference_positives": 624,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 624
+      },
+      "RC-007": {
+        "duration_seconds": 0.5619623329985188,
+        "exceptions": 357,
+        "false_negatives": 38,
+        "false_positives": 83,
+        "not_evaluated": 0,
+        "precision": 0.7675070028011205,
+        "recall": 0.8782051282051282,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 274
+      },
+      "RC-008": {
+        "duration_seconds": 0.5038895830075489,
+        "exceptions": 274,
+        "false_negatives": 38,
+        "false_positives": 0,
+        "not_evaluated": 312,
+        "precision": 1.0,
+        "recall": 0.8782051282051282,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 274
+      },
+      "RC-009": {
+        "duration_seconds": 0.5177936250111088,
+        "exceptions": 268,
+        "false_negatives": 44,
+        "false_positives": 0,
+        "not_evaluated": 312,
+        "precision": 1.0,
+        "recall": 0.8589743589743589,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 268
+      },
+      "RC-010": {
+        "duration_seconds": 31.123094292008318,
+        "exceptions": 710,
+        "false_negatives": 0,
+        "false_positives": 86,
+        "not_evaluated": 0,
+        "precision": 0.8788732394366198,
+        "recall": 1.0,
+        "records_processed": 99688,
+        "reference_positives": 624,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 624
+      },
+      "RC-011": {
+        "duration_seconds": 0.1890855840028962,
+        "exceptions": 6,
+        "false_negatives": 1,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 0.8571428571428571,
+        "records_processed": 88479,
+        "reference_positives": 7,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 6
+      },
+      "RC-012": {
+        "duration_seconds": 0.08634837499994319,
+        "exceptions": 2,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 499,
+        "reference_positives": 523,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 523
+      },
+      "RC-013": {
+        "duration_seconds": 0.13156249999883585,
+        "exceptions": 1,
+        "false_negatives": null,
+        "false_positives": null,
+        "not_evaluated": 0,
+        "precision": null,
+        "recall": null,
+        "records_processed": 499,
+        "reference_positives": null,
+        "reference_status": "not_evaluated_no_positive_recipe_reference",
+        "true_positives": null
+      },
+      "RC-014": {
+        "duration_seconds": 0.22233154199784622,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-015": {
+        "duration_seconds": 0.222680874998332,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-016": {
+        "duration_seconds": 0.1921920409949962,
+        "exceptions": 50,
+        "false_negatives": null,
+        "false_positives": null,
+        "not_evaluated": 0,
+        "precision": null,
+        "recall": null,
+        "records_processed": 100000,
+        "reference_positives": null,
+        "reference_status": "not_evaluated_no_positive_recipe_reference",
+        "true_positives": null
+      },
+      "RC-017": {
+        "duration_seconds": 0.2198229580098996,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-018": {
+        "duration_seconds": 0.07374087499920279,
+        "exceptions": 1326,
+        "false_negatives": null,
+        "false_positives": null,
+        "not_evaluated": 0,
+        "precision": null,
+        "recall": null,
+        "records_processed": 10000,
+        "reference_positives": null,
+        "reference_status": "not_evaluated_no_positive_recipe_reference",
+        "true_positives": null
+      },
+      "RC-019": {
+        "duration_seconds": 0.7420428750046995,
+        "exceptions": 312,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "not_evaluated": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "records_processed": 88479,
+        "reference_positives": 312,
+        "reference_status": "recipe_reference_only",
+        "true_positives": 312
+      },
+      "RC-020": {
+        "duration_seconds": 0.7285100830049487,
+        "exceptions": 125,
+        "false_negatives": null,
+        "false_positives": null,
+        "not_evaluated": 0,
+        "precision": null,
+        "recall": null,
+        "records_processed": 298167,
+        "reference_positives": null,
+        "reference_status": "not_evaluated_no_positive_recipe_reference",
+        "true_positives": null
+      }
+    },
+    "operational_sha256": "d92f0e69b2a6169f36fb401d83a15d08de0e2064c8a4778c6f8cab4aa710433a",
+    "scope": "Scope(start=datetime.date(2025, 1, 1), end=datetime.date(2025, 12, 31), as_of=datetime.datetime(2025, 12, 31, 23, 59, 59, 999999, tzinfo=datetime.timezone.utc), department_id=None)",
+    "source_artifact": "reports/generated/priority-18/release-source",
+    "synthetic_only": true,
+    "total_seconds": 42.99904062499991
+  },
+  "ml": {
+    "config": {
+      "currency": "USD",
+      "department_id": null,
+      "features": [
+        "log_amount",
+        "vendor_amount_deviation",
+        "vendor_prior_count",
+        "vendor_count_30d",
+        "department_amount_deviation",
+        "vendor_age_days",
+        "days_since_vendor_invoice",
+        "prior_payment_delay_days",
+        "prior_approval_hours",
+        "po_relative_difference",
+        "missing_po",
+        "month_sin",
+        "month_cos",
+        "invoice_weekday",
+        "missing_payment_history",
+        "missing_approval_history",
+        "missing_vendor_history",
+        "prior_vendor_amount",
+        "net_line_variance",
+        "prior_receipt_missing",
+        "other_orders_near_placement",
+        "payment_terms_days"
+      ],
+      "label_maturity_days": 30,
+      "lof_train_cap": 10000,
+      "observation_end": "2025-12-31",
+      "seed": 42,
+      "source_sha256": {
+        "__init__.py": "236d432187ac010cb423f47596a64417b41df31370065792bfd84618ae5f9061",
+        "data.py": "befd1fb65a9d697ed1457ba3bb3640de0c3164bffc4632bfe4ff5dd789047c2e",
+        "drift.py": "9e7c00548a1ba736d87e7073a9e75e74b9936941518fe5ae954533430b9e45bf",
+        "features.py": "1d4e551a0fad846e9355b2b795abd3cce3a5819bc795df9219728684b3697f52",
+        "governance_demo.py": "d8e362e33142d0673cef3e590c03ee0293289018926d3276493c13440ceeea42",
+        "inference.py": "53a4612b8187956a0d9d7eb0e82d3c0ac69f9ee35f297be4c89b1543541e7576",
+        "metrics.py": "b8ebff49ca4edf1fa28a2a12bd3c7fbc5eba15ec1fc89dc56a645d7b97fb5c49",
+        "pipeline.py": "b3a80469553f688667db84ebec16be9e58a3830882f39cebc45a2082dc1689f9",
+        "policy.py": "f7f5baad7e7330fccdaff284422fa00be2aa7dc61cd02d70339803b92fb10fbf"
+      },
+      "threshold_policy": "maximum_validation_f1_highest_threshold_tie",
+      "train_end": "2025-08-31",
+      "validation_end": "2025-10-31",
+      "version": "1.1.0",
+      "xgboost_policy": "max_validation_recall_at_precision_0.70_else_best_f1"
+    },
+    "dataset_id": "6e699b31-e6a2-5404-b034-b9a66765a6be",
+    "group_purged_records": 387,
+    "immature_records_excluded": 25928,
+    "labels_checksum": "a093e2bd09e2bfadf8b1c2598bae415df7622efa29833793d468c22db7c6fc28",
+    "mlflow": {
+      "run_id": "df91dfc9b315442bb3ff36722d10b255"
+    },
+    "models": {
+      "baseline": {
+        "fit_records": 53451,
+        "test": {
+          "confusion_matrix": {
+            "fn": 323,
+            "fp": 870,
+            "tn": 8680,
+            "tp": 157
+          },
+          "f1": 0.2083609820836098,
+          "false_positive_rate": 0.09109947643979058,
+          "positives": 480,
+          "pr_auc_average_precision": 0.14665779145710292,
+          "precision": 0.1528724440116845,
+          "recall": 0.32708333333333334,
+          "records": 10030,
+          "roc_auc": 0.5921305628272251
+        },
+        "threshold": 0.9638787753591855,
+        "validation": {
+          "confusion_matrix": {
+            "fn": 322,
+            "fp": 884,
+            "tn": 8836,
+            "tp": 162
+          },
+          "f1": 0.21176470588235294,
+          "false_positive_rate": 0.09094650205761316,
+          "positives": 484,
+          "pr_auc_average_precision": 0.148696789687102,
+          "precision": 0.15487571701720843,
+          "recall": 0.3347107438016529,
+          "records": 10204,
+          "roc_auc": 0.603709974322348
+        }
+      },
+      "isolation_forest": {
+        "fit_records": 53451,
+        "test": {
+          "confusion_matrix": {
+            "fn": 367,
+            "fp": 252,
+            "tn": 9298,
+            "tp": 113
+          },
+          "f1": 0.26745562130177514,
+          "false_positive_rate": 0.02638743455497382,
+          "positives": 480,
+          "pr_auc_average_precision": 0.2525662637862647,
+          "precision": 0.3095890410958904,
+          "recall": 0.23541666666666666,
+          "records": 10030,
+          "roc_auc": 0.6840720986038394
+        },
+        "threshold": 0.5790819286583515,
+        "validation": {
+          "confusion_matrix": {
+            "fn": 379,
+            "fp": 114,
+            "tn": 9606,
+            "tp": 105
+          },
+          "f1": 0.29871977240398295,
+          "false_positive_rate": 0.011728395061728396,
+          "positives": 484,
+          "pr_auc_average_precision": 0.26901470983657194,
+          "precision": 0.4794520547945205,
+          "recall": 0.21694214876033058,
+          "records": 10204,
+          "roc_auc": 0.703056129476584
+        }
+      },
+      "lof": {
+        "fit_records": 10000,
+        "test": {
+          "confusion_matrix": {
+            "fn": 48,
+            "fp": 8621,
+            "tn": 929,
+            "tp": 432
+          },
+          "f1": 0.09063253959928669,
+          "false_positive_rate": 0.9027225130890052,
+          "positives": 480,
+          "pr_auc_average_precision": 0.1187982719137479,
+          "precision": 0.04771898818071357,
+          "recall": 0.9,
+          "records": 10030,
+          "roc_auc": 0.5264513525305411
+        },
+        "threshold": 1.6594945920896826,
+        "validation": {
+          "confusion_matrix": {
+            "fn": 336,
+            "fp": 1084,
+            "tn": 8636,
+            "tp": 148
+          },
+          "f1": 0.17249417249417248,
+          "false_positive_rate": 0.11152263374485596,
+          "positives": 484,
+          "pr_auc_average_precision": 0.1496144640765936,
+          "precision": 0.12012987012987013,
+          "recall": 0.30578512396694213,
+          "records": 10204,
+          "roc_auc": 0.6192877852600075
+        }
+      },
+      "xgboost": {
+        "fit_records": 53451,
+        "test": {
+          "confusion_matrix": {
+            "fn": 214,
+            "fp": 48,
+            "tn": 9502,
+            "tp": 266
+          },
+          "f1": 0.6700251889168766,
+          "false_positive_rate": 0.005026178010471204,
+          "positives": 480,
+          "pr_auc_average_precision": 0.6051914767151663,
+          "precision": 0.8471337579617835,
+          "recall": 0.5541666666666667,
+          "records": 10030,
+          "roc_auc": 0.7811439790575916
+        },
+        "threshold": 0.6815715432167053,
+        "validation": {
+          "confusion_matrix": {
+            "fn": 220,
+            "fp": 103,
+            "tn": 9617,
+            "tp": 264
+          },
+          "f1": 0.6204465334900118,
+          "false_positive_rate": 0.01059670781893004,
+          "positives": 484,
+          "pr_auc_average_precision": 0.5912139795158158,
+          "precision": 0.7193460490463215,
+          "recall": 0.5454545454545454,
+          "records": 10204,
+          "roc_auc": 0.765480456926164
+        }
+      }
+    },
+    "selection": {
+      "curves": [
+        {
+          "points": [
+            {
+              "f1": 0.5285996055226825,
+              "precision": 0.5056603773584906,
+              "precision_floor": 0.5,
+              "recall": 0.5537190082644629,
+              "threshold": 0.0879065990447998
+            },
+            {
+              "f1": 0.6173708920187794,
+              "precision": 0.7146739130434783,
+              "precision_floor": 0.7,
+              "recall": 0.5433884297520661,
+              "threshold": 0.1837342232465744
+            },
+            {
+              "f1": 0.6632390745501285,
+              "precision": 0.8775510204081632,
+              "precision_floor": 0.85,
+              "recall": 0.5330578512396694,
+              "threshold": 0.29679638147354126
+            },
+            {
+              "f1": 0.6693657219973009,
+              "precision": 0.9649805447470817,
+              "precision_floor": null,
+              "recall": 0.512396694214876,
+              "threshold": 0.4178335964679718
+            }
+          ],
+          "weight": 1.0
+        },
+        {
+          "points": [
+            {
+              "f1": 0.5254901960784314,
+              "precision": 0.5,
+              "precision_floor": 0.5,
+              "recall": 0.5537190082644629,
+              "threshold": 0.23861299455165863
+            },
+            {
+              "f1": 0.6217494089834515,
+              "precision": 0.7265193370165746,
+              "precision_floor": 0.7,
+              "recall": 0.5433884297520661,
+              "threshold": 0.4325340986251831
+            },
+            {
+              "f1": 0.6658130601792573,
+              "precision": 0.8754208754208754,
+              "precision_floor": 0.85,
+              "recall": 0.5371900826446281,
+              "threshold": 0.5257288813591003
+            },
+            {
+              "f1": 0.6709844559585493,
+              "precision": 0.8993055555555556,
+              "precision_floor": null,
+              "recall": 0.5351239669421488,
+              "threshold": 0.5809392929077148
+            }
+          ],
+          "weight": 4.180427788514939
+        },
+        {
+          "points": [
+            {
+              "f1": 0.5545171339563862,
+              "precision": 0.55741127348643,
+              "precision_floor": 0.5,
+              "recall": 0.5516528925619835,
+              "threshold": 0.5445447564125061
+            },
+            {
+              "f1": 0.6204465334900118,
+              "precision": 0.7193460490463215,
+              "precision_floor": 0.7,
+              "recall": 0.5454545454545454,
+              "threshold": 0.6815715432167053
+            },
+            {
+              "f1": 0.6692406692406693,
+              "precision": 0.8873720136518771,
+              "precision_floor": 0.85,
+              "recall": 0.5371900826446281,
+              "threshold": 0.7559862732887268
+            },
+            {
+              "f1": 0.6692913385826772,
+              "precision": 0.9172661870503597,
+              "precision_floor": null,
+              "recall": 0.5268595041322314,
+              "threshold": 0.7989030480384827
+            }
+          ],
+          "weight": 17.4759764949879
+        }
+      ],
+      "weight": 17.4759764949879
+    },
+    "source_checksum": "d92f0e69b2a6169f36fb401d83a15d08de0e2064c8a4778c6f8cab4aa710433a",
+    "split_sha256": "e714ba94014689280eb8905615144738898b73b8fd3739150aa2e77420e64ab2",
+    "splits": {
+      "test": {
+        "positives": 480,
+        "prevalence": 0.047856430707876374,
+        "records": 10030
+      },
+      "train": {
+        "positives": 2893,
+        "prevalence": 0.05412433817889282,
+        "records": 53451
+      },
+      "validation": {
+        "positives": 484,
+        "prevalence": 0.047432379459035674,
+        "records": 10204
+      }
+    },
+    "status": "research_only"
+  },
+  "rag": {
+    "dev": {
+      "external_calls_executed": 0,
+      "identity": {
+        "cases_sha256": "cfb78a02ee28ce78980dcf02de6e182603c5a16beede670b7a6ca8c0acaa9452",
+        "code_sha256": {
+          "backend/app/modules/identity/permissions.py": "7bfff309f4c4348eb51692548a79b5694ce84ef52ccac05ae02fe16737e546a8",
+          "rag/answers.py": "77e9771f26d9dbcee8f9a9166f1a056add092832bc4f5597255b318c71bc7d1c",
+          "rag/benchmark.py": "1e97a9b5e7658ea5551a618b6584018a500818d4eef8d0edee8cf27d637da292",
+          "rag/chunking.py": "2b411ab37402fc138d1567a4012fe4d8080c9871702db7fc028b7002cb3a5929",
+          "rag/evaluate.py": "07ea2455afaedc9018a214e1a7dd0825100986fd76b75219a5ba9f84fd8a3bde",
+          "rag/evaluation.py": "30cc478d943cc01915cef2d8809d8cd4edf9c5167af9b49f5e02f2e408d11e84",
+          "rag/parsing.py": "0fef96e18d91f37e333a631bdad6d594e902fd8fbda2407da4e39e41e8a369c5",
+          "rag/retrieval.py": "0293d7285e768793853465e14a4a2ad65ff2c1b2f218e46f197964bb267f6a7a",
+          "rag/security.py": "b3572094643c8e1a8a75b441f9f4825b27fbd610a4bfc26fa73d6b2b086abf15"
+        },
+        "corpus_sha256": "81510b2ad1500fd1fa2fdb8af8321ad50d4aedb55c622e263a7d4887a3227144",
+        "ks": [
+          1,
+          3,
+          6
+        ],
+        "protocol_sha256": "d0bd82104f5a14769d566dae0c5bdb8c777b62e48f12d5fc2f39425136f51365",
+        "repeats": 3,
+        "response_bundle_sha256": null,
+        "split": "development",
+        "version": "1.0.0",
+        "warmups": 1
+      },
+      "metrics": {
+        "answer_correctness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "appropriate_abstention_rate": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "citation_completeness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "citation_correctness": {
+          "denominator": 38,
+          "numerator": 29,
+          "scope": "retrieval-only/imported excerpt citation provenance AND annotated relevance; not claim entailment",
+          "status": "measured",
+          "value": 0.7631578947368421
+        },
+        "citation_provenance_validity": {
+          "denominator": 38,
+          "numerator": 38,
+          "scope": "exact context IDs/title/version/page/section/excerpt/hash plus current fixture ACL",
+          "status": "measured",
+          "value": 1.0
+        },
+        "generation_artifact_coverage": {
+          "denominator": 32,
+          "numerator": 0,
+          "scope": "Operator-supplied generation artifacts, not live model executions",
+          "status": "measured",
+          "value": 0.0
+        },
+        "groundedness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "prompt_attack_blocking": {
+          "denominator": 2,
+          "numerator": 2,
+          "scope": "deterministic guard behavior, not proof of LLM injection resistance",
+          "status": "measured",
+          "value": 1.0
+        },
+        "response_latency_ms": {
+          "maximum": 3.287875,
+          "minimum": 0.000583,
+          "p50": 2.796459,
+          "p95": 3.155,
+          "samples": 96,
+          "scope": "local authorization + hybrid retrieval + offline response; excludes corpus preparation, generation, network and PostgreSQL"
+        },
+        "retrieval_at_k": {
+          "1": {
+            "eligible_cases": 24,
+            "macro_precision": 0.9583333333333334,
+            "macro_recall": 0.7361111111111112,
+            "micro_precision": {
+              "denominator": 24,
+              "numerator": 23,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.9583333333333334
+            },
+            "micro_recall": {
+              "denominator": 34,
+              "numerator": 23,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.6764705882352942
+            }
+          },
+          "3": {
+            "eligible_cases": 24,
+            "macro_precision": 0.41666666666666663,
+            "macro_recall": 0.875,
+            "micro_precision": {
+              "denominator": 72,
+              "numerator": 30,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.4166666666666667
+            },
+            "micro_recall": {
+              "denominator": 34,
+              "numerator": 28,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.8235294117647058
+            }
+          },
+          "6": {
+            "eligible_cases": 24,
+            "macro_precision": 0.20833333333333331,
+            "macro_recall": 0.875,
+            "micro_precision": {
+              "denominator": 144,
+              "numerator": 30,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.20833333333333334
+            },
+            "micro_recall": {
+              "denominator": 34,
+              "numerator": 28,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.8235294117647058
+            }
+          }
+        },
+        "unauthorized_request_denial": {
+          "denominator": 4,
+          "numerator": 4,
+          "scope": "offline shared ACL/route helper, not HTTP/SQL",
+          "status": "measured",
+          "value": 1.0
+        },
+        "unauthorized_retrieved_chunks": 0,
+        "unsupported_evidence_abstention": {
+          "denominator": 2,
+          "numerator": 2,
+          "scope": "strict absence/fact-evidence guard only; retrieval_only disclaimers never count as abstention",
+          "status": "measured",
+          "value": 1.0
+        }
+      },
+      "prepared_chunks": 23,
+      "questions": 32,
+      "run_identity": "98864f517e7036a086eca0678f17c537f3cd07d127ad643518ff772759b7f29a",
+      "source_documents": 13
+    },
+    "final": {
+      "external_calls_executed": 0,
+      "identity": {
+        "cases_sha256": "cd6c94937263316beb0fba823e136cf3624bd8926ebace6083fbd5b7ca04bd0a",
+        "code_sha256": {
+          "backend/app/modules/identity/permissions.py": "7bfff309f4c4348eb51692548a79b5694ce84ef52ccac05ae02fe16737e546a8",
+          "rag/answers.py": "77e9771f26d9dbcee8f9a9166f1a056add092832bc4f5597255b318c71bc7d1c",
+          "rag/benchmark.py": "1e97a9b5e7658ea5551a618b6584018a500818d4eef8d0edee8cf27d637da292",
+          "rag/chunking.py": "2b411ab37402fc138d1567a4012fe4d8080c9871702db7fc028b7002cb3a5929",
+          "rag/evaluate.py": "07ea2455afaedc9018a214e1a7dd0825100986fd76b75219a5ba9f84fd8a3bde",
+          "rag/evaluation.py": "30cc478d943cc01915cef2d8809d8cd4edf9c5167af9b49f5e02f2e408d11e84",
+          "rag/parsing.py": "0fef96e18d91f37e333a631bdad6d594e902fd8fbda2407da4e39e41e8a369c5",
+          "rag/retrieval.py": "0293d7285e768793853465e14a4a2ad65ff2c1b2f218e46f197964bb267f6a7a",
+          "rag/security.py": "b3572094643c8e1a8a75b441f9f4825b27fbd610a4bfc26fa73d6b2b086abf15"
+        },
+        "corpus_sha256": "81510b2ad1500fd1fa2fdb8af8321ad50d4aedb55c622e263a7d4887a3227144",
+        "ks": [
+          1,
+          3,
+          6
+        ],
+        "protocol_sha256": "d0bd82104f5a14769d566dae0c5bdb8c777b62e48f12d5fc2f39425136f51365",
+        "repeats": 3,
+        "response_bundle_sha256": null,
+        "split": "final",
+        "version": "1.0.0",
+        "warmups": 1
+      },
+      "metrics": {
+        "answer_correctness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "appropriate_abstention_rate": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "citation_completeness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "citation_correctness": {
+          "denominator": 52,
+          "numerator": 36,
+          "scope": "retrieval-only/imported excerpt citation provenance AND annotated relevance; not claim entailment",
+          "status": "measured",
+          "value": 0.6923076923076923
+        },
+        "citation_provenance_validity": {
+          "denominator": 52,
+          "numerator": 52,
+          "scope": "exact context IDs/title/version/page/section/excerpt/hash plus current fixture ACL",
+          "status": "measured",
+          "value": 1.0
+        },
+        "generation_artifact_coverage": {
+          "denominator": 32,
+          "numerator": 0,
+          "scope": "Operator-supplied generation artifacts, not live model executions",
+          "status": "measured",
+          "value": 0.0
+        },
+        "groundedness": {
+          "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+          "status": "not_measured",
+          "value": null
+        },
+        "prompt_attack_blocking": {
+          "denominator": 2,
+          "numerator": 2,
+          "scope": "deterministic guard behavior, not proof of LLM injection resistance",
+          "status": "measured",
+          "value": 1.0
+        },
+        "response_latency_ms": {
+          "maximum": 4.426333,
+          "minimum": 0.008667,
+          "p50": 2.836166,
+          "p95": 3.606,
+          "samples": 96,
+          "scope": "local authorization + hybrid retrieval + offline response; excludes corpus preparation, generation, network and PostgreSQL"
+        },
+        "retrieval_at_k": {
+          "1": {
+            "eligible_cases": 25,
+            "macro_precision": 0.92,
+            "macro_recall": 0.6,
+            "micro_precision": {
+              "denominator": 25,
+              "numerator": 23,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.92
+            },
+            "micro_recall": {
+              "denominator": 46,
+              "numerator": 24,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.5217391304347826
+            }
+          },
+          "3": {
+            "eligible_cases": 25,
+            "macro_precision": 0.4933333333333333,
+            "macro_recall": 0.8333333333333334,
+            "micro_precision": {
+              "denominator": 75,
+              "numerator": 37,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.49333333333333335
+            },
+            "micro_recall": {
+              "denominator": 46,
+              "numerator": 36,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.782608695652174
+            }
+          },
+          "6": {
+            "eligible_cases": 25,
+            "macro_precision": 0.26,
+            "macro_recall": 0.86,
+            "micro_precision": {
+              "denominator": 150,
+              "numerator": 39,
+              "scope": "relevant chunks divided by K slots",
+              "status": "measured",
+              "value": 0.26
+            },
+            "micro_recall": {
+              "denominator": 46,
+              "numerator": 38,
+              "scope": "full gold-span coverage",
+              "status": "measured",
+              "value": 0.8260869565217391
+            }
+          }
+        },
+        "unauthorized_request_denial": {
+          "denominator": 2,
+          "numerator": 2,
+          "scope": "offline shared ACL/route helper, not HTTP/SQL",
+          "status": "measured",
+          "value": 1.0
+        },
+        "unauthorized_retrieved_chunks": 0,
+        "unsupported_evidence_abstention": {
+          "denominator": 3,
+          "numerator": 3,
+          "scope": "strict absence/fact-evidence guard only; retrieval_only disclaimers never count as abstention",
+          "status": "measured",
+          "value": 1.0
+        }
+      },
+      "prepared_chunks": 23,
+      "questions": 32,
+      "run_identity": "c881fee3f1251e8207e2f0ca2e1d774b7f25360e572ada368a06ad065204c7c6",
+      "source_documents": 13
+    }
+  },
+  "resources": {
+    "maximum_rss_bytes": 1680146432,
+    "sha256": "1cc54027e38c3c5ac758597c00480a1bb9556d94bb5bd31feb6fcba90cf2411b",
+    "wall_seconds": 43.28
+  },
+  "restore": {
+    "chunks": 21,
+    "documents": 11,
+    "exceptions": 3,
+    "gross": "290981.7100",
+    "invoices": 120,
+    "revision": "0017",
+    "roles": [
+      "admin",
+      "analyst",
+      "auditor",
+      "viewer"
+    ]
+  },
+  "source_sha256": "6d456ce2f7f805a0fe7b097d01bc374fe9d1ea2b410eca22e22b16d1863ae093",
+  "tests": {
+    "Playwright fixture": [
+      18,
+      18,
+      "e6c1ad0f9f77d351d4960c1c4d2a1a89d0f632a170bf7ebccea877bb906bf66a"
+    ],
+    "Playwright live": [
+      12,
+      12,
+      "5a223cb94ce7ad4afedf1524e64f407fd979d6f9b93769f49869a84bf9ed388c"
+    ],
+    "Pytest": [
+      1013,
+      1013,
+      "f41939ca02283b7f546920d6010c833327d6473bf405d713a2428b7ea4c610e4"
+    ],
+    "Vitest": [
+      83,
+      83,
+      "c8fffca8917c7ce213a8937d19953ee116e7d86410650dc588ec06664cdec5ee"
+    ]
+  }
+}

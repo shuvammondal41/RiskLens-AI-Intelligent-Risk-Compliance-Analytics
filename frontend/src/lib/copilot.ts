@@ -13,7 +13,7 @@ export function decodeAnswer(value: unknown): CopilotAnswer {
         typeof item.version === 'number' && Number.isSafeInteger(item.version) && item.version > 0 &&
         typeof item.page === 'number' && Number.isSafeInteger(item.page) && item.page > 0 && (item.section === null || typeof item.section === 'string') &&
         typeof item.excerpt === 'string' && item.excerpt.trim() && typeof item.chunk_id === 'string' && item.chunk_id.trim()) ||
-      (value.status === 'answered' && !value.citations.length) ||
+      (['answered','retrieval_only'].includes(value.status) && !value.citations.length) ||
       new Set(value.citations.map(item => item.id)).size !== value.citations.length) throw new Error('Invalid copilot response.')
   return value as unknown as CopilotAnswer
 }

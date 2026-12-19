@@ -49,3 +49,20 @@ mlartifacts/
 !reports/generated/sample_executive_audit.pdf
 
 /.secrets/
+
+# Local hosting state, static output and database archives
+.vercel/
+frontend/portfolio-dist/
+*.dump
+*.backup
+*.sql.gz
+*.sql.zst
+*.sql.bak
+*.pgpass
+*.p12
+*.pfx
+backups/
+*.pgdump
+*.sql.xz
+*.env.local
+*.env.production

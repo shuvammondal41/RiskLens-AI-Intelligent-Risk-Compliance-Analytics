@@ -21,6 +21,7 @@ from .access import Actor
 
 SOURCE_TABLES = (
     "employees",
+    "employee_identity_events",
     "vendors",
     "vendor_status_events",
     "vendor_bank_account_history",
@@ -190,7 +191,9 @@ def load_snapshot(session: Session, dataset_id: UUID, scope: Scope) -> Snapshot:
             {k: str(v) if isinstance(v, UUID) else v for k, v in row.items()} for row in rows
         ]
     ids = [UUID(e["user_id"]) for e in tables["employees"] if e.get("user_id")]
-    users = session.execute(select(models.User.__table__).where(models.User.id.in_(ids))).mappings()
+    users = session.execute(
+        select(models.User.id, models.User.is_active).where(models.User.id.in_(ids))
+    ).mappings()
     tables["users"] = [
         {k: str(v) if isinstance(v, UUID) else v for k, v in row.items()} for row in users
     ]

@@ -24,7 +24,8 @@ x-backend: &backend
 services:
   db:
     profiles: [bundled-db]
-    image: pgvector/pgvector:0.8.1-pg17
+    image: risklens-postgres:${RISK_RELEASE:-local}
+    build: ./infra/postgres
     env_file: ${RISK_BOOTSTRAP_ENV:?Set RISK_BOOTSTRAP_ENV}
     environment:
       POSTGRES_DB: risklens
@@ -58,6 +59,9 @@ services:
       RAG_PROVIDER: offline
       RAG_ALLOW_EXTERNAL: "false"
       FORWARDED_ALLOW_IPS: ${RISK_FRONTEND_IP:-172.30.87.10}
+      ML_ARTIFACT_ROOT: /models
+    volumes:
+      - ${RISK_MODEL_DIR:-./reports/generated/ml-models}:/models:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5)"]
       interval: 10s

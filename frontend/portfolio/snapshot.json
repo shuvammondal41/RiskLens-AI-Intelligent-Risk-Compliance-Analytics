@@ -1,0 +1,4925 @@
+{
+  "cells": [
+    {
+      "dept": 8,
+      "month": 2,
+      "count": 1173,
+      "gross": 229652654800,
+      "missing": 5
+    },
+    {
+      "dept": 8,
+      "month": 12,
+      "count": 2134,
+      "gross": 650812346100,
+      "missing": 10
+    },
+    {
+      "dept": 4,
+      "month": 6,
+      "count": 1034,
+      "gross": 324365554800,
+      "missing": 1
+    },
+    {
+      "dept": 6,
+      "month": 8,
+      "count": 923,
+      "gross": 22927906100,
+      "missing": 6
+    },
+    {
+      "dept": 10,
+      "month": 8,
+      "count": 462,
+      "gross": 12064529200,
+      "missing": 0
+    },
+    {
+      "dept": 5,
+      "month": 10,
+      "count": 494,
+      "gross": 14267313200,
+      "missing": 0
+    },
+    {
+      "dept": 1,
+      "month": 11,
+      "count": 1067,
+      "gross": 229596684400,
+      "missing": 3
+    },
+    {
+      "dept": 3,
+      "month": 1,
+      "count": 1171,
+      "gross": 729418106600,
+      "missing": 4
+    },
+    {
+      "dept": 1,
+      "month": 6,
+      "count": 1005,
+      "gross": 426628625900,
+      "missing": 3
+    },
+    {
+      "dept": 7,
+      "month": 10,
+      "count": 832,
+      "gross": 319689806400,
+      "missing": 3
+    },
+    {
+      "dept": 1,
+      "month": 12,
+      "count": 1264,
+      "gross": 333835397000,
+      "missing": 9
+    },
+    {
+      "dept": 4,
+      "month": 8,
+      "count": 737,
+      "gross": 218743882100,
+      "missing": 3
+    },
+    {
+      "dept": 9,
+      "month": 6,
+      "count": 357,
+      "gross": 208549821300,
+      "missing": 0
+    },
+    {
+      "dept": 8,
+      "month": 10,
+      "count": 1646,
+      "gross": 839454190000,
+      "missing": 4
+    },
+    {
+      "dept": 10,
+      "month": 9,
+      "count": 650,
+      "gross": 116882418900,
+      "missing": 2
+    },
+    {
+      "dept": 8,
+      "month": 7,
+      "count": 1332,
+      "gross": 334607641600,
+      "missing": 2
+    },
+    {
+      "dept": 8,
+      "month": 4,
+      "count": 1414,
+      "gross": 533107500400,
+      "missing": 2
+    },
+    {
+      "dept": 4,
+      "month": 2,
+      "count": 744,
+      "gross": 118718975700,
+      "missing": 5
+    },
+    {
+      "dept": 1,
+      "month": 10,
+      "count": 971,
+      "gross": 223502203400,
+      "missing": 3
+    },
+    {
+      "dept": 1,
+      "month": 8,
+      "count": 772,
+      "gross": 118732335100,
+      "missing": 2
+    },
+    {
+      "dept": 1,
+      "month": 7,
+      "count": 796,
+      "gross": 220852121500,
+      "missing": 2
+    },
+    {
+      "dept": 6,
+      "month": 12,
+      "count": 1403,
+      "gross": 538719045500,
+      "missing": 2
+    },
+    {
+      "dept": 9,
+      "month": 3,
+      "count": 307,
+      "gross": 7625139700,
+      "missing": 1
+    },
+    {
+      "dept": 3,
+      "month": 6,
+      "count": 1624,
+      "gross": 339787808000,
+      "missing": 6
+    },
+    {
+      "dept": 3,
+      "month": 10,
+      "count": 1711,
+      "gross": 942608826800,
+      "missing": 5
+    },
+    {
+      "dept": 3,
+      "month": 3,
+      "count": 1539,
+      "gross": 739540279200,
+      "missing": 8
+    },
+    {
+      "dept": 6,
+      "month": 6,
+      "count": 1125,
+      "gross": 526589486200,
+      "missing": 3
+    },
+    {
+      "dept": 5,
+      "month": 11,
+      "count": 507,
+      "gross": 12740734700,
+      "missing": 0
+    },
+    {
+      "dept": 4,
+      "month": 9,
+      "count": 1111,
+      "gross": 529900896200,
+      "missing": 2
+    },
+    {
+      "dept": 8,
+      "month": 8,
+      "count": 1347,
+      "gross": 433443085100,
+      "missing": 3
+    },
+    {
+      "dept": 7,
+      "month": 9,
+      "count": 889,
+      "gross": 222730549300,
+      "missing": 4
+    },
+    {
+      "dept": 3,
+      "month": 2,
+      "count": 1120,
+      "gross": 325525089200,
+      "missing": 2
+    },
+    {
+      "dept": 9,
+      "month": 9,
+      "count": 422,
+      "gross": 110669467300,
+      "missing": 0
+    },
+    {
+      "dept": 1,
+      "month": 5,
+      "count": 883,
+      "gross": 321335869300,
+      "missing": 4
+    },
+    {
+      "dept": 3,
+      "month": 12,
+      "count": 2090,
+      "gross": 953537087800,
+      "missing": 5
+    },
+    {
+      "dept": 4,
+      "month": 12,
+      "count": 1304,
+      "gross": 433983027200,
+      "missing": 6
+    },
+    {
+      "dept": 3,
+      "month": 7,
+      "count": 1349,
+      "gross": 233605399700,
+      "missing": 8
+    },
+    {
+      "dept": 4,
+      "month": 5,
+      "count": 973,
+      "gross": 423386480400,
+      "missing": 0
+    },
+    {
+      "dept": 3,
+      "month": 11,
+      "count": 1778,
+      "gross": 545178806600,
+      "missing": 10
+    },
+    {
+      "dept": 7,
+      "month": 3,
+      "count": 750,
+      "gross": 118628798100,
+      "missing": 1
+    },
+    {
+      "dept": 7,
+      "month": 5,
+      "count": 714,
+      "gross": 318378605200,
+      "missing": 2
+    },
+    {
+      "dept": 6,
+      "month": 7,
+      "count": 871,
+      "gross": 420900535800,
+      "missing": 2
+    },
+    {
+      "dept": 6,
+      "month": 4,
+      "count": 989,
+      "gross": 323947043200,
+      "missing": 4
+    },
+    {
+      "dept": 10,
+      "month": 2,
+      "count": 403,
+      "gross": 111726379200,
+      "missing": 1
+    },
+    {
+      "dept": 9,
+      "month": 12,
+      "count": 421,
+      "gross": 110032030000,
+      "missing": 1
+    },
+    {
+      "dept": 3,
+      "month": 4,
+      "count": 1401,
+      "gross": 633794088700,
+      "missing": 2
+    },
+    {
+      "dept": 10,
+      "month": 1,
+      "count": 428,
+      "gross": 111435583400,
+      "missing": 1
+    },
+    {
+      "dept": 7,
+      "month": 1,
+      "count": 574,
+      "gross": 213992279500,
+      "missing": 2
+    },
+    {
+      "dept": 7,
+      "month": 2,
+      "count": 578,
+      "gross": 114747135500,
+      "missing": 1
+    },
+    {
+      "dept": 6,
+      "month": 2,
+      "count": 787,
+      "gross": 118762796600,
+      "missing": 1
+    },
+    {
+      "dept": 8,
+      "month": 11,
+      "count": 1665,
+      "gross": 839710654100,
+      "missing": 5
+    },
+    {
+      "dept": 5,
+      "month": 3,
+      "count": 461,
+      "gross": 310425977600,
+      "missing": 2
+    },
+    {
+      "dept": 7,
+      "month": 7,
+      "count": 665,
+      "gross": 316609935700,
+      "missing": 1
+    },
+    {
+      "dept": 2,
+      "month": 8,
+      "count": 172,
+      "gross": 4126904200,
+      "missing": 1
+    },
+    {
+      "dept": 10,
+      "month": 12,
+      "count": 777,
+      "gross": 118606934800,
+      "missing": 2
+    },
+    {
+      "dept": 3,
+      "month": 9,
+      "count": 1853,
+      "gross": 647094044700,
+      "missing": 10
+    },
+    {
+      "dept": 6,
+      "month": 9,
+      "count": 1232,
+      "gross": 330699270000,
+      "missing": 3
+    },
+    {
+      "dept": 1,
+      "month": 2,
+      "count": 684,
+      "gross": 317105663700,
+      "missing": 2
+    },
+    {
+      "dept": 6,
+      "month": 3,
+      "count": 1035,
+      "gross": 225302797400,
+      "missing": 4
+    },
+    {
+      "dept": 4,
+      "month": 3,
+      "count": 1031,
+      "gross": 123753721000,
+      "missing": 4
+    },
+    {
+      "dept": 6,
+      "month": 1,
+      "count": 810,
+      "gross": 20612312400,
+      "missing": 1
+    },
+    {
+      "dept": 8,
+      "month": 9,
+      "count": 1921,
+      "gross": 646338896300,
+      "missing": 6
+    },
+    {
+      "dept": 7,
+      "month": 4,
+      "count": 743,
+      "gross": 420304251200,
+      "missing": 2
+    },
+    {
+      "dept": 1,
+      "month": 4,
+      "count": 820,
+      "gross": 118891285200,
+      "missing": 3
+    },
+    {
+      "dept": 10,
+      "month": 3,
+      "count": 569,
+      "gross": 113951067300,
+      "missing": 1
+    },
+    {
+      "dept": 7,
+      "month": 6,
+      "count": 830,
+      "gross": 220106655800,
+      "missing": 3
+    },
+    {
+      "dept": 8,
+      "month": 5,
+      "count": 1548,
+      "gross": 235876589500,
+      "missing": 3
+    },
+    {
+      "dept": 3,
+      "month": 5,
+      "count": 1549,
+      "gross": 637098942200,
+      "missing": 3
+    },
+    {
+      "dept": 8,
+      "month": 3,
+      "count": 1578,
+      "gross": 738030697700,
+      "missing": 6
+    },
+    {
+      "dept": 1,
+      "month": 3,
+      "count": 956,
+      "gross": 622639802300,
+      "missing": 2
+    },
+    {
+      "dept": 5,
+      "month": 7,
+      "count": 414,
+      "gross": 111408717100,
+      "missing": 4
+    },
+    {
+      "dept": 4,
+      "month": 10,
+      "count": 1018,
+      "gross": 226553327500,
+      "missing": 3
+    },
+    {
+      "dept": 10,
+      "month": 11,
+      "count": 684,
+      "gross": 216672245000,
+      "missing": 2
+    },
+    {
+      "dept": 4,
+      "month": 1,
+      "count": 721,
+      "gross": 418090684100,
+      "missing": 3
+    },
+    {
+      "dept": 9,
+      "month": 8,
+      "count": 263,
+      "gross": 6166320100,
+      "missing": 2
+    },
+    {
+      "dept": 2,
+      "month": 12,
+      "count": 278,
+      "gross": 106389450100,
+      "missing": 0
+    },
+    {
+      "dept": 1,
+      "month": 1,
+      "count": 696,
+      "gross": 215406995900,
+      "missing": 4
+    },
+    {
+      "dept": 10,
+      "month": 4,
+      "count": 550,
+      "gross": 313404961100,
+      "missing": 1
+    },
+    {
+      "dept": 6,
+      "month": 11,
+      "count": 1169,
+      "gross": 529883206200,
+      "missing": 4
+    },
+    {
+      "dept": 4,
+      "month": 11,
+      "count": 1097,
+      "gross": 424712207300,
+      "missing": 2
+    },
+    {
+      "dept": 5,
+      "month": 4,
+      "count": 389,
+      "gross": 309329998300,
+      "missing": 0
+    },
+    {
+      "dept": 3,
+      "month": 8,
+      "count": 1323,
+      "gross": 333034472400,
+      "missing": 4
+    },
+    {
+      "dept": 6,
+      "month": 10,
+      "count": 1201,
+      "gross": 428499458000,
+      "missing": 4
+    },
+    {
+      "dept": 5,
+      "month": 6,
+      "count": 482,
+      "gross": 9925920600,
+      "missing": 1
+    },
+    {
+      "dept": 6,
+      "month": 5,
+      "count": 1025,
+      "gross": 525484546000,
+      "missing": 1
+    },
+    {
+      "dept": 10,
+      "month": 7,
+      "count": 471,
+      "gross": 11596524700,
+      "missing": 3
+    },
+    {
+      "dept": 5,
+      "month": 8,
+      "count": 386,
+      "gross": 108142253100,
+      "missing": 1
+    },
+    {
+      "dept": 1,
+      "month": 9,
+      "count": 1040,
+      "gross": 126441714600,
+      "missing": 5
+    },
+    {
+      "dept": 10,
+      "month": 6,
+      "count": 603,
+      "gross": 215556495700,
+      "missing": 0
+    },
+    {
+      "dept": 10,
+      "month": 10,
+      "count": 626,
+      "gross": 116481415900,
+      "missing": 2
+    },
+    {
+      "dept": 8,
+      "month": 1,
+      "count": 1194,
+      "gross": 328897462700,
+      "missing": 5
+    },
+    {
+      "dept": 4,
+      "month": 7,
+      "count": 750,
+      "gross": 119198532500,
+      "missing": 3
+    },
+    {
+      "dept": 7,
+      "month": 12,
+      "count": 1030,
+      "gross": 227129837600,
+      "missing": 3
+    },
+    {
+      "dept": 8,
+      "month": 6,
+      "count": 1668,
+      "gross": 1042036479600,
+      "missing": 6
+    },
+    {
+      "dept": 5,
+      "month": 9,
+      "count": 548,
+      "gross": 315654618300,
+      "missing": 1
+    },
+    {
+      "dept": 7,
+      "month": 8,
+      "count": 671,
+      "gross": 416868021000,
+      "missing": 4
+    },
+    {
+      "dept": 9,
+      "month": 4,
+      "count": 313,
+      "gross": 106979894600,
+      "missing": 1
+    },
+    {
+      "dept": 2,
+      "month": 11,
+      "count": 246,
+      "gross": 6611409900,
+      "missing": 1
+    },
+    {
+      "dept": 4,
+      "month": 4,
+      "count": 922,
+      "gross": 125485916900,
+      "missing": 3
+    },
+    {
+      "dept": 5,
+      "month": 2,
+      "count": 287,
+      "gross": 8415956300,
+      "missing": 0
+    },
+    {
+      "dept": 2,
+      "month": 5,
+      "count": 221,
+      "gross": 106043054800,
+      "missing": 1
+    },
+    {
+      "dept": 7,
+      "month": 11,
+      "count": 887,
+      "gross": 221259225200,
+      "missing": 4
+    },
+    {
+      "dept": 2,
+      "month": 7,
+      "count": 200,
+      "gross": 105119759300,
+      "missing": 0
+    },
+    {
+      "dept": 5,
+      "month": 1,
+      "count": 358,
+      "gross": 209851739800,
+      "missing": 2
+    },
+    {
+      "dept": 2,
+      "month": 3,
+      "count": 229,
+      "gross": 104805501400,
+      "missing": 0
+    },
+    {
+      "dept": 9,
+      "month": 2,
+      "count": 272,
+      "gross": 106518656500,
+      "missing": 0
+    },
+    {
+      "dept": 10,
+      "month": 5,
+      "count": 552,
+      "gross": 313349749700,
+      "missing": 3
+    },
+    {
+      "dept": 9,
+      "month": 10,
+      "count": 352,
+      "gross": 107923156500,
+      "missing": 1
+    },
+    {
+      "dept": 2,
+      "month": 6,
+      "count": 261,
+      "gross": 106955681800,
+      "missing": 1
+    },
+    {
+      "dept": 9,
+      "month": 7,
+      "count": 319,
+      "gross": 7837956200,
+      "missing": 0
+    },
+    {
+      "dept": 9,
+      "month": 5,
+      "count": 312,
+      "gross": 7124341000,
+      "missing": 0
+    },
+    {
+      "dept": 9,
+      "month": 11,
+      "count": 415,
+      "gross": 209287256300,
+      "missing": 1
+    },
+    {
+      "dept": 2,
+      "month": 2,
+      "count": 158,
+      "gross": 203582856600,
+      "missing": 0
+    },
+    {
+      "dept": 2,
+      "month": 9,
+      "count": 248,
+      "gross": 105833857900,
+      "missing": 0
+    },
+    {
+      "dept": 5,
+      "month": 12,
+      "count": 620,
+      "gross": 416685003600,
+      "missing": 1
+    },
+    {
+      "dept": 5,
+      "month": 5,
+      "count": 433,
+      "gross": 210977788300,
+      "missing": 2
+    },
+    {
+      "dept": 2,
+      "month": 10,
+      "count": 234,
+      "gross": 206047993000,
+      "missing": 2
+    },
+    {
+      "dept": 9,
+      "month": 1,
+      "count": 244,
+      "gross": 6376418300,
+      "missing": 1
+    },
+    {
+      "dept": 2,
+      "month": 1,
+      "count": 163,
+      "gross": 4293286700,
+      "missing": 0
+    },
+    {
+      "dept": 2,
+      "month": 4,
+      "count": 182,
+      "gross": 4607161500,
+      "missing": 0
+    }
+  ],
+  "invoices": [
+    {
+      "ref": "INV-0197",
+      "dept": 7,
+      "month": 12,
+      "day": "2025-12-23",
+      "vendor": 136,
+      "gross": 26396800,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0166",
+      "dept": 8,
+      "month": 12,
+      "day": "2025-12-18",
+      "vendor": 151,
+      "gross": 27068400,
+      "order": null,
+      "allocations": [
+        27068400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0167",
+      "dept": 5,
+      "month": 12,
+      "day": "2025-12-18",
+      "vendor": 339,
+      "gross": 4417200,
+      "order": null,
+      "allocations": [
+        4417200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0002",
+      "dept": 8,
+      "month": 12,
+      "day": "2025-12-17",
+      "vendor": 171,
+      "gross": 64223800,
+      "order": 64223800,
+      "allocations": [
+        64223800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-15"
+      ]
+    },
+    {
+      "ref": "INV-0148",
+      "dept": 4,
+      "month": 12,
+      "day": "2025-12-17",
+      "vendor": 205,
+      "gross": 22812000,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0076",
+      "dept": 2,
+      "month": 12,
+      "day": "2025-12-16",
+      "vendor": 342,
+      "gross": 29955700,
+      "order": 29955700,
+      "allocations": [
+        29955700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-12"
+      ]
+    },
+    {
+      "ref": "INV-0093",
+      "dept": 7,
+      "month": 12,
+      "day": "2025-12-15",
+      "vendor": 90,
+      "gross": 43838500,
+      "order": 43838500,
+      "allocations": [
+        43838500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-11"
+      ]
+    },
+    {
+      "ref": "INV-0140",
+      "dept": 10,
+      "month": 12,
+      "day": "2025-12-15",
+      "vendor": 368,
+      "gross": 7540200,
+      "order": null,
+      "allocations": [
+        7540200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0215",
+      "dept": 9,
+      "month": 12,
+      "day": "2025-12-12",
+      "vendor": 317,
+      "gross": 13864300,
+      "order": null,
+      "allocations": [
+        13864300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0045",
+      "dept": 9,
+      "month": 12,
+      "day": "2025-12-10",
+      "vendor": 359,
+      "gross": 6556500,
+      "order": 6556500,
+      "allocations": [
+        6556500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-08",
+        "2025-12-09"
+      ]
+    },
+    {
+      "ref": "INV-0162",
+      "dept": 6,
+      "month": 12,
+      "day": "2025-12-10",
+      "vendor": 342,
+      "gross": 3052800,
+      "order": null,
+      "allocations": [
+        3052800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0011",
+      "dept": 1,
+      "month": 12,
+      "day": "2025-12-09",
+      "vendor": 403,
+      "gross": 76068000,
+      "order": 76068000,
+      "allocations": [
+        76068000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-05"
+      ]
+    },
+    {
+      "ref": "INV-0128",
+      "dept": 1,
+      "month": 12,
+      "day": "2025-12-09",
+      "vendor": 136,
+      "gross": 4107600,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0035",
+      "dept": 3,
+      "month": 12,
+      "day": "2025-12-05",
+      "vendor": 237,
+      "gross": 97401500,
+      "order": 97401500,
+      "allocations": [
+        97401500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-03"
+      ]
+    },
+    {
+      "ref": "INV-0036",
+      "dept": 4,
+      "month": 12,
+      "day": "2025-12-05",
+      "vendor": 136,
+      "gross": 9938400,
+      "order": 9938400,
+      "allocations": [
+        4969200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-03"
+      ]
+    },
+    {
+      "ref": "INV-0116",
+      "dept": 5,
+      "month": 12,
+      "day": "2025-12-05",
+      "vendor": 246,
+      "gross": 4063200,
+      "order": 4063200,
+      "allocations": [
+        2031600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-03"
+      ]
+    },
+    {
+      "ref": "INV-0022",
+      "dept": 6,
+      "month": 12,
+      "day": "2025-12-03",
+      "vendor": 327,
+      "gross": 33235200,
+      "order": 33235200,
+      "allocations": [
+        33235200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-01"
+      ]
+    },
+    {
+      "ref": "INV-0055",
+      "dept": 10,
+      "month": 12,
+      "day": "2025-12-03",
+      "vendor": 327,
+      "gross": 27805400,
+      "order": 27805400,
+      "allocations": [
+        27805400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-12-01"
+      ]
+    },
+    {
+      "ref": "INV-0164",
+      "dept": 3,
+      "month": 12,
+      "day": "2025-12-02",
+      "vendor": 217,
+      "gross": 13531000,
+      "order": null,
+      "allocations": [
+        13531000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0051",
+      "dept": 8,
+      "month": 11,
+      "day": "2025-11-28",
+      "vendor": 205,
+      "gross": 15290100,
+      "order": 15290100,
+      "allocations": [
+        15290100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-26"
+      ]
+    },
+    {
+      "ref": "INV-0156",
+      "dept": 7,
+      "month": 11,
+      "day": "2025-11-28",
+      "vendor": 339,
+      "gross": 12015000,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0102",
+      "dept": 7,
+      "month": 11,
+      "day": "2025-11-24",
+      "vendor": 35,
+      "gross": 3982000,
+      "order": 3982000,
+      "allocations": [
+        3982000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-20",
+        "2025-11-21"
+      ]
+    },
+    {
+      "ref": "INV-0028",
+      "dept": 5,
+      "month": 11,
+      "day": "2025-11-21",
+      "vendor": 317,
+      "gross": 12153600,
+      "order": 12153600,
+      "allocations": [
+        12153600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-19"
+      ]
+    },
+    {
+      "ref": "INV-0039",
+      "dept": 3,
+      "month": 11,
+      "day": "2025-11-21",
+      "vendor": 438,
+      "gross": 10835200,
+      "order": 10835200,
+      "allocations": [
+        10835200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-19"
+      ]
+    },
+    {
+      "ref": "INV-0079",
+      "dept": 6,
+      "month": 11,
+      "day": "2025-11-19",
+      "vendor": 38,
+      "gross": 27118400,
+      "order": 27118400,
+      "allocations": [
+        27118400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-17"
+      ]
+    },
+    {
+      "ref": "INV-0186",
+      "dept": 10,
+      "month": 11,
+      "day": "2025-11-18",
+      "vendor": 345,
+      "gross": 61311200,
+      "order": null,
+      "allocations": [
+        61311200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0138",
+      "dept": 8,
+      "month": 11,
+      "day": "2025-11-17",
+      "vendor": 384,
+      "gross": 5136000,
+      "order": null,
+      "allocations": [
+        5136000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0073",
+      "dept": 10,
+      "month": 11,
+      "day": "2025-11-14",
+      "vendor": 241,
+      "gross": 31084400,
+      "order": 31084400,
+      "allocations": [
+        31084400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-12"
+      ]
+    },
+    {
+      "ref": "INV-0149",
+      "dept": 4,
+      "month": 11,
+      "day": "2025-11-13",
+      "vendor": 136,
+      "gross": 4898000,
+      "order": null,
+      "allocations": [
+        4898000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0213",
+      "dept": 9,
+      "month": 11,
+      "day": "2025-11-12",
+      "vendor": 219,
+      "gross": 11538400,
+      "order": null,
+      "allocations": [
+        11538400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0194",
+      "dept": 2,
+      "month": 11,
+      "day": "2025-11-10",
+      "vendor": 64,
+      "gross": 19974900,
+      "order": null,
+      "allocations": [
+        9987450
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0132",
+      "dept": 1,
+      "month": 11,
+      "day": "2025-11-06",
+      "vendor": 393,
+      "gross": 27879600,
+      "order": null,
+      "allocations": [
+        13939800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0157",
+      "dept": 3,
+      "month": 11,
+      "day": "2025-11-06",
+      "vendor": 229,
+      "gross": 8319000,
+      "order": null,
+      "allocations": [
+        8319000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0170",
+      "dept": 6,
+      "month": 11,
+      "day": "2025-11-06",
+      "vendor": 72,
+      "gross": 8405100,
+      "order": null,
+      "allocations": [
+        8405100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0113",
+      "dept": 9,
+      "month": 11,
+      "day": "2025-11-05",
+      "vendor": 37,
+      "gross": 4383000,
+      "order": 4383000,
+      "allocations": [
+        4383000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-11-03"
+      ]
+    },
+    {
+      "ref": "INV-0007",
+      "dept": 1,
+      "month": 11,
+      "day": "2025-11-04",
+      "vendor": 253,
+      "gross": 12205200,
+      "order": 12205200,
+      "allocations": [
+        12205200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-31"
+      ]
+    },
+    {
+      "ref": "INV-0080",
+      "dept": 4,
+      "month": 11,
+      "day": "2025-11-03",
+      "vendor": 387,
+      "gross": 9382800,
+      "order": 9382800,
+      "allocations": [
+        9382800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-30"
+      ]
+    },
+    {
+      "ref": "INV-0098",
+      "dept": 2,
+      "month": 11,
+      "day": "2025-11-03",
+      "vendor": 37,
+      "gross": 52552500,
+      "order": 52552500,
+      "allocations": [
+        52552500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-30",
+        "2025-10-31"
+      ]
+    },
+    {
+      "ref": "INV-0118",
+      "dept": 2,
+      "month": 10,
+      "day": "2025-10-31",
+      "vendor": 473,
+      "gross": 5649600,
+      "order": 5649600,
+      "allocations": [
+        5649600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-29"
+      ]
+    },
+    {
+      "ref": "INV-0169",
+      "dept": 1,
+      "month": 10,
+      "day": "2025-10-31",
+      "vendor": 411,
+      "gross": 11469600,
+      "order": null,
+      "allocations": [
+        11469600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0083",
+      "dept": 6,
+      "month": 10,
+      "day": "2025-10-30",
+      "vendor": 205,
+      "gross": 2905600,
+      "order": 2905600,
+      "allocations": [
+        2905600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-28"
+      ]
+    },
+    {
+      "ref": "INV-0163",
+      "dept": 3,
+      "month": 10,
+      "day": "2025-10-27",
+      "vendor": 493,
+      "gross": 6554400,
+      "order": null,
+      "allocations": [
+        6554400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0025",
+      "dept": 3,
+      "month": 10,
+      "day": "2025-10-22",
+      "vendor": 44,
+      "gross": 119996800,
+      "order": 119996800,
+      "allocations": [
+        59998400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-20"
+      ]
+    },
+    {
+      "ref": "INV-0072",
+      "dept": 4,
+      "month": 10,
+      "day": "2025-10-22",
+      "vendor": 11,
+      "gross": 9784500,
+      "order": 9784500,
+      "allocations": [
+        9784500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-20"
+      ]
+    },
+    {
+      "ref": "INV-0178",
+      "dept": 8,
+      "month": 10,
+      "day": "2025-10-20",
+      "vendor": 399,
+      "gross": 46355400,
+      "order": null,
+      "allocations": [
+        46355400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0010",
+      "dept": 7,
+      "month": 10,
+      "day": "2025-10-17",
+      "vendor": 450,
+      "gross": 3217200,
+      "order": 3217200,
+      "allocations": [
+        3217200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-15"
+      ]
+    },
+    {
+      "ref": "INV-0176",
+      "dept": 6,
+      "month": 10,
+      "day": "2025-10-17",
+      "vendor": 340,
+      "gross": 69520800,
+      "order": null,
+      "allocations": [
+        69520800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0133",
+      "dept": 10,
+      "month": 10,
+      "day": "2025-10-16",
+      "vendor": 322,
+      "gross": 4240600,
+      "order": null,
+      "allocations": [
+        4240600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0212",
+      "dept": 4,
+      "month": 10,
+      "day": "2025-10-13",
+      "vendor": 359,
+      "gross": 6631700,
+      "order": null,
+      "allocations": [
+        6631700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0014",
+      "dept": 8,
+      "month": 10,
+      "day": "2025-10-07",
+      "vendor": 130,
+      "gross": 814000,
+      "order": 814000,
+      "allocations": [
+        814000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-03",
+        "2025-10-06"
+      ]
+    },
+    {
+      "ref": "INV-0198",
+      "dept": 7,
+      "month": 10,
+      "day": "2025-10-07",
+      "vendor": 344,
+      "gross": 38200500,
+      "order": null,
+      "allocations": [
+        38200500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0200",
+      "dept": 9,
+      "month": 10,
+      "day": "2025-10-07",
+      "vendor": 342,
+      "gross": 14076400,
+      "order": null,
+      "allocations": [
+        14076400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0193",
+      "dept": 2,
+      "month": 10,
+      "day": "2025-10-06",
+      "vendor": 345,
+      "gross": 18982400,
+      "order": null,
+      "allocations": [
+        18982400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0109",
+      "dept": 9,
+      "month": 10,
+      "day": "2025-10-03",
+      "vendor": 340,
+      "gross": 13003500,
+      "order": 13003500,
+      "allocations": [
+        13003500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-10-01"
+      ]
+    },
+    {
+      "ref": "INV-0006",
+      "dept": 5,
+      "month": 10,
+      "day": "2025-10-02",
+      "vendor": 342,
+      "gross": 46662000,
+      "order": 46662000,
+      "allocations": [
+        46662000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-30"
+      ]
+    },
+    {
+      "ref": "INV-0090",
+      "dept": 10,
+      "month": 10,
+      "day": "2025-10-02",
+      "vendor": 384,
+      "gross": 3456800,
+      "order": 3456800,
+      "allocations": [
+        3456800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-30"
+      ]
+    },
+    {
+      "ref": "INV-0019",
+      "dept": 1,
+      "month": 10,
+      "day": "2025-10-01",
+      "vendor": 340,
+      "gross": 92888000,
+      "order": 92888000,
+      "allocations": [
+        92888000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-29"
+      ]
+    },
+    {
+      "ref": "INV-0029",
+      "dept": 4,
+      "month": 9,
+      "day": "2025-09-30",
+      "vendor": 152,
+      "gross": 12274400,
+      "order": 12274400,
+      "allocations": [
+        12274400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-26",
+        "2025-09-29"
+      ]
+    },
+    {
+      "ref": "INV-0062",
+      "dept": 8,
+      "month": 9,
+      "day": "2025-09-29",
+      "vendor": 459,
+      "gross": 18763800,
+      "order": 18763800,
+      "allocations": [
+        18763800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-25"
+      ]
+    },
+    {
+      "ref": "INV-0168",
+      "dept": 6,
+      "month": 9,
+      "day": "2025-09-26",
+      "vendor": 49,
+      "gross": 17041100,
+      "order": null,
+      "allocations": [
+        17041100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0182",
+      "dept": 7,
+      "month": 9,
+      "day": "2025-09-23",
+      "vendor": 109,
+      "gross": 14062800,
+      "order": null,
+      "allocations": [
+        14062800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0033",
+      "dept": 9,
+      "month": 9,
+      "day": "2025-09-22",
+      "vendor": 58,
+      "gross": 15662000,
+      "order": 15662000,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-18"
+      ]
+    },
+    {
+      "ref": "INV-0095",
+      "dept": 5,
+      "month": 9,
+      "day": "2025-09-19",
+      "vendor": 382,
+      "gross": 30275400,
+      "order": 30275400,
+      "allocations": [
+        30275400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-17"
+      ]
+    },
+    {
+      "ref": "INV-0181",
+      "dept": 10,
+      "month": 9,
+      "day": "2025-09-17",
+      "vendor": 441,
+      "gross": 4854800,
+      "order": null,
+      "allocations": [
+        4854800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0196",
+      "dept": 8,
+      "month": 9,
+      "day": "2025-09-17",
+      "vendor": 16,
+      "gross": 24459000,
+      "order": null,
+      "allocations": [
+        24459000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0031",
+      "dept": 7,
+      "month": 9,
+      "day": "2025-09-16",
+      "vendor": 327,
+      "gross": 131850000,
+      "order": 131850000,
+      "allocations": [
+        131850000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-12",
+        "2025-09-15"
+      ]
+    },
+    {
+      "ref": "INV-0115",
+      "dept": 2,
+      "month": 9,
+      "day": "2025-09-15",
+      "vendor": 16,
+      "gross": 6969600,
+      "order": 6969600,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-11"
+      ]
+    },
+    {
+      "ref": "INV-0129",
+      "dept": 3,
+      "month": 9,
+      "day": "2025-09-15",
+      "vendor": 47,
+      "gross": 100909600,
+      "order": null,
+      "allocations": [
+        100909600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0088",
+      "dept": 1,
+      "month": 9,
+      "day": "2025-09-12",
+      "vendor": 340,
+      "gross": 1352400,
+      "order": 1352400,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-10",
+        "2025-09-11"
+      ]
+    },
+    {
+      "ref": "INV-0056",
+      "dept": 3,
+      "month": 9,
+      "day": "2025-09-10",
+      "vendor": 342,
+      "gross": 35880000,
+      "order": 35880000,
+      "allocations": [
+        35880000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-08"
+      ]
+    },
+    {
+      "ref": "INV-0057",
+      "dept": 6,
+      "month": 9,
+      "day": "2025-09-10",
+      "vendor": 359,
+      "gross": 10605000,
+      "order": 10605000,
+      "allocations": [
+        10605000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-09-08"
+      ]
+    },
+    {
+      "ref": "INV-0199",
+      "dept": 5,
+      "month": 9,
+      "day": "2025-09-04",
+      "vendor": 16,
+      "gross": 122941200,
+      "order": null,
+      "allocations": [
+        122941200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0160",
+      "dept": 1,
+      "month": 9,
+      "day": "2025-09-03",
+      "vendor": 205,
+      "gross": 7367400,
+      "order": null,
+      "allocations": [
+        7367400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0015",
+      "dept": 10,
+      "month": 9,
+      "day": "2025-09-02",
+      "vendor": 340,
+      "gross": 21285600,
+      "order": 21285600,
+      "allocations": [
+        21285600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-29"
+      ]
+    },
+    {
+      "ref": "INV-0131",
+      "dept": 4,
+      "month": 9,
+      "day": "2025-09-02",
+      "vendor": 342,
+      "gross": 7721600,
+      "order": null,
+      "allocations": [
+        7721600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0177",
+      "dept": 3,
+      "month": 8,
+      "day": "2025-08-28",
+      "vendor": 136,
+      "gross": 114517600,
+      "order": null,
+      "allocations": [
+        57258800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0209",
+      "dept": 2,
+      "month": 8,
+      "day": "2025-08-25",
+      "vendor": 237,
+      "gross": 26386900,
+      "order": null,
+      "allocations": [
+        26386900
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0075",
+      "dept": 9,
+      "month": 8,
+      "day": "2025-08-22",
+      "vendor": 342,
+      "gross": 75422100,
+      "order": 75422100,
+      "allocations": [
+        75422100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-20"
+      ]
+    },
+    {
+      "ref": "INV-0221",
+      "dept": 9,
+      "month": 8,
+      "day": "2025-08-18",
+      "vendor": 459,
+      "gross": 1980300,
+      "order": null,
+      "allocations": [
+        1980300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0012",
+      "dept": 4,
+      "month": 8,
+      "day": "2025-08-15",
+      "vendor": 202,
+      "gross": 3098400,
+      "order": 3098400,
+      "allocations": [
+        3098400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-13"
+      ]
+    },
+    {
+      "ref": "INV-0020",
+      "dept": 1,
+      "month": 8,
+      "day": "2025-08-15",
+      "vendor": 246,
+      "gross": 11066400,
+      "order": 11066400,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-13"
+      ]
+    },
+    {
+      "ref": "INV-0005",
+      "dept": 10,
+      "month": 8,
+      "day": "2025-08-14",
+      "vendor": 327,
+      "gross": 26605000,
+      "order": 26605000,
+      "allocations": [
+        26605000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-12"
+      ]
+    },
+    {
+      "ref": "INV-0158",
+      "dept": 1,
+      "month": 8,
+      "day": "2025-08-13",
+      "vendor": 345,
+      "gross": 5469300,
+      "order": null,
+      "allocations": [
+        5469300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0216",
+      "dept": 8,
+      "month": 8,
+      "day": "2025-08-13",
+      "vendor": 16,
+      "gross": 17748000,
+      "order": null,
+      "allocations": [
+        17748000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0030",
+      "dept": 8,
+      "month": 8,
+      "day": "2025-08-12",
+      "vendor": 169,
+      "gross": 1920000,
+      "order": 1920000,
+      "allocations": [
+        1920000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-08"
+      ]
+    },
+    {
+      "ref": "INV-0054",
+      "dept": 2,
+      "month": 8,
+      "day": "2025-08-07",
+      "vendor": 237,
+      "gross": 9809700,
+      "order": 9809700,
+      "allocations": [
+        9809700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-05"
+      ]
+    },
+    {
+      "ref": "INV-0096",
+      "dept": 7,
+      "month": 8,
+      "day": "2025-08-07",
+      "vendor": 205,
+      "gross": 46950000,
+      "order": 46950000,
+      "allocations": [
+        46950000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-08-05"
+      ]
+    },
+    {
+      "ref": "INV-0179",
+      "dept": 5,
+      "month": 8,
+      "day": "2025-08-06",
+      "vendor": 384,
+      "gross": 32128600,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0082",
+      "dept": 3,
+      "month": 8,
+      "day": "2025-08-04",
+      "vendor": 310,
+      "gross": 6298400,
+      "order": 6298400,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-31"
+      ]
+    },
+    {
+      "ref": "INV-0174",
+      "dept": 7,
+      "month": 8,
+      "day": "2025-08-04",
+      "vendor": 174,
+      "gross": 352800,
+      "order": null,
+      "allocations": [
+        352800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0004",
+      "dept": 6,
+      "month": 8,
+      "day": "2025-08-01",
+      "vendor": 261,
+      "gross": 2706900,
+      "order": 2706900,
+      "allocations": [
+        2706900
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-30"
+      ]
+    },
+    {
+      "ref": "INV-0087",
+      "dept": 5,
+      "month": 8,
+      "day": "2025-08-01",
+      "vendor": 157,
+      "gross": 16744000,
+      "order": 16744000,
+      "allocations": [
+        16744000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-30"
+      ]
+    },
+    {
+      "ref": "INV-0121",
+      "dept": 6,
+      "month": 8,
+      "day": "2025-08-01",
+      "vendor": 370,
+      "gross": 2997500,
+      "order": null,
+      "allocations": [
+        2997500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0142",
+      "dept": 4,
+      "month": 8,
+      "day": "2025-08-01",
+      "vendor": 342,
+      "gross": 3689000,
+      "order": null,
+      "allocations": [
+        3689000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0037",
+      "dept": 3,
+      "month": 7,
+      "day": "2025-07-28",
+      "vendor": 16,
+      "gross": 639522000,
+      "order": 639522000,
+      "allocations": [
+        639522000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-24"
+      ]
+    },
+    {
+      "ref": "INV-0120",
+      "dept": 5,
+      "month": 7,
+      "day": "2025-07-25",
+      "vendor": 253,
+      "gross": 11729900,
+      "order": null,
+      "allocations": [
+        5864950
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0086",
+      "dept": 10,
+      "month": 7,
+      "day": "2025-07-24",
+      "vendor": 241,
+      "gross": 7293000,
+      "order": 7293000,
+      "allocations": [
+        3646500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-22"
+      ]
+    },
+    {
+      "ref": "INV-0172",
+      "dept": 3,
+      "month": 7,
+      "day": "2025-07-24",
+      "vendor": 316,
+      "gross": 19276300,
+      "order": null,
+      "allocations": [
+        19276300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0053",
+      "dept": 7,
+      "month": 7,
+      "day": "2025-07-22",
+      "vendor": 384,
+      "gross": 18022000,
+      "order": 18022000,
+      "allocations": [
+        18022000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-18"
+      ]
+    },
+    {
+      "ref": "INV-0207",
+      "dept": 7,
+      "month": 7,
+      "day": "2025-07-22",
+      "vendor": 327,
+      "gross": 4336500,
+      "order": null,
+      "allocations": [
+        4336500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0173",
+      "dept": 6,
+      "month": 7,
+      "day": "2025-07-21",
+      "vendor": 176,
+      "gross": 16790200,
+      "order": null,
+      "allocations": [
+        16790200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0159",
+      "dept": 8,
+      "month": 7,
+      "day": "2025-07-18",
+      "vendor": 327,
+      "gross": 324800,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0016",
+      "dept": 8,
+      "month": 7,
+      "day": "2025-07-17",
+      "vendor": 19,
+      "gross": 33464400,
+      "order": 33464400,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-15"
+      ]
+    },
+    {
+      "ref": "INV-0165",
+      "dept": 1,
+      "month": 7,
+      "day": "2025-07-16",
+      "vendor": 342,
+      "gross": 18281600,
+      "order": null,
+      "allocations": [
+        18281600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0042",
+      "dept": 6,
+      "month": 7,
+      "day": "2025-07-15",
+      "vendor": 17,
+      "gross": 9794400,
+      "order": 9794400,
+      "allocations": [
+        4897200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-11"
+      ]
+    },
+    {
+      "ref": "INV-0092",
+      "dept": 4,
+      "month": 7,
+      "day": "2025-07-10",
+      "vendor": 237,
+      "gross": 33251200,
+      "order": 33251200,
+      "allocations": [
+        33251200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-08"
+      ]
+    },
+    {
+      "ref": "INV-0201",
+      "dept": 10,
+      "month": 7,
+      "day": "2025-07-10",
+      "vendor": 16,
+      "gross": 31718000,
+      "order": null,
+      "allocations": [
+        31718000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0150",
+      "dept": 4,
+      "month": 7,
+      "day": "2025-07-08",
+      "vendor": 350,
+      "gross": 8180500,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0021",
+      "dept": 1,
+      "month": 7,
+      "day": "2025-07-04",
+      "vendor": 378,
+      "gross": 38368400,
+      "order": 38368400,
+      "allocations": [
+        38368400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-02"
+      ]
+    },
+    {
+      "ref": "INV-0103",
+      "dept": 2,
+      "month": 7,
+      "day": "2025-07-04",
+      "vendor": 318,
+      "gross": 33853300,
+      "order": 33853300,
+      "allocations": [
+        33853300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-07-02"
+      ]
+    },
+    {
+      "ref": "INV-0071",
+      "dept": 5,
+      "month": 7,
+      "day": "2025-07-02",
+      "vendor": 16,
+      "gross": 80613400,
+      "order": 80613400,
+      "allocations": [
+        80613400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-30",
+        "2025-07-01"
+      ]
+    },
+    {
+      "ref": "INV-0111",
+      "dept": 9,
+      "month": 7,
+      "day": "2025-07-02",
+      "vendor": 473,
+      "gross": 1110000,
+      "order": 1110000,
+      "allocations": [
+        555000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-30"
+      ]
+    },
+    {
+      "ref": "INV-0214",
+      "dept": 6,
+      "month": 6,
+      "day": "2025-06-30",
+      "vendor": 258,
+      "gross": 2469600,
+      "order": null,
+      "allocations": [
+        2469600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0003",
+      "dept": 4,
+      "month": 6,
+      "day": "2025-06-27",
+      "vendor": 350,
+      "gross": 36152400,
+      "order": 36152400,
+      "allocations": [
+        36152400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-25"
+      ]
+    },
+    {
+      "ref": "INV-0089",
+      "dept": 10,
+      "month": 6,
+      "day": "2025-06-20",
+      "vendor": 232,
+      "gross": 5265000,
+      "order": 5265000,
+      "allocations": [
+        5265000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-18",
+        "2025-06-19"
+      ]
+    },
+    {
+      "ref": "INV-0151",
+      "dept": 3,
+      "month": 6,
+      "day": "2025-06-20",
+      "vendor": 35,
+      "gross": 4993900,
+      "order": null,
+      "allocations": [
+        4993900
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0219",
+      "dept": 5,
+      "month": 6,
+      "day": "2025-06-19",
+      "vendor": 83,
+      "gross": 26060800,
+      "order": null,
+      "allocations": [
+        26060800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0009",
+      "dept": 1,
+      "month": 6,
+      "day": "2025-06-18",
+      "vendor": 318,
+      "gross": 13991600,
+      "order": 13991600,
+      "allocations": [
+        13991600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-16",
+        "2025-06-17"
+      ]
+    },
+    {
+      "ref": "INV-0094",
+      "dept": 8,
+      "month": 6,
+      "day": "2025-06-18",
+      "vendor": 458,
+      "gross": 35839700,
+      "order": 35839700,
+      "allocations": [
+        35839700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-16"
+      ]
+    },
+    {
+      "ref": "INV-0171",
+      "dept": 7,
+      "month": 6,
+      "day": "2025-06-16",
+      "vendor": 115,
+      "gross": 2159500,
+      "order": null,
+      "allocations": [
+        2159500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0066",
+      "dept": 7,
+      "month": 6,
+      "day": "2025-06-12",
+      "vendor": 340,
+      "gross": 31958400,
+      "order": 31958400,
+      "allocations": [
+        15979200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-10"
+      ]
+    },
+    {
+      "ref": "INV-0084",
+      "dept": 5,
+      "month": 6,
+      "day": "2025-06-12",
+      "vendor": 205,
+      "gross": 5112000,
+      "order": 5112000,
+      "allocations": [
+        5112000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-10",
+        "2025-06-11"
+      ]
+    },
+    {
+      "ref": "INV-0130",
+      "dept": 8,
+      "month": 6,
+      "day": "2025-06-11",
+      "vendor": 340,
+      "gross": 5950000,
+      "order": null,
+      "allocations": [
+        5950000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0180",
+      "dept": 1,
+      "month": 6,
+      "day": "2025-06-09",
+      "vendor": 152,
+      "gross": 22724800,
+      "order": null,
+      "allocations": [
+        22724800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0013",
+      "dept": 9,
+      "month": 6,
+      "day": "2025-06-06",
+      "vendor": 343,
+      "gross": 313761900,
+      "order": 313761900,
+      "allocations": [
+        156880950
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-04"
+      ]
+    },
+    {
+      "ref": "INV-0027",
+      "dept": 6,
+      "month": 6,
+      "day": "2025-06-06",
+      "vendor": 318,
+      "gross": 6969600,
+      "order": 6969600,
+      "allocations": [
+        6969600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-06-04"
+      ]
+    },
+    {
+      "ref": "INV-0211",
+      "dept": 4,
+      "month": 6,
+      "day": "2025-06-04",
+      "vendor": 16,
+      "gross": 5745300,
+      "order": null,
+      "allocations": [
+        5745300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0024",
+      "dept": 3,
+      "month": 6,
+      "day": "2025-06-02",
+      "vendor": 357,
+      "gross": 4850100,
+      "order": 4850100,
+      "allocations": [
+        4850100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-29"
+      ]
+    },
+    {
+      "ref": "INV-0110",
+      "dept": 2,
+      "month": 6,
+      "day": "2025-06-02",
+      "vendor": 115,
+      "gross": 19302400,
+      "order": 19302400,
+      "allocations": [
+        19302400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-29"
+      ]
+    },
+    {
+      "ref": "INV-0183",
+      "dept": 2,
+      "month": 6,
+      "day": "2025-06-02",
+      "vendor": 205,
+      "gross": 2309600,
+      "order": null,
+      "allocations": [
+        2309600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0068",
+      "dept": 3,
+      "month": 5,
+      "day": "2025-05-30",
+      "vendor": 186,
+      "gross": 3224400,
+      "order": 3224400,
+      "allocations": [
+        3224400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-28"
+      ]
+    },
+    {
+      "ref": "INV-0217",
+      "dept": 2,
+      "month": 5,
+      "day": "2025-05-30",
+      "vendor": 84,
+      "gross": 13041600,
+      "order": null,
+      "allocations": [
+        6520800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0117",
+      "dept": 5,
+      "month": 5,
+      "day": "2025-05-27",
+      "vendor": 241,
+      "gross": 14954800,
+      "order": 14954800,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-23",
+        "2025-05-26"
+      ]
+    },
+    {
+      "ref": "INV-0067",
+      "dept": 8,
+      "month": 5,
+      "day": "2025-05-26",
+      "vendor": 425,
+      "gross": 31290000,
+      "order": 31290000,
+      "allocations": [
+        31290000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-22",
+        "2025-05-23"
+      ]
+    },
+    {
+      "ref": "INV-0101",
+      "dept": 2,
+      "month": 5,
+      "day": "2025-05-26",
+      "vendor": 35,
+      "gross": 13374200,
+      "order": 13374200,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-22"
+      ]
+    },
+    {
+      "ref": "INV-0141",
+      "dept": 1,
+      "month": 5,
+      "day": "2025-05-23",
+      "vendor": 205,
+      "gross": 4034400,
+      "order": null,
+      "allocations": [
+        4034400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0190",
+      "dept": 5,
+      "month": 5,
+      "day": "2025-05-23",
+      "vendor": 479,
+      "gross": 17811600,
+      "order": null,
+      "allocations": [
+        17811600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0112",
+      "dept": 9,
+      "month": 5,
+      "day": "2025-05-22",
+      "vendor": 253,
+      "gross": 85775800,
+      "order": 85775800,
+      "allocations": [
+        85775800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-20"
+      ]
+    },
+    {
+      "ref": "INV-0145",
+      "dept": 3,
+      "month": 5,
+      "day": "2025-05-22",
+      "vendor": 213,
+      "gross": 20371000,
+      "order": null,
+      "allocations": [
+        20371000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0085",
+      "dept": 6,
+      "month": 5,
+      "day": "2025-05-20",
+      "vendor": 202,
+      "gross": 32874400,
+      "order": 32874400,
+      "allocations": [
+        32874400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-16"
+      ]
+    },
+    {
+      "ref": "INV-0220",
+      "dept": 6,
+      "month": 5,
+      "day": "2025-05-19",
+      "vendor": 343,
+      "gross": 39114000,
+      "order": null,
+      "allocations": [
+        19557000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0041",
+      "dept": 7,
+      "month": 5,
+      "day": "2025-05-16",
+      "vendor": 184,
+      "gross": 6963800,
+      "order": 6963800,
+      "allocations": [
+        6963800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-14"
+      ]
+    },
+    {
+      "ref": "INV-0189",
+      "dept": 7,
+      "month": 5,
+      "day": "2025-05-16",
+      "vendor": 401,
+      "gross": 10696400,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0108",
+      "dept": 10,
+      "month": 5,
+      "day": "2025-05-12",
+      "vendor": 48,
+      "gross": 1717200,
+      "order": 1717200,
+      "allocations": [
+        1717200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-08"
+      ]
+    },
+    {
+      "ref": "INV-0188",
+      "dept": 10,
+      "month": 5,
+      "day": "2025-05-09",
+      "vendor": 205,
+      "gross": 7718400,
+      "order": null,
+      "allocations": [
+        7718400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0034",
+      "dept": 1,
+      "month": 5,
+      "day": "2025-05-05",
+      "vendor": 466,
+      "gross": 33628500,
+      "order": 33628500,
+      "allocations": [
+        33628500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-05-01"
+      ]
+    },
+    {
+      "ref": "INV-0038",
+      "dept": 4,
+      "month": 5,
+      "day": "2025-05-02",
+      "vendor": 184,
+      "gross": 20825600,
+      "order": 20825600,
+      "allocations": [
+        10412800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-30"
+      ]
+    },
+    {
+      "ref": "INV-0136",
+      "dept": 8,
+      "month": 5,
+      "day": "2025-05-01",
+      "vendor": 115,
+      "gross": 5022400,
+      "order": null,
+      "allocations": [
+        5022400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0124",
+      "dept": 2,
+      "month": 4,
+      "day": "2025-04-30",
+      "vendor": 340,
+      "gross": 4113500,
+      "order": 4113500,
+      "allocations": [
+        4113500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-28",
+        "2025-04-29"
+      ]
+    },
+    {
+      "ref": "INV-0144",
+      "dept": 10,
+      "month": 4,
+      "day": "2025-04-30",
+      "vendor": 342,
+      "gross": 50517200,
+      "order": null,
+      "allocations": [
+        50517200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0046",
+      "dept": 3,
+      "month": 4,
+      "day": "2025-04-25",
+      "vendor": 384,
+      "gross": 23667300,
+      "order": 23667300,
+      "allocations": [
+        23667300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-23"
+      ]
+    },
+    {
+      "ref": "INV-0064",
+      "dept": 1,
+      "month": 4,
+      "day": "2025-04-25",
+      "vendor": 315,
+      "gross": 23486400,
+      "order": 23486400,
+      "allocations": [
+        23486400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-23"
+      ]
+    },
+    {
+      "ref": "INV-0097",
+      "dept": 9,
+      "month": 4,
+      "day": "2025-04-25",
+      "vendor": 450,
+      "gross": 31174400,
+      "order": 31174400,
+      "allocations": [
+        31174400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-23"
+      ]
+    },
+    {
+      "ref": "INV-0081",
+      "dept": 5,
+      "month": 4,
+      "day": "2025-04-23",
+      "vendor": 339,
+      "gross": 2803800,
+      "order": 2803800,
+      "allocations": [
+        2803800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-21",
+        "2025-04-22"
+      ]
+    },
+    {
+      "ref": "INV-0192",
+      "dept": 6,
+      "month": 4,
+      "day": "2025-04-23",
+      "vendor": 16,
+      "gross": 14299200,
+      "order": null,
+      "allocations": [
+        14299200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0202",
+      "dept": 3,
+      "month": 4,
+      "day": "2025-04-23",
+      "vendor": 205,
+      "gross": 7416800,
+      "order": null,
+      "allocations": [
+        7416800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0063",
+      "dept": 7,
+      "month": 4,
+      "day": "2025-04-18",
+      "vendor": 182,
+      "gross": 64352400,
+      "order": 64352400,
+      "allocations": [
+        32176200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-16"
+      ]
+    },
+    {
+      "ref": "INV-0099",
+      "dept": 4,
+      "month": 4,
+      "day": "2025-04-18",
+      "vendor": 340,
+      "gross": 14992000,
+      "order": 14992000,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-16"
+      ]
+    },
+    {
+      "ref": "INV-0203",
+      "dept": 8,
+      "month": 4,
+      "day": "2025-04-14",
+      "vendor": 342,
+      "gross": 19931200,
+      "order": null,
+      "allocations": [
+        19931200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0152",
+      "dept": 7,
+      "month": 4,
+      "day": "2025-04-11",
+      "vendor": 340,
+      "gross": 64107200,
+      "order": null,
+      "allocations": [
+        64107200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0043",
+      "dept": 6,
+      "month": 4,
+      "day": "2025-04-08",
+      "vendor": 365,
+      "gross": 3376500,
+      "order": 3376500,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-04"
+      ]
+    },
+    {
+      "ref": "INV-0126",
+      "dept": 9,
+      "month": 4,
+      "day": "2025-04-08",
+      "vendor": 235,
+      "gross": 21353700,
+      "order": null,
+      "allocations": [
+        21353700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0146",
+      "dept": 1,
+      "month": 4,
+      "day": "2025-04-08",
+      "vendor": 205,
+      "gross": 293676600,
+      "order": null,
+      "allocations": [
+        293676600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0017",
+      "dept": 8,
+      "month": 4,
+      "day": "2025-04-07",
+      "vendor": 16,
+      "gross": 90377600,
+      "order": 90377600,
+      "allocations": [
+        90377600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-03",
+        "2025-04-04"
+      ]
+    },
+    {
+      "ref": "INV-0078",
+      "dept": 10,
+      "month": 4,
+      "day": "2025-04-04",
+      "vendor": 342,
+      "gross": 29193500,
+      "order": 29193500,
+      "allocations": [
+        29193500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-04-02"
+      ]
+    },
+    {
+      "ref": "INV-0191",
+      "dept": 4,
+      "month": 4,
+      "day": "2025-04-02",
+      "vendor": 166,
+      "gross": 17308800,
+      "order": null,
+      "allocations": [
+        17308800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0210",
+      "dept": 7,
+      "month": 3,
+      "day": "2025-03-31",
+      "vendor": 135,
+      "gross": 8760100,
+      "order": null,
+      "allocations": [
+        8760100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0060",
+      "dept": 4,
+      "month": 3,
+      "day": "2025-03-27",
+      "vendor": 484,
+      "gross": 24419200,
+      "order": 24419200,
+      "allocations": [
+        24419200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-25"
+      ]
+    },
+    {
+      "ref": "INV-0065",
+      "dept": 10,
+      "month": 3,
+      "day": "2025-03-25",
+      "vendor": 361,
+      "gross": 5649700,
+      "order": 5649700,
+      "allocations": [
+        5649700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-21"
+      ]
+    },
+    {
+      "ref": "INV-0123",
+      "dept": 8,
+      "month": 3,
+      "day": "2025-03-25",
+      "vendor": 90,
+      "gross": 2661600,
+      "order": null,
+      "allocations": [
+        2661600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0059",
+      "dept": 6,
+      "month": 3,
+      "day": "2025-03-19",
+      "vendor": 345,
+      "gross": 3509200,
+      "order": 3509200,
+      "allocations": [
+        3509200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-17"
+      ]
+    },
+    {
+      "ref": "INV-0040",
+      "dept": 7,
+      "month": 3,
+      "day": "2025-03-18",
+      "vendor": 345,
+      "gross": 8218400,
+      "order": 8218400,
+      "allocations": [
+        8218400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-14"
+      ]
+    },
+    {
+      "ref": "INV-0105",
+      "dept": 2,
+      "month": 3,
+      "day": "2025-03-18",
+      "vendor": 124,
+      "gross": 28514100,
+      "order": 28514100,
+      "allocations": [
+        28514100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-14"
+      ]
+    },
+    {
+      "ref": "INV-0137",
+      "dept": 1,
+      "month": 3,
+      "day": "2025-03-18",
+      "vendor": 294,
+      "gross": 7379600,
+      "order": null,
+      "allocations": [
+        7379600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0185",
+      "dept": 5,
+      "month": 3,
+      "day": "2025-03-17",
+      "vendor": 208,
+      "gross": 29095500,
+      "order": null,
+      "allocations": [
+        29095500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0026",
+      "dept": 3,
+      "month": 3,
+      "day": "2025-03-14",
+      "vendor": 397,
+      "gross": 7824000,
+      "order": 7824000,
+      "allocations": [
+        7824000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-12",
+        "2025-03-13"
+      ]
+    },
+    {
+      "ref": "INV-0023",
+      "dept": 9,
+      "month": 3,
+      "day": "2025-03-13",
+      "vendor": 208,
+      "gross": 7222400,
+      "order": 7222400,
+      "allocations": [
+        7222400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-11"
+      ]
+    },
+    {
+      "ref": "INV-0106",
+      "dept": 3,
+      "month": 3,
+      "day": "2025-03-12",
+      "vendor": 322,
+      "gross": 1706400,
+      "order": null,
+      "allocations": [
+        1706400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0139",
+      "dept": 4,
+      "month": 3,
+      "day": "2025-03-12",
+      "vendor": 454,
+      "gross": 36522000,
+      "order": null,
+      "allocations": [
+        18261000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0069",
+      "dept": 8,
+      "month": 3,
+      "day": "2025-03-10",
+      "vendor": 267,
+      "gross": 17785200,
+      "order": 17785200,
+      "allocations": [
+        17785200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-06",
+        "2025-03-07"
+      ]
+    },
+    {
+      "ref": "INV-0153",
+      "dept": 6,
+      "month": 3,
+      "day": "2025-03-10",
+      "vendor": 340,
+      "gross": 5242600,
+      "order": null,
+      "allocations": [
+        2621300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0134",
+      "dept": 9,
+      "month": 3,
+      "day": "2025-03-07",
+      "vendor": 181,
+      "gross": 164271600,
+      "order": null,
+      "allocations": [
+        164271600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0070",
+      "dept": 1,
+      "month": 3,
+      "day": "2025-03-05",
+      "vendor": 4,
+      "gross": 8224000,
+      "order": 8224000,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-03-03"
+      ]
+    },
+    {
+      "ref": "INV-0052",
+      "dept": 5,
+      "month": 3,
+      "day": "2025-03-04",
+      "vendor": 140,
+      "gross": 5893200,
+      "order": 5893200,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-28"
+      ]
+    },
+    {
+      "ref": "INV-0195",
+      "dept": 10,
+      "month": 3,
+      "day": "2025-03-04",
+      "vendor": 202,
+      "gross": 1728800,
+      "order": null,
+      "allocations": [
+        1728800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0001",
+      "dept": 8,
+      "month": 2,
+      "day": "2025-02-27",
+      "vendor": 136,
+      "gross": 9470400,
+      "order": 9470400,
+      "allocations": [
+        9470400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-25"
+      ]
+    },
+    {
+      "ref": "INV-0032",
+      "dept": 3,
+      "month": 2,
+      "day": "2025-02-27",
+      "vendor": 345,
+      "gross": 35830400,
+      "order": 35830400,
+      "allocations": [
+        35830400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-25"
+      ]
+    },
+    {
+      "ref": "INV-0049",
+      "dept": 7,
+      "month": 2,
+      "day": "2025-02-27",
+      "vendor": 5,
+      "gross": 6188200,
+      "order": 6188200,
+      "allocations": [
+        3094100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-25"
+      ]
+    },
+    {
+      "ref": "INV-0127",
+      "dept": 8,
+      "month": 2,
+      "day": "2025-02-27",
+      "vendor": 16,
+      "gross": 11289200,
+      "order": null,
+      "allocations": [
+        11289200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0161",
+      "dept": 4,
+      "month": 2,
+      "day": "2025-02-27",
+      "vendor": 459,
+      "gross": 22666200,
+      "order": null,
+      "allocations": [
+        11333100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0100",
+      "dept": 5,
+      "month": 2,
+      "day": "2025-02-26",
+      "vendor": 115,
+      "gross": 12440600,
+      "order": 12440600,
+      "allocations": [
+        12440600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-24"
+      ]
+    },
+    {
+      "ref": "INV-0208",
+      "dept": 6,
+      "month": 2,
+      "day": "2025-02-26",
+      "vendor": 253,
+      "gross": 3880800,
+      "order": null,
+      "allocations": [
+        3880800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0058",
+      "dept": 1,
+      "month": 2,
+      "day": "2025-02-24",
+      "vendor": 149,
+      "gross": 25792500,
+      "order": 25792500,
+      "allocations": [
+        25792500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-20"
+      ]
+    },
+    {
+      "ref": "INV-0114",
+      "dept": 2,
+      "month": 2,
+      "day": "2025-02-18",
+      "vendor": 49,
+      "gross": 18647300,
+      "order": 18647300,
+      "allocations": [
+        18647300
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-14"
+      ]
+    },
+    {
+      "ref": "INV-0147",
+      "dept": 3,
+      "month": 2,
+      "day": "2025-02-18",
+      "vendor": 387,
+      "gross": 2646700,
+      "order": null,
+      "allocations": [
+        2646700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0044",
+      "dept": 10,
+      "month": 2,
+      "day": "2025-02-13",
+      "vendor": 387,
+      "gross": 4866000,
+      "order": 4866000,
+      "allocations": [
+        2433000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-11"
+      ]
+    },
+    {
+      "ref": "INV-0155",
+      "dept": 10,
+      "month": 2,
+      "day": "2025-02-13",
+      "vendor": 69,
+      "gross": 26587500,
+      "order": null,
+      "allocations": [
+        26587500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0050",
+      "dept": 6,
+      "month": 2,
+      "day": "2025-02-12",
+      "vendor": 49,
+      "gross": 2972000,
+      "order": 2972000,
+      "allocations": [
+        2972000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-10"
+      ]
+    },
+    {
+      "ref": "INV-0175",
+      "dept": 1,
+      "month": 2,
+      "day": "2025-02-12",
+      "vendor": 343,
+      "gross": 29192000,
+      "order": null,
+      "allocations": [
+        29192000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0107",
+      "dept": 9,
+      "month": 2,
+      "day": "2025-02-10",
+      "vendor": 310,
+      "gross": 40098800,
+      "order": 40098800,
+      "allocations": [
+        40098800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-06"
+      ]
+    },
+    {
+      "ref": "INV-0018",
+      "dept": 4,
+      "month": 2,
+      "day": "2025-02-07",
+      "vendor": 317,
+      "gross": 982300,
+      "order": 982300,
+      "allocations": [
+        491150
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-02-05"
+      ]
+    },
+    {
+      "ref": "INV-0205",
+      "dept": 7,
+      "month": 2,
+      "day": "2025-02-05",
+      "vendor": 69,
+      "gross": 5208200,
+      "order": null,
+      "allocations": [
+        5208200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0091",
+      "dept": 8,
+      "month": 1,
+      "day": "2025-01-31",
+      "vendor": 384,
+      "gross": 5037600,
+      "order": 5037600,
+      "allocations": [
+        5037600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-29"
+      ]
+    },
+    {
+      "ref": "INV-0143",
+      "dept": 4,
+      "month": 1,
+      "day": "2025-01-31",
+      "vendor": 375,
+      "gross": 19532500,
+      "order": null,
+      "allocations": [
+        19532500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0119",
+      "dept": 9,
+      "month": 1,
+      "day": "2025-01-29",
+      "vendor": 342,
+      "gross": 21015000,
+      "order": 21015000,
+      "allocations": [
+        21015000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-27"
+      ]
+    },
+    {
+      "ref": "INV-0135",
+      "dept": 5,
+      "month": 1,
+      "day": "2025-01-29",
+      "vendor": 100,
+      "gross": 13962000,
+      "order": null,
+      "allocations": [
+        13962000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0048",
+      "dept": 7,
+      "month": 1,
+      "day": "2025-01-28",
+      "vendor": 241,
+      "gross": 35354700,
+      "order": 35354700,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-24"
+      ]
+    },
+    {
+      "ref": "INV-0061",
+      "dept": 6,
+      "month": 1,
+      "day": "2025-01-28",
+      "vendor": 130,
+      "gross": 25952400,
+      "order": 25952400,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-24"
+      ]
+    },
+    {
+      "ref": "INV-0218",
+      "dept": 9,
+      "month": 1,
+      "day": "2025-01-27",
+      "vendor": 398,
+      "gross": 10220400,
+      "order": null,
+      "allocations": [
+        10220400
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0104",
+      "dept": 5,
+      "month": 1,
+      "day": "2025-01-23",
+      "vendor": 340,
+      "gross": 9132800,
+      "order": 9132800,
+      "allocations": [
+        9132800
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-21",
+        "2025-01-22"
+      ]
+    },
+    {
+      "ref": "INV-0074",
+      "dept": 4,
+      "month": 1,
+      "day": "2025-01-22",
+      "vendor": 5,
+      "gross": 13944000,
+      "order": 13944000,
+      "allocations": [
+        13944000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-20"
+      ]
+    },
+    {
+      "ref": "INV-0125",
+      "dept": 3,
+      "month": 1,
+      "day": "2025-01-17",
+      "vendor": 458,
+      "gross": 9540600,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0154",
+      "dept": 1,
+      "month": 1,
+      "day": "2025-01-17",
+      "vendor": 130,
+      "gross": 2331000,
+      "order": null,
+      "allocations": [
+        2331000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0008",
+      "dept": 3,
+      "month": 1,
+      "day": "2025-01-16",
+      "vendor": 121,
+      "gross": 18613000,
+      "order": 18613000,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-14"
+      ]
+    },
+    {
+      "ref": "INV-0047",
+      "dept": 10,
+      "month": 1,
+      "day": "2025-01-16",
+      "vendor": 38,
+      "gross": 22219200,
+      "order": 22219200,
+      "allocations": [
+        22219200
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-14"
+      ]
+    },
+    {
+      "ref": "INV-0187",
+      "dept": 10,
+      "month": 1,
+      "day": "2025-01-15",
+      "vendor": 310,
+      "gross": 977500,
+      "order": null,
+      "allocations": [
+        977500
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0077",
+      "dept": 1,
+      "month": 1,
+      "day": "2025-01-14",
+      "vendor": 307,
+      "gross": 16226000,
+      "order": 16226000,
+      "allocations": [
+        16226000
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-10"
+      ]
+    },
+    {
+      "ref": "INV-0184",
+      "dept": 8,
+      "month": 1,
+      "day": "2025-01-13",
+      "vendor": 64,
+      "gross": 30581100,
+      "order": null,
+      "allocations": [
+        30581100
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0204",
+      "dept": 7,
+      "month": 1,
+      "day": "2025-01-13",
+      "vendor": 202,
+      "gross": 4418700,
+      "order": null,
+      "allocations": [
+        4418700
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    },
+    {
+      "ref": "INV-0122",
+      "dept": 2,
+      "month": 1,
+      "day": "2025-01-10",
+      "vendor": 16,
+      "gross": 231381600,
+      "order": 231381600,
+      "allocations": [
+        231381600
+      ],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": [
+        "2025-01-08",
+        "2025-01-09"
+      ]
+    },
+    {
+      "ref": "INV-0206",
+      "dept": 6,
+      "month": 1,
+      "day": "2025-01-09",
+      "vendor": 16,
+      "gross": 37253000,
+      "order": null,
+      "allocations": [],
+      "approvals": [
+        "approved"
+      ],
+      "receipts": []
+    }
+  ],
+  "controls": [
+    {
+      "code": "RC-001",
+      "name": "Duplicate invoice detection",
+      "severity": "high",
+      "action": "Verify supplier reference and cancel duplicate",
+      "processed": 100000,
+      "exceptions": 624,
+      "unknown": 0
+    },
+    {
+      "code": "RC-002",
+      "name": "Duplicate payment detection",
+      "severity": "high",
+      "action": "Reconcile bank settlement and recover duplicate",
+      "processed": 88479,
+      "exceptions": 624,
+      "unknown": 0
+    },
+    {
+      "code": "RC-003",
+      "name": "Missing purchase order detection",
+      "severity": "high",
+      "action": "Obtain approved PO or documented exception",
+      "processed": 100000,
+      "exceptions": 312,
+      "unknown": 0
+    },
+    {
+      "code": "RC-004",
+      "name": "Invoice and purchase order amount mismatch",
+      "severity": "high",
+      "action": "Reconcile price and quantity with procurement",
+      "processed": 100000,
+      "exceptions": 312,
+      "unknown": 312
+    },
+    {
+      "code": "RC-005",
+      "name": "Missing goods receipt",
+      "severity": "high",
+      "action": "Obtain independent receipt evidence",
+      "processed": 100000,
+      "exceptions": 312,
+      "unknown": 312
+    },
+    {
+      "code": "RC-006",
+      "name": "Three-way matching failure",
+      "severity": "high",
+      "action": "Resolve line differences and returns",
+      "processed": 100000,
+      "exceptions": 624,
+      "unknown": 312
+    },
+    {
+      "code": "RC-007",
+      "name": "Unauthorized payment approval",
+      "severity": "critical",
+      "action": "Reperform authorization and investigate access",
+      "processed": 88479,
+      "exceptions": 357,
+      "unknown": 0
+    },
+    {
+      "code": "RC-008",
+      "name": "Segregation-of-duties violation",
+      "severity": "critical",
+      "action": "Assign independent review and restrict conflicting duties",
+      "processed": 88479,
+      "exceptions": 274,
+      "unknown": 312
+    },
+    {
+      "code": "RC-009",
+      "name": "Payment exceeding approval threshold",
+      "severity": "high",
+      "action": "Obtain sufficient independent authority",
+      "processed": 88479,
+      "exceptions": 268,
+      "unknown": 312
+    },
+    {
+      "code": "RC-010",
+      "name": "Split purchase order detection",
+      "severity": "medium",
+      "action": "Review related orders together",
+      "processed": 99688,
+      "exceptions": 710,
+      "unknown": 0
+    },
+    {
+      "code": "RC-011",
+      "name": "Payment to inactive vendors",
+      "severity": "high",
+      "action": "Review vendor history and settlement",
+      "processed": 88479,
+      "exceptions": 6,
+      "unknown": 0
+    },
+    {
+      "code": "RC-012",
+      "name": "Shared vendor bank account detection",
+      "severity": "medium",
+      "action": "Validate beneficial ownership independently",
+      "processed": 499,
+      "exceptions": 2,
+      "unknown": 0
+    },
+    {
+      "code": "RC-013",
+      "name": "Employee and vendor bank account matches",
+      "severity": "medium",
+      "action": "Investigate conflict and verify ownership",
+      "processed": 499,
+      "exceptions": 1,
+      "unknown": 0
+    },
+    {
+      "code": "RC-014",
+      "name": "Weekend transaction monitoring",
+      "severity": "medium",
+      "action": "Confirm business justification",
+      "processed": 88479,
+      "exceptions": 312,
+      "unknown": 0
+    },
+    {
+      "code": "RC-015",
+      "name": "After-hours payment monitoring",
+      "severity": "medium",
+      "action": "Verify operator and business justification",
+      "processed": 88479,
+      "exceptions": 312,
+      "unknown": 0
+    },
+    {
+      "code": "RC-016",
+      "name": "Missing mandatory business data",
+      "severity": "high",
+      "action": "Correct missing source information",
+      "processed": 100000,
+      "exceptions": 50,
+      "unknown": 0
+    },
+    {
+      "code": "RC-017",
+      "name": "Unapproved vendor bank account changes",
+      "severity": "critical",
+      "action": "Independently verify bank change before settlement",
+      "processed": 88479,
+      "exceptions": 312,
+      "unknown": 0
+    },
+    {
+      "code": "RC-018",
+      "name": "Excessive employee expense claims",
+      "severity": "medium",
+      "action": "Obtain receipts and manager justification",
+      "processed": 10000,
+      "exceptions": 1326,
+      "unknown": 0
+    },
+    {
+      "code": "RC-019",
+      "name": "Payment before invoice approval",
+      "severity": "high",
+      "action": "Review release process and approval chronology",
+      "processed": 88479,
+      "exceptions": 312,
+      "unknown": 0
+    },
+    {
+      "code": "RC-020",
+      "name": "Transactions performed by inactive users",
+      "severity": "medium",
+      "action": "Verify historical access and disable stale sessions",
+      "processed": 298167,
+      "exceptions": 125,
+      "unknown": 0
+    }
+  ],
+  "indicators": [
+    {
+      "code": "K01",
+      "name": "Duplicate invoices",
+      "unit": "%",
+      "value": "0.62",
+      "evaluated": 99950
+    },
+    {
+      "code": "K02",
+      "name": "Active vendors sharing bank accounts",
+      "unit": "%",
+      "value": "0.40",
+      "evaluated": 498
+    },
+    {
+      "code": "K03",
+      "name": "Incomplete onboarding",
+      "unit": "%",
+      "value": "0.00",
+      "evaluated": 100000
+    },
+    {
+      "code": "K04",
+      "name": "Missing or unauthorized purchase order",
+      "unit": "%",
+      "value": "0.31",
+      "evaluated": 100000
+    },
+    {
+      "code": "K05",
+      "name": "Three-way mismatch",
+      "unit": "%",
+      "value": "0.63",
+      "evaluated": 99688
+    },
+    {
+      "code": "K06",
+      "name": "Unit price variance",
+      "unit": "%",
+      "value": "0.00",
+      "evaluated": 99688
+    },
+    {
+      "code": "K07",
+      "name": "Payment before approval",
+      "unit": "%",
+      "value": "0.35",
+      "evaluated": 88479
+    },
+    {
+      "code": "K08",
+      "name": "Self-approved invoices",
+      "unit": "%",
+      "value": "0.31",
+      "evaluated": 100000
+    },
+    {
+      "code": "K09",
+      "name": "Approval authority breach",
+      "unit": "%",
+      "value": "0.31",
+      "evaluated": 100000
+    },
+    {
+      "code": "K10",
+      "name": "Potential split orders",
+      "unit": "%",
+      "value": "0.68",
+      "evaluated": 95262
+    },
+    {
+      "code": "K11",
+      "name": "Late settlement",
+      "unit": "%",
+      "value": "0.00",
+      "evaluated": 79231
+    },
+    {
+      "code": "K12",
+      "name": "Overdue outstanding amount",
+      "unit": "USD",
+      "value": "420654836.8800",
+      "evaluated": 100000
+    },
+    {
+      "code": "K13",
+      "name": "Overpayment excess",
+      "unit": "USD",
+      "value": "755306.9500",
+      "evaluated": 100000
+    },
+    {
+      "code": "K14",
+      "name": "Payment to blocked or inactive vendor",
+      "unit": "%",
+      "value": "0.01",
+      "evaluated": 88479
+    },
+    {
+      "code": "K15",
+      "name": "Top five vendors\u2019 share of spend",
+      "unit": "%",
+      "value": "24.17",
+      "evaluated": 499
+    }
+  ],
+  "models": [
+    {
+      "name": "baseline",
+      "precision": 0.1528724440116845,
+      "recall": 0.32708333333333334,
+      "f1": 0.2083609820836098,
+      "records": 10030
+    },
+    {
+      "name": "isolation_forest",
+      "precision": 0.3095890410958904,
+      "recall": 0.23541666666666666,
+      "f1": 0.26745562130177514,
+      "records": 10030
+    },
+    {
+      "name": "lof",
+      "precision": 0.04771898818071357,
+      "recall": 0.9,
+      "f1": 0.09063253959928669,
+      "records": 10030
+    },
+    {
+      "name": "xgboost",
+      "precision": 0.8471337579617835,
+      "recall": 0.5541666666666667,
+      "f1": 0.6700251889168766,
+      "records": 10030
+    }
+  ],
+  "retrieval": {
+    "precision": 0.26,
+    "recall": 0.86,
+    "questions": 25,
+    "citation_correctness": "36/52",
+    "citation_provenance_validity": "52/52",
+    "unsupported_evidence_abstention": "3/3"
+  },
+  "audit": {
+    "Key findings": "F-001: Approval evidence missing for SYN-INV-002. Severity: high. Status: draft.",
+    "Root cause analysis": "Hypothetical approval handoff lacked an enforced evidence checkpoint.",
+    "Management responses": "Synthetic response: process owner agrees to review the handoff design.",
+    "Remediation action plans": "Synthetic action: implement approval checkpoint by 30 June 2025; independent closure evidence pending."
+  }
+}

@@ -91,6 +91,37 @@ class Employee(Record, Base):
     )
 
 
+class EmployeeIdentityEvent(Record, Base):
+    """Source access timeline. A reference grants no application permissions."""
+
+    __tablename__ = "employee_identity_events"
+    __table_args__ = (
+        Index(
+            "ix_identity_asof",
+            "dataset_id",
+            "employee_id",
+            text("effective_at DESC"),
+            postgresql_include=["is_active"],
+        ),
+        UniqueConstraint("dataset_id", "source_record_id", name="uq_identity_source"),
+        UniqueConstraint("dataset_id", "employee_id", "effective_at", name="uq_identity_event"),
+        ForeignKeyConstraint(
+            ["dataset_id", "employee_id"],
+            ["employees.dataset_id", "employees.id"],
+            name="fk_identity_employee",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("btrim(identity_ref) <> ''", name="identity_reference"),
+    )
+    dataset_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    employee_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True))
+    source_record_id: Mapped[str] = mapped_column(String(160))
+    identity_ref: Mapped[str] = mapped_column(String(160))
+    effective_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    is_active: Mapped[bool] = mapped_column(Boolean)
+    employee: Mapped[Employee] = relationship("Employee", viewonly=True)
+
+
 class Vendor(Record, Base):
     """Vendor identities; tax identifiers and names need not be unique."""
 

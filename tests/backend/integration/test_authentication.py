@@ -155,7 +155,13 @@ def test_shell_permission_contract_and_scoped_reports(auth_system):
             assert scopes.json() == []
         else:
             assert scopes.json() == [
-                {"id": str(dataset_id), "name": "Synthetic reporting scope", "version": 1}
+                {
+                    "id": str(dataset_id),
+                    "name": "Synthetic reporting scope",
+                    "version": 1,
+                    "reporting_start": "2025-01-01",
+                    "reporting_end": "2025-01-31",
+                }
             ]
         params = {"dataset_id": str(dataset_id)}
         records = client.get("/api/v1/transactions", headers=headers, params=params)

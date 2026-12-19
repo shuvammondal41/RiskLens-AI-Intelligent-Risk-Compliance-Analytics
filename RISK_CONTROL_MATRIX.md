@@ -1,6 +1,6 @@
 # Risk-control matrix
 
-Implemented registry version 1, with executable Python rules in [engine.py](backend/app/modules/risk/controls/engine.py) and versioned policy metadata in [registry.py](backend/app/modules/risk/controls/registry.py). This is original illustrative policy for synthetic data, not client policy or an assurance conclusion.
+Implemented registry version 5, with executable Python rules in [engine.py](backend/app/modules/risk/controls/engine.py) and versioned policy metadata in [registry.py](backend/app/modules/risk/controls/registry.py). This is original illustrative policy for synthetic data, not client policy or an assurance conclusion.
 
 All twenty are automated **detective tests**; several test business processes that would ordinarily contain preventive controls. Every rule accepts dataset, UTC inclusive reporting dates, department scope and an explicit as-of timestamp. Operational facts alone enter detection; ground truth is opened only by the separate evaluator after detection finishes. See [execution, API and limitations](docs/controls.md).
 
@@ -78,7 +78,7 @@ Potential exposure means unique positive gross invoice/expense obligations at ri
 - **Classification:** Automated application / financial monitoring; detective.
 - **Severity / conclusion:** high; policy_violation. A policy violation refers only to the stated example policy; no control confirms fraud.
 - **Parameters:** shared dataset/date/department/as-of scope; policy overrides `{"amount_tolerance": "0.01", "quantity_tolerance": "0.000001"}`. Parameter changes are recorded in immutable run fingerprints.
-- **Implementation / eligibility:** Python `run(snapshot, "RC-006", overrides)`. Mapped goods lines; cumulative billed quantities through as-of must not exceed ordered and net received quantities; unit prices within tolerance. Header-only changes are RC-004, not line-match failures.
+- **Implementation / eligibility:** Python `run(snapshot, "RC-006", overrides)`. Mapped goods lines; cumulative billed quantities through as-of must not exceed ordered and net received quantities; unit prices within tolerance. Also compare header net with the sum of billed quantities times invoice prices. RC-004 compares to PO prices separately.
 - **Evidence:** line IDs, cumulative billed, received and ordered quantities; target ID, control version, parameters, source checksum retained by run.
 - **Exception handling:** missing evidence is `not_evaluated` with reason; a malformed source or execution error fails the run without partial exception publication. Out-of-scope rows are excluded; no-data is a successful zero-coverage run, never a demonstrated pass.
 - **Potential financial exposure:** obligation basis described above; masters without linked obligations remain unquantified.
@@ -91,7 +91,7 @@ Potential exposure means unique positive gross invoice/expense obligations at ri
 - **Classification:** Automated application / financial monitoring; detective.
 - **Severity / conclusion:** critical; policy_violation. A policy violation refers only to the stated example policy; no control confirms fraud.
 - **Parameters:** shared dataset/date/department/as-of scope; policy overrides `{}`. Parameter changes are recorded in immutable run fingerprints.
-- **Implementation / eligibility:** Python `run(snapshot, "RC-007", overrides)`. Executed payments and their invoice approvals before execution. Latest rejection supersedes prior approval; absent approval or inactive snapshot approver violates example policy. Employee activation history is unavailable.
+- **Implementation / eligibility:** Python `run(snapshot, "RC-007", overrides)`. Executed payments and their invoice approvals before execution. Latest rejection supersedes prior approval. Missing payment release authority or an inactive signatory at decision time fails. RC-019 owns missing invoice signoff at settlement. Legacy records use employee snapshot activity only when the history table is empty.
 - **Evidence:** approval/actor/target IDs, missing authority reason; target ID, control version, parameters, source checksum retained by run.
 - **Exception handling:** missing evidence is `not_evaluated` with reason; a malformed source or execution error fails the run without partial exception publication. Out-of-scope rows are excluded; no-data is a successful zero-coverage run, never a demonstrated pass.
 - **Potential financial exposure:** obligation basis described above; masters without linked obligations remain unquantified.
@@ -255,13 +255,13 @@ Potential exposure means unique positive gross invoice/expense obligations at ri
 
 ## RC-020 — Transactions performed by inactive users
 
-- **Objective:** Review activity linked to inactive application accounts.
+- **Objective:** Review activity during inactive source identity intervals.
 - **Business risk:** Stale account misuse.
 - **Classification:** Automated application / financial monitoring; detective.
 - **Severity / conclusion:** medium; pattern. A policy violation refers only to the stated example policy; no control confirms fraud.
 - **Parameters:** shared dataset/date/department/as-of scope; policy overrides `{}`. Parameter changes are recorded in immutable run fingerprints.
-- **Implementation / eligibility:** Python `run(snapshot, "RC-020", overrides)`. Invoice submitters, PO requesters, payment creators and expense claimants with linked application user snapshots. Missing user link is not evaluated. Inactive current snapshot is a pattern; historical status cannot be reconstructed.
-- **Evidence:** user ID, snapshot limitation; target ID, control version, parameters, source checksum retained by run.
+- **Implementation / eligibility:** Python `run(snapshot, "RC-020", overrides)`. Invoice submitters, PO requesters, payment creators and expense claimants use the latest source identity event effective at transaction time. Missing coverage is unevaluated. Legacy snapshots without history use linked user activity as limited evidence.
+- **Evidence:** identity event and employee ID or legacy user ID with snapshot limitation; target ID, control version, parameters, source checksum retained by run.
 - **Exception handling:** missing evidence is `not_evaluated` with reason; a malformed source or execution error fails the run without partial exception publication. Out-of-scope rows are excluded; no-data is a successful zero-coverage run, never a demonstrated pass.
 - **Potential financial exposure:** obligation basis described above; masters without linked obligations remain unquantified.
 - **Corrective action:** Verify historical access and disable stale sessions.

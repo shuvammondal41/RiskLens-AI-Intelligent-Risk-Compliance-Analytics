@@ -241,3 +241,27 @@ def test_department_training_reuses_serve_scope_for_mixed_payments(tmp_path, mon
     monkeypatch.setattr(pipeline, "build_features", inspect_scope)
     with pytest.raises(RuntimeError, match="Scope verified"):
         train(tmp_path, tmp_path / "run", department_id="d")
+
+
+def test_null_order_is_never_a_join_key_for_approval_labels():
+    invoices = [
+        {"id": i, "invoice_number": i, "vendor_id": "v", "purchase_order_id": None}
+        for i in ("a", "b")
+    ]
+    tables = {"approval_records": [{"id": "x", "invoice_id": "a", "purchase_order_id": None}]}
+    truth, groups, missing = targets_and_groups(
+        tables,
+        invoices,
+        [{"entity_table": "approval_records", "entity_id": "x", "group_id": "one"}],
+    )
+    assert truth.tolist() == [1, 0]
+    assert groups[0] != groups[1] and missing == []
+
+
+def test_invalid_classifier_inputs_cannot_be_rounded_into_valid_metrics():
+    with pytest.raises(ValueError):
+        metrics([0.99, 1], [0.1, 0.2], 0.1)
+    with pytest.raises(ValueError):
+        metrics([0, 1], [0.1, 0.2], np.nan)
+    with pytest.raises(ValueError):
+        tune([0, 1], [1])

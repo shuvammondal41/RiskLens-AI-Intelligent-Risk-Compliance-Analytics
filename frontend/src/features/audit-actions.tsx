@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import { Input, Textarea } from '@/components/ui/fields'
+import { isObject } from '@/lib/data'
+import { Input, Select, Textarea } from '@/components/ui/fields'
 import { Dialog } from '@/components/ui/overlay'
 import { sendJson } from '@/lib/api'
 import { useWorkspace } from '@/lib/workspace'
@@ -39,4 +40,47 @@ export function AuditCreate({ dataset, close }: { dataset: string; close: () => 
       <Button type="submit" disabled={save.isPending} className="sm:col-span-2">Create engagement</Button>
     </form>
   </Dialog>
+}
+
+export function EngagementActions({ id, record }: { id: string; record: Record<string, unknown> }) {
+  const { user } = useWorkspace()
+  const cache = useQueryClient()
+  const [action, setAction] = useState('assignment')
+  const [auditor, setAuditor] = useState('')
+  const [reason, setReason] = useState('')
+  const mutation = useMutation({
+    mutationFn: () => {
+      const assignment = action === 'assignment' || action === 'revoke'
+      return sendJson(`/api/v1/audits/engagements/${id}/actions`, 'POST', {
+        version: z.number().int().positive().parse(record.version),
+        rationale: z.string().trim().min(1).max(4000).parse(reason),
+        ...(assignment ? { action: 'assignment', active: action === 'assignment', auditor_id: z.uuid().parse(auditor.trim()) }
+          : { action: z.enum(['activate', 'complete', 'cancel']).parse(action) }),
+      })
+    },
+    onSuccess: async () => {
+      setReason('')
+      setAuditor('')
+      setAction('assignment')
+      await Promise.all([['audit-engagement', id], ['records']].map(queryKey => cache.invalidateQueries({ queryKey })))
+    },
+  })
+  if (!user.permissions.includes('POST /api/v1/audits/engagements/{engagement_id}/actions')
+    || (user.role !== 'admin' && record.lead_id !== user.id)
+    || record.legacy || !['planned', 'active'].includes(String(record.status))) return null
+  return <section className="space-y-2 border-t pt-4">
+    <h3 className="font-semibold">Manage engagement</h3>
+    {Array.isArray(record.assigned_auditors) && <ul>{record.assigned_auditors.filter(isObject).map(row =>
+      <li className="break-all text-caption" key={String(row.id)}>{row.active ? 'Assigned' : 'Revoked'} · {String(row.id)}</li>)}</ul>}
+    <label className="block">Engagement action<Select value={action} onChange={e => { setAction(e.target.value); mutation.reset() }}>
+      <option value="assignment">Assign auditor</option><option value="revoke">Revoke assignment</option>
+      {record.status === 'planned' ? <><option value="activate">Activate engagement</option><option value="cancel">Cancel engagement</option></>
+        : <option value="complete">Complete engagement</option>}
+    </Select></label>
+    {['assignment', 'revoke'].includes(action) && <label className="block">Auditor ID<Input value={auditor} onChange={e => setAuditor(e.target.value)} /></label>}
+    <label className="block">Engagement rationale<Textarea value={reason} maxLength={4000} onChange={e => setReason(e.target.value)} /></label>
+    <Button disabled={mutation.isPending || !reason.trim()} onClick={() => mutation.mutate()}>Apply engagement action</Button>
+    {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+    {mutation.isSuccess && <p role="status">Engagement updated.</p>}
+  </section>
 }

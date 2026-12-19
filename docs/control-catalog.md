@@ -1,6 +1,6 @@
 # Planned automated controls and KRIs
 
-Design inventory only: no control or KRI is implemented. These are original example policies, not authoritative PwC or regulatory requirements. Each definition will carry a version, owner, risk category, eligibility, parameters, source columns, evidence schema and tests.
+This file preserves the original proposed C and K definitions. The implemented [RC catalogue](../RISK_CONTROL_MATRIX.md) and [indicator definitions](../KPI_DICTIONARY.md) take precedence. The dashboard exposes all 15 period indicators and retains three latest-run diagnostics. Proposed identifiers are not a one-to-one mapping to implemented rules.
 
 ## Evaluation contract
 
@@ -59,4 +59,4 @@ K15 uses the same allocation population as C19 but measures top-five concentrati
 
 ## Executable RC registry
 
-The user-specified RC-001–RC-020 catalog is now implemented in [RISK_CONTROL_MATRIX.md](../RISK_CONTROL_MATRIX.md), with all metadata and actual eligibility/coverage boundaries. It is authoritative for the implemented slice; the original C01–C20 design above remains a planning record and must not be treated as a matching implementation ID inventory. KRIs remain unimplemented. [Execution contracts](controls.md) and [measurement limits](verification-controls.md) describe actual behavior.
+The user-specified RC-001–RC-020 catalog is now implemented in [RISK_CONTROL_MATRIX.md](../RISK_CONTROL_MATRIX.md), with all metadata and actual eligibility/coverage boundaries. It is authoritative for the implemented slice; the original C01–C20 design above remains a planning record and must not be treated as a matching implementation ID inventory. See [policy KRI-1](../KPI_DICTIONARY.md) for the implemented period definitions and limitations. [Execution contracts](controls.md) and [measurement limits](verification-controls.md) describe actual behavior.

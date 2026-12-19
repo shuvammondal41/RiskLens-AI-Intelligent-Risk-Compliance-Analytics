@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -38,6 +39,32 @@ export function ReportDownloads({ datasetId }: { datasetId: string }) {
       return result.filter((value): value is Engagement => typeof value === 'object' && value !== null && typeof value.id === 'string' && typeof value.title === 'string')
     },
   })
+  async function snapshot(audit: boolean) {
+    setBusy(true)
+    try {
+      const body = audit ? { kind: 'audit', dataset_id: datasetId, engagement_id: engagement }
+        : { kind, dataset_id: datasetId, offset }
+      const created = await apiFetch('/api/v1/reports', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': crypto.randomUUID() },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(20_000),
+      })
+      if (!created.ok) throw new Error(`Snapshot request failed (HTTP ${created.status}).`)
+      const { job_id } = z.object({ job_id: z.string().uuid() }).parse(await created.json())
+      for (let attempt = 0; attempt < 30; attempt++) {
+        const state = z.object({ status: z.enum(['queued', 'ready', 'failed']) })
+          .parse(await getJson(`/api/v1/reports/${job_id}`))
+        if (state.status === 'failed') throw new Error('Snapshot failed. Check permissions and report size.')
+        if (state.status === 'ready') {
+          await save(`/api/v1/reports/${job_id}/download`, `risklens-${job_id}.${audit ? 'md' : 'csv'}`)
+          return
+        }
+        await new Promise(resolve => window.setTimeout(resolve, 500))
+      }
+      throw new Error(`Snapshot ${job_id} is still queued. Contact your administrator.`)
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Snapshot failed', 'error')
+    } finally { setBusy(false) }
+  }
   async function save(path: `/api/v1/${string}`, name: string) {
     setBusy(true)
     try {
@@ -52,7 +79,7 @@ export function ReportDownloads({ datasetId }: { datasetId: string }) {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
       const next = response.headers.get('X-Next-Offset')
       if (next) setOffset(Number(next))
-      notify('Report downloaded')
+      notify('Download requested. Check your browser’s downloads.')
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Download failed', 'error')
     } finally { setBusy(false) }
@@ -69,6 +96,7 @@ export function ReportDownloads({ datasetId }: { datasetId: string }) {
         </Select></label>
         <label>Row offset<input className="field" type="number" min="0" max="10000000" step="10000" aria-label="Row offset" value={offset} onChange={event => setOffset(Math.max(0, Number(event.target.value) || 0))} /></label>
         <Button disabled={busy} onClick={() => void save(queryPath(`/api/v1/reports/exports/${kind}.${format}`, { dataset_id: datasetId, offset }), `risklens-${kind}-${offset}.${format}`)}>Download dataset</Button>
+        {format === 'csv' && <Button variant="outline" disabled={busy} onClick={() => void snapshot(false)}>Download CSV snapshot</Button>}
       </div>
       <p className="text-sm text-muted-foreground">Exports contain up to 10,000 rows per file. Download the next offset to continue.</p>
       <div className="flex flex-wrap items-end gap-3">
@@ -77,6 +105,7 @@ export function ReportDownloads({ datasetId }: { datasetId: string }) {
           {engagements.data?.map(row => <option key={row.id} value={row.id}>{row.title}</option>)}
         </Select></label>
         <Button disabled={busy || !engagement} onClick={() => void save(`/api/v1/reports/audits/${engagement}.pdf`, `risklens-audit-${engagement}.pdf`)}>Download audit PDF</Button>
+        <Button variant="outline" disabled={busy || !engagement} onClick={() => void snapshot(true)}>Download Markdown snapshot</Button>
       </div>
       {engagements.isError && <p role="alert">Engagements could not be loaded.</p>}
     </>}

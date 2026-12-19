@@ -478,6 +478,7 @@ def test_viewer_risk_summary_is_independent_of_private_control_records(book):
     assert result.status_code == 200
     data = result.json()
     assert data["risk_categories"] == {"QA": 1}
+    assert data["heatmap"]["legacy_without_history"] == 1
     assert data["control_effectiveness"] is None and not data["recent_findings"]
     assert data["metrics"]["total_transaction_value"] is None
 
@@ -517,3 +518,138 @@ def test_risk_search_respects_literal_wildcard_characters(book):
     for search in ("10%", "qa_"):
         rows = client.get("/api/v1/risks", params={"dataset_id": did, "search": search})
         assert rows.status_code == 200 and [row["code"] for row in rows.json()] == ["QA_A"]
+
+
+def test_no_control_coverage_never_reports_zero_exposure(book):
+    client, factory, _, did, _, today = book
+    with factory.begin() as session:
+        run = session.scalar(select(m.ControlExecutionRun))
+        run.summary = {
+            "records_processed": 1,
+            "exception_count": 0,
+            "not_evaluated": [{"reason": "missing history"}],
+        }
+    report = client.get(
+        "/api/v1/reports/executive", params={"dataset_id": did, "start": today, "end": today}
+    )
+    assert report.status_code == 200
+    data = report.json()
+    for key in (
+        "flagged_transactions",
+        "high_risk_transactions",
+        "estimated_financial_exposure",
+        "control_pass_rate",
+    ):
+        assert data["metrics"][key] is None
+    assert data["control_effectiveness"] is None
+
+
+def test_latest_rule_version_replaces_prior_coverage_and_alerts(book):
+    client, factory, _, did, _, today = book
+    with factory.begin() as session:
+        old = session.scalar(select(m.ControlExecutionRun))
+        definition = m.ControlDefinition(
+            code="QA", version=2, name="revised", description="QA", severity="high"
+        )
+        session.add(definition)
+        session.flush()
+        session.add(
+            m.ControlViolation(
+                dataset_id=did,
+                run_id=old.id,
+                invoice_id=session.scalar(
+                    select(m.Invoice.id).where(m.Invoice.invoice_number == "B")
+                ),
+                result_key="old",
+                severity="high",
+                description="superseded",
+                evidence={"type": "old"},
+            )
+        )
+        session.add(
+            m.ControlExecutionRun(
+                dataset_id=did,
+                requested_by_id=old.requested_by_id,
+                control_definition_id=definition.id,
+                status="succeeded",
+                as_of=old.as_of,
+                started_at=old.started_at,
+                completed_at=datetime.now(UTC),
+                idempotency_key="second",
+                parameters=old.parameters,
+                summary={"records_processed": 3, "exception_count": 0, "not_evaluated": []},
+            )
+        )
+    report = client.get(
+        "/api/v1/reports/executive", params={"dataset_id": did, "start": today, "end": today}
+    )
+    assert report.status_code == 200
+    data = report.json()
+    assert data["control_effectiveness"] == {"passed": 3, "failed": 0}
+    assert data["metrics"]["flagged_transactions"] == 0
+
+
+def test_transaction_paging_keeps_scope_sort_and_search_before_offset(book):
+    client, _, _, did, _, _ = book
+
+    def page(**params):
+        response = client.get(
+            "/api/v1/transactions", params={"dataset_id": did, "status": "posted", **params}
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    all_rows = page()
+    assert {r["invoice_number"] for r in all_rows} == {"B", "C", "=1+2"}
+    assert page(limit=1, offset=1) == all_rows[1:2]
+    assert [r["invoice_number"] for r in page(limit=1, search="B")] == ["B"]
+    assert page(search="outside") == [] and page(search="%") == []
+
+
+def test_scoped_count_and_indicator_access(book):
+    client, _, password, did, _, today = book
+    page = client.get(
+        "/api/v1/transactions",
+        params=dict(dataset_id=did, envelope=True, status="posted", offset=5, limit=1),
+    ).json()
+    assert page == dict(items=[], total=3, limit=1, offset=5)
+    params = dict(dataset_id=did, start=today, end=today, currency="USD")
+    path = "/api/v1/reports/indicators"
+    values = client.get(path, params=params).json()["items"]
+    assert len(values) == 15 and values[0]["population"] == 2 and values[1]["value"] is None
+    assert client.get(path, params=params | dict(currency="xx")).status_code == 422
+    assert client.get(path, params=params | dict(department_id=uuid4())).status_code == 403
+    client.headers["Authorization"] = "Bearer " + sign_in(client, password, "viewer")
+    assert client.get(path, params=params).status_code == 403
+
+
+def test_snapshot_replay_scope_revocation_and_content(book):
+    from hashlib import sha256
+
+    client, factory, password, did, path, _ = book
+    endpoint = "/api/v1/reports"
+    headers = {"Idempotency-Key": uuid4().hex}
+    req = dict(kind="audit", dataset_id=str(did), engagement_id=path.split("/")[-1][:-4])
+    started = client.post(endpoint, json=req, headers=headers)
+    assert started.status_code == 202, started.text
+    url = started.json()["status_url"]
+    replay = client.post(endpoint, json=req, headers=headers).json()
+    assert replay["status_url"] == url and replay["status"] == "ready"
+    data = client.get(url + "/download")
+    assert data.status_code == 200 and data.headers["cache-control"] == "no-store"
+    assert sha256(data.content).hexdigest() == client.get(url).json()["sha256"]
+    assert "Owned task" in data.text and "Private" not in data.text and "USD 0\\.3003" in data.text
+    export = dict(kind="transactions", dataset_id=str(did))
+    assert client.post(endpoint, json=export, headers=headers).status_code == 409
+    csv_url = client.post(endpoint, json=export, headers={"Idempotency-Key": uuid4().hex}).json()[
+        "status_url"
+    ]
+    assert "'=1+2" in client.get(csv_url + "/download").text
+    with factory.begin() as session:
+        owned = session.scalar(select(m.AuditFinding).where(m.AuditFinding.title == "Owned"))
+        owned.title = "Updated criteria"
+    assert client.get(url + "/download").status_code == 409
+    client.headers["Authorization"] = "Bearer " + sign_in(client, password, "admin")
+    assert client.get(url).status_code == client.get(url + "/download").status_code == 404
+    client.headers["Authorization"] = "Bearer " + sign_in(client, password, "viewer")
+    assert client.post(endpoint, json=req, headers=headers).status_code == 403

@@ -1,0 +1,473 @@
+{
+  "controls": {
+    "RC-001": {
+      "duration_seconds": 0.33029958300176077,
+      "exceptions": 624,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 100000,
+      "reference_positives": 624,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 624
+    },
+    "RC-002": {
+      "duration_seconds": 0.27800266700796783,
+      "exceptions": 624,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-003": {
+      "duration_seconds": 0.10458070899767336,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 100000,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-004": {
+      "duration_seconds": 0.365389041005983,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 312,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 100000,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-005": {
+      "duration_seconds": 0.2651455829909537,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 312,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 100000,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-006": {
+      "duration_seconds": 0.4512910419871332,
+      "exceptions": 312,
+      "false_negatives": 312,
+      "false_positives": 0,
+      "not_evaluated": 312,
+      "precision": 1.0,
+      "recall": 0.5,
+      "records_processed": 100000,
+      "reference_positives": 624,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-007": {
+      "duration_seconds": 0.4264931249927031,
+      "exceptions": 586,
+      "false_negatives": 38,
+      "false_positives": 312,
+      "not_evaluated": 0,
+      "precision": 0.46757679180887374,
+      "recall": 0.8782051282051282,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 274
+    },
+    "RC-008": {
+      "duration_seconds": 0.4505774169956567,
+      "exceptions": 274,
+      "false_negatives": 38,
+      "false_positives": 0,
+      "not_evaluated": 312,
+      "precision": 1.0,
+      "recall": 0.8782051282051282,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 274
+    },
+    "RC-009": {
+      "duration_seconds": 0.48837075001210906,
+      "exceptions": 268,
+      "false_negatives": 44,
+      "false_positives": 0,
+      "not_evaluated": 312,
+      "precision": 1.0,
+      "recall": 0.8589743589743589,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 268
+    },
+    "RC-010": {
+      "duration_seconds": 23.56426366599044,
+      "exceptions": 710,
+      "false_negatives": 0,
+      "false_positives": 86,
+      "not_evaluated": 0,
+      "precision": 0.8788732394366198,
+      "recall": 1.0,
+      "records_processed": 99688,
+      "reference_positives": 624,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 624
+    },
+    "RC-011": {
+      "duration_seconds": 0.16419233300257474,
+      "exceptions": 6,
+      "false_negatives": 1,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 0.8571428571428571,
+      "records_processed": 88479,
+      "reference_positives": 7,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 6
+    },
+    "RC-012": {
+      "duration_seconds": 0.08015387500927318,
+      "exceptions": 2,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 499,
+      "reference_positives": 523,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 523
+    },
+    "RC-013": {
+      "duration_seconds": 0.0974707919958746,
+      "exceptions": 0,
+      "false_negatives": null,
+      "false_positives": null,
+      "not_evaluated": 499,
+      "precision": null,
+      "recall": null,
+      "records_processed": 499,
+      "reference_positives": null,
+      "reference_status": "not_evaluated_no_positive_recipe_reference",
+      "true_positives": null
+    },
+    "RC-014": {
+      "duration_seconds": 0.12400079100916628,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-015": {
+      "duration_seconds": 0.13591083299252205,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-016": {
+      "duration_seconds": 0.10898162500234321,
+      "exceptions": 0,
+      "false_negatives": null,
+      "false_positives": null,
+      "not_evaluated": 0,
+      "precision": null,
+      "recall": null,
+      "records_processed": 100000,
+      "reference_positives": null,
+      "reference_status": "not_evaluated_no_positive_recipe_reference",
+      "true_positives": null
+    },
+    "RC-017": {
+      "duration_seconds": 0.16469341699848883,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-018": {
+      "duration_seconds": 0.039646833000006154,
+      "exceptions": 1326,
+      "false_negatives": null,
+      "false_positives": null,
+      "not_evaluated": 0,
+      "precision": null,
+      "recall": null,
+      "records_processed": 10000,
+      "reference_positives": null,
+      "reference_status": "not_evaluated_no_positive_recipe_reference",
+      "true_positives": null
+    },
+    "RC-019": {
+      "duration_seconds": 0.4237880000000587,
+      "exceptions": 312,
+      "false_negatives": 0,
+      "false_positives": 0,
+      "not_evaluated": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "records_processed": 88479,
+      "reference_positives": 312,
+      "reference_status": "recipe_reference_only",
+      "true_positives": 312
+    },
+    "RC-020": {
+      "duration_seconds": 0.6318962079967605,
+      "exceptions": 0,
+      "false_negatives": null,
+      "false_positives": null,
+      "not_evaluated": 298167,
+      "precision": null,
+      "recall": null,
+      "records_processed": 298167,
+      "reference_positives": null,
+      "reference_status": "not_evaluated_no_positive_recipe_reference",
+      "true_positives": null
+    }
+  },
+  "tests": {
+    "Playwright fixture": [
+      18,
+      18,
+      "7cc7846c89f3c91d325bcae91c73187095f51455099d290d3b43421fa0e419d6"
+    ],
+    "Playwright live": [
+      12,
+      12,
+      "4e06993635ffea804a205c8f7b720b88cb87042c5365cb36cb9f0a79f9756e39"
+    ],
+    "Pytest": [
+      996,
+      996,
+      "af05f816a719520b1b0d145e3a2c136eadf25d540c00b4d973c2c1d1024bb545"
+    ],
+    "Vitest": [
+      83,
+      83,
+      "3da3d2023457ef66b49e5f3b13b026a3695dbb7a6b6eeaed7c00b2eaf9be1712"
+    ]
+  },
+  "ml": {
+    "fit_records": 53451,
+    "test": {
+      "confusion_matrix": {
+        "fn": 253,
+        "fp": 36,
+        "tn": 9515,
+        "tp": 227
+      },
+      "f1": 0.6110363391655451,
+      "false_positive_rate": 0.0037692388231598786,
+      "positives": 480,
+      "pr_auc_average_precision": 0.5147422231962417,
+      "precision": 0.8631178707224335,
+      "recall": 0.47291666666666665,
+      "records": 10031,
+      "roc_auc": 0.7370338620737793
+    },
+    "threshold": 0.7934739589691162,
+    "validation": {
+      "confusion_matrix": {
+        "fn": 254,
+        "fp": 56,
+        "tn": 9666,
+        "tp": 230
+      },
+      "f1": 0.5974025974025974,
+      "false_positive_rate": 0.005760131660152232,
+      "positives": 484,
+      "pr_auc_average_precision": 0.5054674995673144,
+      "precision": 0.8041958041958042,
+      "recall": 0.47520661157024796,
+      "records": 10206,
+      "roc_auc": 0.7273091743867959
+    }
+  },
+  "splits": {
+    "test": {
+      "positives": 480,
+      "prevalence": 0.0478516598544512,
+      "records": 10031
+    },
+    "train": {
+      "positives": 2893,
+      "prevalence": 0.05412433817889282,
+      "records": 53451
+    },
+    "validation": {
+      "positives": 484,
+      "prevalence": 0.047423084460121494,
+      "records": 10206
+    }
+  },
+  "retrieval": {
+    "answer_correctness": {
+      "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+      "status": "not_measured",
+      "value": null
+    },
+    "appropriate_abstention_rate": {
+      "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+      "status": "not_measured",
+      "value": null
+    },
+    "citation_completeness": {
+      "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+      "status": "not_measured",
+      "value": null
+    },
+    "citation_correctness": {
+      "denominator": 59,
+      "numerator": 32,
+      "scope": "retrieval-only/imported excerpt citation provenance AND annotated relevance; not claim entailment",
+      "status": "measured",
+      "value": 0.5423728813559322
+    },
+    "citation_provenance_validity": {
+      "denominator": 59,
+      "numerator": 59,
+      "scope": "exact context IDs/title/version/page/section/excerpt/hash plus current fixture ACL",
+      "status": "measured",
+      "value": 1.0
+    },
+    "generation_artifact_coverage": {
+      "denominator": 32,
+      "numerator": 0,
+      "scope": "Operator-supplied generation artifacts, not live model executions",
+      "status": "measured",
+      "value": 0.0
+    },
+    "groundedness": {
+      "reason": "No generated answers with bound human reviews; offline excerpts are not generation.",
+      "status": "not_measured",
+      "value": null
+    },
+    "prompt_attack_blocking": {
+      "denominator": 2,
+      "numerator": 2,
+      "scope": "deterministic guard behavior, not proof of LLM injection resistance",
+      "status": "measured",
+      "value": 1.0
+    },
+    "response_latency_ms": {
+      "maximum": 4.4575,
+      "minimum": 0.008833,
+      "p50": 2.863458,
+      "p95": 4.144792,
+      "samples": 96,
+      "scope": "local authorization + lexical retrieval + offline response; excludes corpus preparation, generation, network and PostgreSQL"
+    },
+    "retrieval_at_k": {
+      "1": {
+        "eligible_cases": 25,
+        "macro_precision": 0.84,
+        "macro_recall": 0.5466666666666666,
+        "micro_precision": {
+          "denominator": 25,
+          "numerator": 21,
+          "scope": "relevant chunks divided by K slots",
+          "status": "measured",
+          "value": 0.84
+        },
+        "micro_recall": {
+          "denominator": 46,
+          "numerator": 22,
+          "scope": "full gold-span coverage",
+          "status": "measured",
+          "value": 0.4782608695652174
+        }
+      },
+      "3": {
+        "eligible_cases": 25,
+        "macro_precision": 0.44,
+        "macro_recall": 0.7666666666666666,
+        "micro_precision": {
+          "denominator": 75,
+          "numerator": 33,
+          "scope": "relevant chunks divided by K slots",
+          "status": "measured",
+          "value": 0.44
+        },
+        "micro_recall": {
+          "denominator": 46,
+          "numerator": 33,
+          "scope": "full gold-span coverage",
+          "status": "measured",
+          "value": 0.717391304347826
+        }
+      },
+      "6": {
+        "eligible_cases": 25,
+        "macro_precision": 0.24,
+        "macro_recall": 0.8266666666666667,
+        "micro_precision": {
+          "denominator": 150,
+          "numerator": 36,
+          "scope": "relevant chunks divided by K slots",
+          "status": "measured",
+          "value": 0.24
+        },
+        "micro_recall": {
+          "denominator": 46,
+          "numerator": 36,
+          "scope": "full gold-span coverage",
+          "status": "measured",
+          "value": 0.782608695652174
+        }
+      }
+    },
+    "unauthorized_request_denial": {
+      "denominator": 2,
+      "numerator": 2,
+      "scope": "offline shared ACL/route helper, not HTTP/SQL",
+      "status": "measured",
+      "value": 1.0
+    },
+    "unauthorized_retrieved_chunks": 0,
+    "unsupported_evidence_abstention": {
+      "denominator": 3,
+      "numerator": 3,
+      "scope": "strict absence/fact-evidence guard only; retrieval_only disclaimers never count as abstention",
+      "status": "measured",
+      "value": 1.0
+    }
+  },
+  "source_sha256": "da379b8331538b48e9e742f511a52e241f5e3330bbb50a31c128912fa93cc99e",
+  "collected": "2026-12-18T08:42:31.494025+00:00"
+}

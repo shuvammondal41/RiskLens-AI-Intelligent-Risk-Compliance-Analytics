@@ -33,7 +33,8 @@ def targets_and_groups(tables: Any, invoices: Any, labels: Any) -> Any:
             ("vendors", "vendor_id"),
             ("purchase_orders", "purchase_order_id"),
         ):
-            index[table, str(row.get(key))].add(iid)
+            if row.get(key) is not None:
+                index[table, str(row[key])].add(iid)
     for row in tables.get("payment_allocations", []):
         if str(row["invoice_id"]) in ids:
             index["payments", str(row["payment_id"])].add(str(row["invoice_id"]))
@@ -45,7 +46,8 @@ def targets_and_groups(tables: Any, invoices: Any, labels: Any) -> Any:
             ("purchase_orders", "purchase_order_id"),
             ("vendors", "vendor_id"),
         ):
-            related |= index[table, str(row.get(key))]
+            if row.get(key) is not None:
+                related |= index[table, str(row[key])]
         index["approval_records", str(row["id"])] |= related
     parent = {iid: iid for iid in ids}
 

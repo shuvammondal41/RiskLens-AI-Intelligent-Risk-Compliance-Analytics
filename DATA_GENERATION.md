@@ -1,5 +1,10 @@
 # Reproducible synthetic financial data
 
+## Source format 0016 · generator 1.1.0
+
+Load against migration 0017. Each employee has a deterministic synthetic payroll account token and a dated source identity observation. Where the anomaly budget is positive, the generator adds a shared vendor token and one bounded suspension with a reinstatement. These observations create no application login, role or password. The effective timestamp determines the status used by the control. Do not include raw tokens in reports or logs. The [scale benchmark](docs/release/scale.json) used seed 20261216 and recorded 1,002 events for 1,000 employees. Earlier version notes below are historical.
+
+
 All records are synthetic examples. They do not represent a real client, organization, bank account, tax identity, policy or audit conclusion. Faker generates display names; NumPy drives seeded distributions; Pandas supports calendars, reconciliation and CSV export. Financial values use integer cents and Decimal throughout ledger arithmetic.
 
 The CLI, anomaly recipes, validation, exports, batch loader and confirmed scoped reset are implemented. **Real Faker and PostgreSQL execution remain unverified on this machine.** A controlled name-provider test generated/exported 100,000 invoice headers using real NumPy/Pandas; its measurements are explicitly qualified in [verification-generation.md](docs/verification-generation.md).
@@ -93,7 +98,7 @@ Operational rows never contain label/scenario/group flags. Labels are separate e
 
 ## PostgreSQL loading and scoped reset
 
-Apply migrations through current head 0005 first; loading does not create/change schema:
+Apply migrations through current head 0017 first; loading does not create/change schema:
 
 ```bash
 docker compose up --build --wait --wait-timeout 180

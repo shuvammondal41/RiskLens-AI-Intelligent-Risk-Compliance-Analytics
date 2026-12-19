@@ -8,14 +8,16 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/fields'
 import { getJson } from '@/lib/api'
-import { queryPath, type Dataset } from '@/lib/data'
+import { decimalLabel, queryPath, type Dataset } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
 import { destinations, permitted } from '@/lib/navigation'
+import { Indicators } from './indicators'
 import { Heatmap } from './charts'
 import { matrix } from './analytics'
 
 type Metric = number | string | Record<string, string> | null
 interface ExecutiveData {
+  risk_indicators?: { code: string; rule: string; label: string; evaluated: number; exceptions: number; percent: string | null }[]
   metrics: Record<string, Metric>
   transaction_trend: { month: string; currency: string; count: number; value: string }[]
   exposure_trend: { month: string; currency: string; value: string }[]
@@ -46,12 +48,13 @@ const labels: [string, string, string][] = [
   ['model_recall', 'Model recall', '/ai-governance'],
   ['compliance_assessment_coverage', 'Assessment coverage', '/risks'],
 ]
-function display(value: Metric): string {
+function display(value: Metric, key?: string): string {
   if (value === null || value === undefined) return 'Unavailable'
   if (typeof value === 'object') {
     const entries = Object.entries(value)
-    return entries.length ? entries.map(([currency, amount]) => currency + ' ' + amount).join(' · ') : 'Unavailable'
+    return entries.length ? entries.map(([currency, amount]) => currency + ' ' + decimalLabel(amount)).join(' · ') : 'Unavailable'
   }
+  if (key && ['control_pass_rate', 'control_failure_rate', 'compliance_assessment_coverage'].includes(key)) return `${value}%`
   return String(value)
 }
 function Panel({ title, children, path }: { title: string; children: ReactNode; path?: string }) {
@@ -62,10 +65,15 @@ function Panel({ title, children, path }: { title: string; children: ReactNode; 
 function Trend({ title, rows, field, path }: { title: string; rows: { month: string; currency: string; count?: number; value: string }[]; field: 'count' | 'value'; path: string }) {
   const currencies = [...new Set(rows.map(row => row.currency))]
   return <Panel title={title} path={path}>{rows.length ? <div className="space-y-3">{currencies.map(currency => {
-    const series = rows.filter(row => row.currency === currency).map(row => ({ month: row.month, value: field === 'count' ? row.count ?? 0 : Number(row.value) }))
+    const series = rows.filter(row => row.currency === currency).map(row => {
+      const value = field === 'count' ? row.count : row.value?.trim() ? Number(row.value) : undefined
+      const valid = value !== undefined && Number.isFinite(value)
+        && (field !== 'count' || (Number.isSafeInteger(value) && value >= 0))
+      return { month: row.month, value: valid ? value : null }
+    })
     return <div key={currency}>
       <p className="text-caption font-medium">{currency}</p>
-      <p className="sr-only">{series.map(row => `${row.month}: ${row.value}`).join(', ')}</p>
+      <p className="sr-only">{series.map(row => `${row.month}: ${row.value ?? 'Unavailable'}`).join(', ')}</p>
       <div aria-hidden className="h-40"><ResponsiveContainer width="100%" height="100%"><LineChart data={series} accessibilityLayer={false}>
         <CartesianGrid stroke="var(--gridline)" vertical={false} /><XAxis dataKey="month" /><YAxis width={58} /><Tooltip />
         <Line dataKey="value" type="monotone" stroke="var(--chart-blue)" strokeWidth={2} dot={false} />
@@ -85,8 +93,14 @@ function Distribution({ title, values, path }: { title: string; values: Record<s
 }
 function Content({ dataset, picker }: { dataset: Dataset; picker: ReactNode }) {
   const { user } = useWorkspace()
-  const [end, setEnd] = useState(() => new Date().toISOString().slice(0, 10))
-  const [start, setStart] = useState(() => { const day = new Date(); day.setUTCMonth(day.getUTCMonth() - 12); return day.toISOString().slice(0, 10) })
+  const today = new Date().toISOString().slice(0, 10)
+  const [end, setEnd] = useState(() => dataset.reporting_end && dataset.reporting_end < today ? dataset.reporting_end : today)
+  const [start, setStart] = useState(() => {
+    const day = new Date(end)
+    if (dataset.reporting_start && dataset.reporting_start <= end && day.getTime() - Date.parse(dataset.reporting_start) <= 1096 * 86400000) return dataset.reporting_start
+    day.setUTCMonth(day.getUTCMonth() - 12)
+    return day.toISOString().slice(0, 10)
+  })
   const [department, setDepartment] = useState('')
   const canOpen = (path: string) => destinations.some(item => item.path === path && permitted(user, item))
   const validDates = Boolean(start && end && start <= end && end <= new Date().toISOString().slice(0, 10))
@@ -105,18 +119,23 @@ function Content({ dataset, picker }: { dataset: Dataset; picker: ReactNode }) {
       <label className="text-caption">From <Input type="date" aria-label="Start date" value={start} max={end} onChange={event => setStart(event.target.value)} /></label>
       <label className="text-caption">To <Input type="date" aria-label="End date" value={end} min={start} max={new Date().toISOString().slice(0, 10)} onChange={event => setEnd(event.target.value)} /></label>
       {user.role === 'admin' && <Select aria-label="Department" value={department} onChange={event => setDepartment(event.target.value)}>
-        <option value="">All departments</option>{(allDepartments.data?.departments ?? []).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
+        <option value="">All departments</option>
+        {department && !allDepartments.data?.departments.some(row => row.id === department) &&
+          <option value={department}>Selected department</option>}
+        {(allDepartments.data?.departments ?? []).map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
       </Select>}
     </div>}>{picker}</PageHeader>
     {!validDates && <ErrorState message="Choose valid dates with the end on or after the start and no later than today." />}
     {validDates && report.isPending && <LoadingState label="Loading executive dashboard" />}
     {validDates && report.isError && <ErrorState message={report.error.message} retry={() => void report.refetch()} />}
     {validDates && report.data && <>
+      {user.permissions.includes('GET /api/v1/reports/indicators') &&
+        <Indicators userId={user.id} scope={{ dataset_id: dataset.id, start, end, ...(department ? { department_id: department } : {}) }} />}
       <section aria-label="Executive KPI summary" className="grid grid-cols-2 gap-gutter lg:grid-cols-3 xl:grid-cols-5">
         {labels.map(([key, title, path]) => canOpen(path) ? <Link to={path} key={key} className="panel min-w-0 p-panel hover:border-primary focus-visible:outline">
           <span className="text-caption text-muted-foreground">{title}</span>
-          <strong className="mt-2 block break-words text-xl tabular-nums">{display(report.data!.metrics[key])}</strong>
-        </Link> : <div key={key} className="panel min-w-0 p-panel"><span className="text-caption text-muted-foreground">{title}</span><strong className="mt-2 block break-words text-xl tabular-nums">{display(report.data!.metrics[key])}</strong></div>)}
+          <strong className="mt-2 block break-words text-xl tabular-nums">{display(report.data!.metrics[key], key)}</strong>
+        </Link> : <div key={key} className="panel min-w-0 p-panel"><span className="text-caption text-muted-foreground">{title}</span><strong className="mt-2 block break-words text-xl tabular-nums">{display(report.data!.metrics[key], key)}</strong></div>)}
       </section>
       <div className="grid gap-gutter xl:grid-cols-2">
         <Trend title="Transaction volume trends" rows={report.data.transaction_trend} field="count" path="/transactions" />
@@ -132,6 +151,13 @@ function Content({ dataset, picker }: { dataset: Dataset; picker: ReactNode }) {
             </BarChart></ResponsiveContainer></div>
           </> : <EmptyState title="No assessed departments" />}
         </Panel>
+        {!!report.data.risk_indicators?.length && <Panel title="Key risk indicators" path="/controls">
+          <p className="text-caption text-muted-foreground">Latest successful runs completed in this period. Rates exclude unevaluated invoices.</p>
+          {report.data.risk_indicators.map(row => <div key={row.rule} className="flex justify-between gap-3 border-b py-3 text-body">
+            <span>{row.label} · {row.rule}</span>
+            <span className="text-right tabular-nums">{row.percent === null ? 'Unavailable' : `${row.percent}% (${row.exceptions} / ${row.evaluated})`}</span>
+          </div>)}
+        </Panel>}
         <Panel title="Control effectiveness" path="/controls">{report.data.control_effectiveness ? <>
           <p className="sr-only">{report.data.control_effectiveness.passed} passed; {report.data.control_effectiveness.failed} exceptions</p>
           <div aria-hidden className="h-48"><ResponsiveContainer width="100%" height="100%"><BarChart

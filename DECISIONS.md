@@ -193,3 +193,39 @@ Available selected suite: 753 passes/five skips. Migration 0012 is additive with
 
 - ADR-073 locks Python and JavaScript dependencies and builds separate backend runtime and test targets. Nginx serves the compiled frontend as a non-root user. The one-shot migration command uses the owner role. The control worker uses the existing PostgreSQL queue.
 - ADR-074 uses a same-origin HTTPS edge and trusts scheme forwarding only from the assigned frontend container IP. Production keeps PostgreSQL and the API unexposed and uses separate operator-managed environment files. Offline Copilot is the default for this deployment.
+
+## Release audit decisions · 18 December 2026 IST
+
+- ADR-075 ties reported metrics to checksummed synthetic inputs, actual test reports, direct database totals, the registered API inventory and measured samples. Exclude session and operational endpoints from the business count. Preserve the previous ledger as historical context.
+- ADR-076 advances control definitions to version 4. Restrict linked invoice exposure to the eligible window and use the most recent successful result per rule code across versions. Keep missing evidence separate from passes and display denominators for three implemented indicators.
+- ADR-077 excludes null entity joins from research labels. Keep model outputs advisory. Publish verified source wording in assisted policy responses and withhold unsupported free-form interpretations. Generated answer evaluation remains unmeasured.
+- ADR-078 limits release to a supervised synthetic demonstration until infrastructure and data gates pass. A native same-cluster restore is separate from host recovery. The API and scoring worker share trusted read-only artifacts.
+
+## Phase 6 review decisions · 18 December 2026 IST
+
+- ADR-079 preserves unknown values when a control has no eligible population or a chart lacks a measurement. Count risks with missing history from the scoped event ledger. Page ordered invoice keys after filtering and authorization, then load the selected rows. Preserve the existing bounded array response for current clients. The planned envelope remains a contract gap.
+- ADR-080 keeps native, container and benchmark results distinct. Repeated runs of a test count once. Reject incomplete suite reports, mismatched restore output and resource measurements from another evaluation. Keep the ten-user API check separate from single-client timings and production service levels.
+- ADR-081 pins replacement runtime bases by manifest digest, keeps all four services non-root and applies signed repository security updates at build time. Test the resulting image digests. Validate extension and collation changes in a separate recovery environment before reusing a database. Fresh-volume tests do not authorize an in-place upgrade.
+- ADR-082 records only the eight individually verified historical Gitleaks false positives by commit, path, rule and line. No path or rule is exempted for new commits. Keep aggregate CI counts separate from private logs. The open package findings and outstanding acceptance evidence prevent release.
+
+- ADR-083 aligns task creation with the analyst role and the existing current-control-owner check. The independent auditor verifies submitted work. The UI requires purpose-specific proof at submission and closure. Server checks retain authority over ownership, independence, freshness and version conflicts.
+- ADR-084 exposes the existing evidence-note and control-mapping commands before risk assessment. Preserve reassessment rules on server-side changes. Clear Copilot drafts, source choices and provider consent across conversations and reset consent after a request.
+- ADR-085 keeps the current control reference unchanged pending owner review. RC-006 tests line quantities and prices. The generator changes invoice headers only for its amount discrepancy recipe. Publish the [overlap analysis](docs/release/rc006-reference.json) with the original 50% recall. Map the seven roadmap phases to twenty review areas without asserting an original twenty-step plan.
+
+## 20 December 2026 IST · Verification amendments
+
+- ADR-086 keeps production blocked on image findings. Use supported signed package feeds, pinned images, non-root runtime users and complete scan records. Neither a newer digest nor lack of a vendor fix closes an advisory.
+- ADR-087 supersedes ADR-085 for registry v5. Invoice net must reconcile to its billed lines. Release authorization and invoice signoff timing have separate control owners. Preserve the original recipe mappings and publish a second, operational SQL comparison with its own grain. Dated synthetic source identities grant no application access.
+- ADR-088 versions the feature schema at 1.1.0. Keep 22 arrival-time features and use a validation-only precision floor for XGBoost. Prior research bundles need retraining and governed review. Record elapsed time and resource scope separately from accuracy.
+- ADR-089 uses authorized text only for local IDF and domain concept ranking. Keep historical hash indexes intact. A previously inspected question suite can support regressions only. Report generated-answer measures only with authorized outputs and bound review evidence.
+- ADR-090 separates KRI-1 period populations from latest completion diagnostics. Monetary balances come from invoice-level allocations. Rates report exclusions. Opt-in transaction envelopes preserve earlier array clients.
+- ADR-091 stores bounded Markdown or CSV report snapshots under the authenticated owner and request-key digest. Reapply object permissions and refuse stale content. The API task can be resumed by replay after interruption. No untrusted path, raw key or public link is stored.
+
+## Zero-budget portfolio · 20 December 2026 IST
+
+- ADR-092 (Git) preserves the shared main history. No push is authorized.
+- ADR-093 (hosting) selects only the explicitly invoked Vite portfolio target for Vercel. The authenticated app keeps its existing build and access controls.
+- ADR-094 (data) publishes an allowlisted synthetic projection with full aggregate totals, 221 examples and a separately scoped audit PDF. No online session, secrets or API fallback.
+- ADR-095 (compute) defers Render infrastructure. An idle health probe provides insufficient evidence for worker capacity or private ingress.
+- ADR-096 (security) retains the server HOLD and all image findings. CSP prohibits portfolio connections and form submission.
+- ADR-097 (verification) records static checks separately from the historical application fingerprint. Local host simulation cannot certify a hosted deployment.

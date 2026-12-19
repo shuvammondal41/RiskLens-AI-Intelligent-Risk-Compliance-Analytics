@@ -1,6 +1,6 @@
 # Deploy RiskLens AI
 
-Use Docker Engine with BuildKit and Docker Compose v2. This guide targets a single Linux host with persistent disk. Start with 2 vCPU and 4 GiB RAM for a small synthetic demo and measure before sizing for larger batches. The application uses one PostgreSQL 17 database with pgvector. Python and npm dependency graphs are locked. Build from a reviewed revision and use a release-specific image tag. Record the resolved image digests and promote the tested images for a release.
+Use Docker Engine with BuildKit and the Compose plugin. This guide targets a single Linux host with persistent disk. Start with 2 vCPU and 4 GiB RAM for a small synthetic demo and measure before sizing for larger batches. The application uses one PostgreSQL 17 database with pgvector. Python and npm dependency graphs are locked. Build from a reviewed revision and use a release-specific image tag. Record the resolved image digests and promote the tested images for a release.
 
 ## Local development from a fresh checkout
 
@@ -45,14 +45,14 @@ export RISK_MIGRATION_ENV=/etc/risklens/migrate.env
 export RISK_BOOTSTRAP_ENV=/etc/risklens/bootstrap.env
 export RISK_RELEASE=release-reviewed-revision
 docker compose -f compose.production.yml --profile bundled-db config --quiet
-docker compose -f compose.production.yml build backend frontend
+docker compose -f compose.production.yml --profile bundled-db build db backend frontend
 docker compose -f compose.production.yml --profile bundled-db up -d --wait db
 docker compose -f compose.production.yml run --rm migrate alembic upgrade head
 docker compose -f compose.production.yml up -d --wait backend frontend controls-worker
 docker compose -f compose.production.yml exec backend python -m app.modules.identity.seed --bootstrap-admin --email operator@example.com
 ```
 
-Set the administrator email to an address the operator controls. The command reads the password privately from the terminal. The bundled volume uses the PostgreSQL data path and survives container replacement. Preserve its project name and volume during upgrades. API, migration and workers run as UID 10001. Nginx uses UID 101. The upstream PostgreSQL entrypoint manages initial directory ownership and runs PostgreSQL as its database user.
+Set the administrator email to an address the operator controls. The command reads the password privately from the terminal. The bundled volume uses the PostgreSQL data path and survives container replacement. Preserve its project name and volume during upgrades. API, migration and workers run as UID 10001. Nginx uses UID 101. The bundled image starts directly as postgres (UID 999 on the tested image). Mount a volume writable by that identity. The entrypoint cannot correct ownership on a root-owned bind mount.
 
 To serve approved anomaly models, set `RISK_MODEL_DIR` to an existing private directory with immutable approved artifacts readable by UID 10001. Register the approved bundles using the operator CLI from a task with the same read-only mount, as described in [ML development](docs/ml-development.md). Start the queue consumer with `docker compose -f compose.production.yml --profile models up -d --wait anomalies-worker`. Review storage and inference capacity before enabling this profile.
 
@@ -90,6 +90,16 @@ PLAYWRIGHT_CHANNEL=chrome .venv/bin/python tests/local_qa.py live
 
 The harness starts PostgreSQL on a private Unix socket and exposes the API only on a random loopback port. On macOS, the scientific wheels may need the local OpenMP library path documented in [Test report](TEST_REPORT.md).
 
-A fresh temporary source export included the current workspace changes and excluded local environment files, generated artifacts and existing dependency directories. On macOS with Python 3.12.13 and Node 26, `uv sync --locked --all-extras` and `npm ci` completed. The native harness applied Alembic through 0015 on a disposable PostgreSQL 16.2 instance with pgvector 0.6.2. The documented synthetic data CLI committed 120 invoices. The standalone identity CLI created demo accounts, the compiled frontend and API started, and the separate control worker processed RC-003. Three live Chrome journeys checked sign-in, navigation, transaction paging and details, refresh, CSV release, sign-out, and persisted exception evidence. The first seed run exposed missing ORM imports in the standalone CLI. The corrected seed succeeded.
+An earlier clean source export with local changes and no environment files or preinstalled packages completed a locked install using local caches. The production frontend built and passed all five live Chrome journeys with private PostgreSQL 16.2 and pgvector 0.6.2. The earlier clean environment repeated all 990 Python tests available at that point. The native harness also restored a custom dump into a second database and compared the reconciliation values. See [verification](docs/release/README.md) and [release status](RELEASE_READINESS.md).
 
-The clean export passed 974 Pytest cases, 74 Vitest cases, 18 additional fixture-based browser journeys, frontend lint and production build, Ruff and mypy. pip-audit found no reported advisories across 77 locked Python entries in this environment. npm audit reported zero advisories across 373 dependency entries. Docker Engine was unavailable on the verification host. Both Compose files and the workflow parsed as YAML. Linux image builds, the target PostgreSQL 17/pgvector 0.8.1 Compose run, hosted GitHub Actions, backup restore on the deployment host and the final TLS edge require verification by the deployer. The CI container job covers image builds, development and production startup, database tests and the synthetic HTTP smoke on a Docker runner.
+The subsequent review built development and production layouts from a clean local clone with the working-tree changes applied. Docker 29.10.2 and Compose 5.8.1 on arm64 ran PostgreSQL 17.12, pgvector 1.0.0, Python 3.12.16 and nginx 1.30.9. Both used private loopback ports. See [verification boundaries](REVIEW_REPORT.md) and [image findings](SECURITY_REVIEW.md). Production use remains blocked. The runtime bases use manifest digests. Signed OS repositories supply security updates at build time, so record and promote the tested image digests. Independent rebuilds may vary.
+
+**Existing databases** require a staged upgrade assessment before changing images. The previous bundled image used PostgreSQL 17.8 with pgvector 0.8.1 on a different Debian release. The new tests used fresh volumes. Keep the prior image and volume available for rollback. Validate a logical restore into a separate database, extension compatibility, collation changes, indexes and retrieval results before any cutover. No in-place conversion has been validated.
+
+## Upgrade considerations
+
+Drain queued jobs before switching to registry version 5. The new control implementation digest invalidates old queued work. Keep prior successful runs as evidence. Re-evaluate any model relying on the previous label join. The backend and optional anomalies worker mount the same read-only directory at `/models`. Set `RISK_MODEL_DIR` to a trusted operator-controlled directory containing artifact-key subdirectories. Provision it before startup and check read access for UID 10001. Keep credentials and uploaded files outside this directory.
+
+## Final local verification
+
+The [final review](FINAL_AUDIT_REPORT.md) rebuilt the three production images in an isolated copy, applied migrations through 0017, checked worker and service health, and tested anonymous denial on loopback. The 12 expanded live browser scenarios used the compiled frontend, Uvicorn and a disposable PostgreSQL 16.2 cluster. Only the earlier five-case subset was exercised through nginx. Production remains blocked by [image findings](docs/release/verified-security.json) and outstanding operational checks.

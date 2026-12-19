@@ -1,0 +1,114 @@
+{
+  "advisory_database": "2026-12-17T19:10:02.228823826Z",
+  "bandit": {
+    "counts": {
+      "LOW": 9
+    },
+    "errors": 0,
+    "report_sha256": "36a764ff41c6bab4df927d56ac3415742c38e674bda00570d6c285d2fcf615da"
+  },
+  "images": {
+    "backend": {
+      "arch": "arm64",
+      "counts": {
+        "HIGH": 49,
+        "LOW": 70,
+        "MEDIUM": 71,
+        "UNKNOWN": 21
+      },
+      "critical_or_high_with_fix": [],
+      "image_id": "sha256:a968ee3be9b2a01d253c2a76d0b5b0732c5285ac9bdaf459e8d170eb28b97a9b",
+      "report_sha256": "f92988649da0048027c75a55fcce962022f57c7e575607857562ed1ed042afbe",
+      "scanned": "2026-12-18T08:39:47.255136762Z",
+      "scanned_config": "sha256:93f97a9cb3f6383dfcc41381c4794a7643a5ee472a49637a043a269fc85ea65c",
+      "user": "10001:10001"
+    },
+    "frontend": {
+      "arch": "arm64",
+      "counts": {
+        "HIGH": 3,
+        "MEDIUM": 3
+      },
+      "critical_or_high_with_fix": [
+        {
+          "FixedVersion": "1.37.0-r33",
+          "InstalledVersion": "1.37.0-r32",
+          "PkgName": "busybox",
+          "Severity": "HIGH",
+          "VulnerabilityID": "CVE-2026-38754"
+        },
+        {
+          "FixedVersion": "1.37.0-r33",
+          "InstalledVersion": "1.37.0-r32",
+          "PkgName": "busybox-binsh",
+          "Severity": "HIGH",
+          "VulnerabilityID": "CVE-2026-38754"
+        },
+        {
+          "FixedVersion": "1.37.0-r33",
+          "InstalledVersion": "1.37.0-r32",
+          "PkgName": "ssl_client",
+          "Severity": "HIGH",
+          "VulnerabilityID": "CVE-2026-38754"
+        }
+      ],
+      "image_id": "sha256:eabf47290d609de8d3455763ae8cc014f50ccf32fb2f613fa95594ff6d7a26b7",
+      "report_sha256": "0f6d2d8e741bc8473a5ef5a3da06112e5041857e49f94c5cd4b91c4fcad47068",
+      "scanned": "2026-12-18T08:39:47.617357678Z",
+      "scanned_config": "sha256:e63ce163bbf712e29508b21967eb8ce6dc1941f24ccc7017fbde3eff12da6e90",
+      "user": "101:101"
+    },
+    "postgres": {
+      "arch": "arm64",
+      "counts": {
+        "CRITICAL": 1,
+        "HIGH": 71,
+        "LOW": 150,
+        "MEDIUM": 129,
+        "UNKNOWN": 50
+      },
+      "critical_or_high_with_fix": [
+        {
+          "FixedVersion": null,
+          "InstalledVersion": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+          "PkgName": "libxml2",
+          "Severity": "CRITICAL",
+          "VulnerabilityID": "CVE-2026-6653"
+        }
+      ],
+      "image_id": "sha256:ca9458154c61a914378f4be1fd31293c54f13b504d022a8ebdf7694a9e4c30e5",
+      "report_sha256": "565793a71bffb4e48769204484ed434114d5852173791bb0dde146980a7728a3",
+      "scanned": "2026-12-18T08:39:51.608718055Z",
+      "scanned_config": "sha256:1eac087cbc2a5e4fbe7286c765a9b59b9fd4e8b2d821ea1b2b857e285357dcbd",
+      "user": "postgres"
+    }
+  },
+  "mode": "offline image, vulnerability scanner only",
+  "npm_audit": {
+    "dependencies": {
+      "dev": 276,
+      "optional": 47,
+      "peer": 8,
+      "peerOptional": 0,
+      "prod": 97,
+      "total": 373
+    },
+    "report_sha256": "ef47031f978f26c43ea57dcb426371818b3ef317717e62b9f70b521758b20186",
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "pip_audit": {
+    "advisories": 0,
+    "packages": 77,
+    "report_sha256": "d9534787735c75128fd891dc59ece62c2ba3d246e2eb6046cc7590a0279536b3",
+    "skipped": 0
+  },
+  "scanner": "Trivy 0.69.3",
+  "source_sha256": "da379b8331538b48e9e742f511a52e241f5e3330bbb50a31c128912fa93cc99e"
+}

@@ -44,6 +44,7 @@ from app.modules.model_governance.models import ModelGovernance, ModelGovernance
 from app.modules.p2p.models import (
     ApprovalRecord,
     Employee,
+    EmployeeIdentityEvent,
     ExpenseClaim,
     GoodsReceipt,
     GoodsReceiptItem,
@@ -57,6 +58,7 @@ from app.modules.p2p.models import (
     VendorBankAccountHistory,
     VendorStatusEvent,
 )
+from app.modules.reporting.models import ReportSnapshot
 from app.modules.risk.models import (
     ControlDefinition,
     ControlExceptionReview,
@@ -96,6 +98,7 @@ __all__ = [
     "DatasetGenerationRun",
     "StagingRecord",
     "Employee",
+    "EmployeeIdentityEvent",
     "Vendor",
     "VendorStatusEvent",
     "VendorBankAccountHistory",
@@ -113,6 +116,7 @@ __all__ = [
     "ControlExecutionRun",
     "ControlExceptionReview",
     "ControlViolation",
+    "ReportSnapshot",
     "RiskRegister",
     "RiskPolicy",
     "RiskChangeEvent",

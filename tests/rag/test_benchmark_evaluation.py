@@ -85,14 +85,16 @@ def test_no_gold_or_expected_answer_is_passed_to_system(development):
     assert execute(runtime_input(changed), development, 6) == before
 
 
-def test_known_supplier_bank_retrieval_failure_is_reported_not_hidden(development):
+def test_supplier_bank_regression_and_missing_gold_source_detection(development):
     case = development.cases[1]
     retrieved, _ = execute(runtime_input(case), development, 6)
-    assert all(item.title != "Vendor onboarding" for item in retrieved)
+    assert any(item.title == "Vendor onboarding" for item in retrieved)
     selected = [
         c for c in development.chunks if c.evidence.chunk_id in {r.chunk_id for r in retrieved}
     ]
-    assert retrieval_scores(selected, case["expected"]["references"], [6])["6"]["recall"] == 0
+    assert retrieval_scores(selected, case["expected"]["references"], [6])["6"]["recall"] == 1
+    missing = [c for c in selected if c.evidence.title != "Vendor onboarding"]
+    assert retrieval_scores(missing, case["expected"]["references"], [6])["6"]["recall"] == 0
 
 
 def test_generic_word_false_match_and_literal_disclaimer_do_not_game_abstention(development):

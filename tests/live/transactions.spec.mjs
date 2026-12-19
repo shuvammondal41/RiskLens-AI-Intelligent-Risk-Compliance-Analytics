@@ -1,15 +1,27 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
-test.beforeEach(async ({ page }) => {
+async function capture(page, name) {
+  await expect(page.locator('img[src="/risklens.svg"]').first()).toHaveJSProperty('complete', true)
+  expect(await page.locator('img[src="/risklens.svg"]').first().evaluate(el => el.naturalWidth)).toBeGreaterThan(0)
+  if (process.env.QA_SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/${name}.png`, animations: 'disabled' })
+}
+
+test.beforeEach(async ({ page }, info) => {
+  const auditor = info.tags.includes('@auditor')
   await page.goto('/')
-  await page.getByLabel('Work email').fill(process.env.QA_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(process.env.QA_PASSWORD)
+  await page.getByLabel('Work email').fill(auditor ? process.env.QA_AUDITOR_EMAIL : process.env.QA_EMAIL)
+  await page.getByLabel('Password', { exact: true }).fill(auditor ? process.env.QA_AUDITOR_PASSWORD : process.env.QA_PASSWORD)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByRole('button', { name: /Account menu/ })).toBeVisible()
 })
 
 test('sign in, page, inspect a stored invoice, refresh, export and sign out', async ({ page }) => {
+  await page.getByRole('button', { name: 'View indicators' }).click()
+  await expect(page.getByText(/K15 · Top five/)).toBeVisible()
+  await page.getByLabel('Reporting currency').fill('xx')
+  await expect(page.getByText(/three-letter currency/)).toBeVisible()
+  await page.getByRole('button', { name: 'Hide indicators' }).click()
   const serverErrors = []
   page.on('response', response => {
     if (response.status() >= 500) serverErrors.push(new URL(response.url()).pathname)
@@ -17,11 +29,26 @@ test('sign in, page, inspect a stored invoice, refresh, export and sign out', as
   await page.getByRole('link', { name: 'Transactions', exact: true }).first().click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.getByText(/Page 2 ·/)).toBeVisible()
+  await expect(page.getByText(/of 120 transactions/)).toBeVisible()
+  await capture(page, 'transactions')
+  await page.getByRole('button', { name: 'Previous', exact: true }).click()
+  await expect(page.getByText(/Page 1 ·/)).toBeVisible()
+  const status = page.getByRole('combobox', { name: 'Status', exact: true })
+  for (const state of ['draft', 'void', 'posted']) {
+    const response = page.waitForResponse(r => r.url().includes('/transactions?') && r.url().includes('status=' + state))
+    await status.selectOption(state)
+    expect((await response).ok()).toBeTruthy()
+    if (state !== 'posted') await expect(page.getByText('No transactions found')).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(status).toHaveValue('')
   await page.getByRole('searchbox', { name: 'Invoice or vendor' }).fill(process.env.QA_INVOICE)
   await page.getByRole('button', { name: 'Search', exact: true }).click()
   await expect(page.getByText(process.env.QA_INVOICE, { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: /View details for/ }).first().click()
-  await expect(page.getByRole('heading', { name: 'Risk flags and evidence' })).toBeVisible()
+  for (const name of ['Purchase order', 'Approvals', 'Payments', 'Risk flags and evidence']) {
+    await expect(page.getByRole('dialog').getByRole('heading', { name, exact: true })).toBeVisible()
+  }
   await page.keyboard.press('Escape')
   const refresh = page.waitForResponse(r => r.url().endsWith('/api/v1/auth/refresh'))
   await page.reload()
@@ -66,13 +93,71 @@ test('run a missing-order control and inspect persisted exception evidence', asy
   await expect(page.getByText(/Execution queued/)).toBeVisible()
   await expect(async () => {
     await page.getByRole('button', { name: 'Refresh history' }).click()
-    await expect(page.getByText(/Succeeded ·/i)).toBeVisible({ timeout: 1000 })
+    await expect(page.getByRole('listitem').filter({ hasText: / · / }).filter({
+      has: page.getByRole('button', { name: 'View results' }),
+    }).first()).toContainText(/Succeeded ·/i, { timeout: 1000 })
   }).toPass({ timeout: 12000 })
-  await page.getByRole('button', { name: 'View results' }).click()
+  await page.getByRole('button', { name: 'View results' }).first().click()
   const drawer = page.getByRole('dialog', { name: 'Control execution' })
   await expect(drawer.getByText('Status: succeeded')).toBeVisible()
   const exceptions = drawer.getByRole('button', { name: 'Evidence', exact: true })
   await expect(exceptions).toHaveCount(3)
   await exceptions.first().click()
   await expect(drawer.locator('pre')).toContainText('No linked purchase order')
+  await capture(page, 'control-evidence')
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Executive Dashboard', exact: true }).click()
+  await page.getByLabel('End date').fill(new Date().toISOString().slice(0, 10))
+  await expect(page.getByText('2.50% (3 / 120)', { exact: true })).toBeAttached()
+  await expect(page.getByText('97.50%', { exact: true })).toBeVisible()
+  await capture(page, 'executive')
+})
+
+test('executive dashboard opens on the dataset window with invoice departments', async ({ page }) => {
+  await expect(page.getByLabel('Start date')).toHaveValue('2025-01-01')
+  await expect(page.getByLabel('End date')).toHaveValue('2025-12-31')
+  const select = page.getByRole('combobox', { name: 'Department' })
+  await expect(select.locator('option')).toHaveCount(3)
+  const total = page.getByRole('region', { name: 'Executive KPI summary' }).getByText('120', { exact: true })
+  await expect(total).toBeVisible()
+  const filtered = page.waitForResponse(r => r.url().includes('/reports/executive?') && r.url().includes('department_id='))
+  await select.selectOption({ index: 1 })
+  const report = await (await filtered).json()
+  expect(report.metrics.total_financial_transactions).toBeGreaterThan(0)
+  expect(report.metrics.total_financial_transactions).toBeLessThan(120)
+  await expect(total).toHaveCount(0)
+})
+
+test('offline policy search shows the original text and abstains without evidence', { tag: '@auditor' }, async ({ page }) => {
+  await page.getByRole('link', { name: 'Compliance Copilot', exact: true }).click()
+  const question = page.getByRole('textbox', { name: 'Question' })
+  const ask = page.getByRole('button', { name: 'Find policy evidence' })
+  await question.fill('What purchase order approval is required?')
+  await ask.click()
+  const response = page.getByRole('article', { name: 'Copilot response' })
+  await expect(response.getByText('Source excerpts', { exact: true })).toBeVisible()
+  await response.locator('summary').first().click()
+  await expect(response.locator('blockquote').first()).toBeVisible()
+  await response.scrollIntoViewIfNeeded()
+  await capture(page, 'policy')
+  await question.fill('Zyzzogeton quasar astrophotometry?')
+  await ask.click()
+  await expect(response.getByText('Insufficient evidence', { exact: true })).toBeVisible()
+  await expect(response.locator('blockquote')).toHaveCount(0)
+  const facts = page.getByRole('textbox', { name: /Observed facts/ })
+  const consent = page.getByRole('checkbox', { name: /Allow the configured/ })
+  await facts.fill('Synthetic review note')
+  await page.getByRole('combobox', { name: 'Research task' }).selectOption('comparison')
+  await expect(ask).toBeDisabled()
+  await page.locator('input[name=document]').first().check()
+  await consent.check()
+  await page.getByRole('button', { name: 'New conversation' }).click()
+  await expect(consent).not.toBeChecked()
+  await expect(facts).toHaveValue('')
+  await expect(question).toHaveValue('')
+  await expect(page.locator('input[name=document]:checked')).toHaveCount(0)
+  await expect(response).toHaveCount(0)
+  const history = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Conversation history' }) })
+  await history.getByRole('button').nth(1).click()
+  await expect(history.getByText('What purchase order approval is required?')).toBeVisible()
 })

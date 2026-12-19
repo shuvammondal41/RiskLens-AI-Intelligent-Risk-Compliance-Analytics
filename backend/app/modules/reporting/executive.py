@@ -7,7 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import Select, func, or_, select
+from sqlalchemy import ColumnElement, Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.enums import DatasetStatus, RunStatus
@@ -23,9 +23,11 @@ from app.modules.intelligence.models import ModelEvaluation
 from app.modules.p2p.models import Invoice
 from app.modules.risk.controls.access import Actor
 from app.modules.risk.models import (
+    ControlDefinition,
     ControlExecutionRun,
     ControlViolation,
     RiskAssessment,
+    RiskChangeEvent,
     RiskRegister,
 )
 from app.modules.system.models import DatasetGenerationRun
@@ -62,11 +64,68 @@ def ratio(numerator: int, denominator: int) -> str | None:
     return format(Decimal(numerator) * 100 / Decimal(denominator), ".2f") if denominator else None
 
 
+# Rates from the latest successful execution of the named implementation.
+KRI_RULES = {
+    "RC-001": ("K01", "Duplicate invoice rate"),
+    "RC-003": ("RC-003", "Missing order rate"),
+    "RC-006": ("K05", "Three-way mismatch rate"),
+}
+
+
+def coverage(summary: dict[str, Any]) -> tuple[int, int]:
+    processed = summary.get("records_processed")
+    failed = summary.get("exception_count")
+    unknown = summary.get("not_evaluated", [])
+    if type(processed) is not int or type(failed) is not int or not isinstance(unknown, list):
+        raise HTTPException(409, "Invalid control coverage")
+    evaluated = processed - len(unknown)
+    if not 0 <= failed <= evaluated:
+        raise HTTPException(409, "Inconsistent control coverage")
+    return evaluated, failed
+
+
+def indicators(runs: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    results = []
+    for rule, (code, label) in KRI_RULES.items():
+        sample, failed = coverage(runs[rule]) if rule in runs else (0, 0)
+        results.append(
+            {
+                "code": code,
+                "rule": rule,
+                "label": label,
+                "evaluated": sample,
+                "exceptions": failed,
+                "percent": ratio(failed, sample),
+            }
+        )
+    return results
+
+
 def currency_totals(rows: list[tuple[str, Decimal]]) -> dict[str, str]:
     totals: dict[str, Decimal] = defaultdict(Decimal)
     for currency, amount in rows:
         totals[currency] += amount
     return {key: format(value, "f") for key, value in sorted(totals.items())}
+
+
+def reporting_scope(
+    session: Session,
+    actor: Actor,
+    dataset_id: UUID,
+    start: date,
+    end: date,
+    department_id: UUID | None,
+) -> UUID | None:
+    if start > end or (end - start).days > 1096 or end > datetime.now(UTC).date():
+        raise HTTPException(422, "Ordered nonfuture range of at most 1096 days required")
+    if actor.department_id and department_id not in (None, actor.department_id):
+        raise HTTPException(403, "Department unavailable")
+    department_id = actor.department_id or department_id
+    if department_id and session.get(Department, department_id) is None:
+        raise HTTPException(404, "Department unavailable")
+    if session.scalar(visible_datasets(actor).where(DatasetGenerationRun.id == dataset_id)) is None:
+        raise HTTPException(404, "Dataset unavailable")
+    return department_id
 
 
 def executive(
@@ -77,15 +136,7 @@ def executive(
     end: date,
     department_id: UUID | None,
 ) -> dict[str, Any]:
-    if start > end or (end - start).days > 1096 or end > datetime.now(UTC).date():
-        raise HTTPException(422, "Ordered nonfuture range of at most 1096 days required")
-    if actor.department_id and department_id not in (None, actor.department_id):
-        raise HTTPException(403, "Department unavailable")
-    department_id = actor.department_id or department_id
-    if department_id and session.get(Department, department_id) is None:
-        raise HTTPException(404, "Department unavailable")
-    if session.scalar(visible_datasets(actor).where(DatasetGenerationRun.id == dataset_id)) is None:
-        raise HTTPException(404, "Dataset unavailable")
+    department_id = reporting_scope(session, actor, dataset_id, start, end, department_id)
     cutoff = datetime.combine(end + timedelta(days=1), time.min, UTC)
     beginning = datetime.combine(start, time.min, UTC)
     # Restricted metrics must not influence a risk-only response, even via errors.
@@ -125,41 +176,57 @@ def executive(
             for m, n, c, a in monthly
         ]
 
-        # One succeeded execution per control definition in the selected scope and window.
-        run_query = select(ControlExecutionRun).where(
-            ControlExecutionRun.dataset_id == dataset_id,
-            ControlExecutionRun.status == RunStatus.SUCCEEDED,
-            ControlExecutionRun.completed_at >= beginning,
-            ControlExecutionRun.completed_at < cutoff,
+        # Select only the latest successful version per code before loading large summaries.
+        run_query = (
+            select(ControlExecutionRun.id, ControlDefinition.code)
+            .join(
+                ControlDefinition, ControlDefinition.id == ControlExecutionRun.control_definition_id
+            )
+            .where(
+                ControlExecutionRun.dataset_id == dataset_id,
+                ControlExecutionRun.status == RunStatus.SUCCEEDED,
+                ControlExecutionRun.completed_at >= beginning,
+                ControlExecutionRun.completed_at < cutoff,
+            )
         )
         run_department = ControlExecutionRun.parameters["scope"]["department_id"].as_string()
         run_query = run_query.where(
             run_department == str(department_id) if department_id else run_department.is_(None)
         )
-        runs = session.scalars(
+        runs = session.execute(
             run_query.order_by(
                 ControlExecutionRun.completed_at.desc(), ControlExecutionRun.id.desc()
             ).limit(1001)
         ).all()
         if len(runs) > 1000:
             raise HTTPException(422, "Too many control runs for this range")
-        latest: dict[UUID, ControlExecutionRun] = {}
-        for run in runs:
-            latest.setdefault(run.control_definition_id, run)
-        eligible = sum(
-            int(r.summary.get("records_processed", 0)) - len(r.summary.get("not_evaluated", []))
-            for r in latest.values()
+        latest: dict[str, UUID] = {}
+        for run_id, code in runs:
+            latest.setdefault(code, run_id)
+        selected_runs = list(latest.values())
+        summaries_by_id = (
+            {
+                key: summary
+                for key, summary in session.execute(
+                    select(ControlExecutionRun.id, ControlExecutionRun.summary).where(
+                        ControlExecutionRun.id.in_(selected_runs)
+                    )
+                )
+            }
+            if latest
+            else {}
         )
-        failures = sum(int(r.summary.get("exception_count", 0)) for r in latest.values())
-        if not 0 <= failures <= eligible:
-            raise HTTPException(409, "Inconsistent control coverage")
+        summaries = {code: summaries_by_id[run_id] for code, run_id in latest.items()}
+        coverage_rows = [coverage(summary) for summary in summaries.values()]
+        eligible = sum(pair[0] for pair in coverage_rows)
+        failures = sum(pair[1] for pair in coverage_rows)
         # Keep identifiers in SQL. A large flagged population can exceed the driver bind limit.
         violations = select(ControlViolation.invoice_id).where(
-            ControlViolation.run_id.in_([r.id for r in latest.values()]),
+            ControlViolation.run_id.in_(selected_runs),
             ControlViolation.invoice_id.in_(select(invoices.c.id)),
         )
         flagged = high = 0
-        if latest:
+        if eligible:
             flagged, high = session.execute(
                 violations.with_only_columns(
                     func.count(ControlViolation.invoice_id.distinct()),
@@ -183,7 +250,7 @@ def executive(
             else []
         )
         exposure = currency_totals([(c, a) for _, c, a in monthly_exposure])
-        if latest and not flagged:
+        if eligible and not flagged:
             exposure = {currency: "0" for currency in money}
         exposure_trend = [
             {"month": m, "currency": c, "value": format(a, "f")} for m, c, a in monthly_exposure
@@ -202,6 +269,13 @@ def executive(
             RiskRegister.department_id,
             RiskRegister.category,
             RiskRegister.assessment_stale,
+            select(RiskChangeEvent.id)
+            .where(
+                RiskChangeEvent.risk_id == RiskRegister.id,
+                RiskChangeEvent.created_at < cutoff,
+            )
+            .exists()
+            .label("has_history"),
         ).where(*risk_filter)
     ).all()
     # PostgreSQL DISTINCT ON keeps only the latest applicable assessment per risk.
@@ -250,7 +324,9 @@ def executive(
                 and latest_assessment.details.get("score", {}).get("within_appetite") is False
             ):
                 cell["above_appetite"] += 1
-            risk_score = latest_assessment.inherent_score or 0
+            risk_score = latest_assessment.inherent_score
+            if risk_score is None:
+                raise HTTPException(409, "Missing inherent score on a scored assessment")
             band = (
                 "critical"
                 if risk_score >= 20
@@ -266,16 +342,19 @@ def executive(
                 group["critical"] += 1
         else:
             severity["unassessed"] += 1
-    dept_names: dict[UUID, str] = (
-        {
-            row.id: row.name
-            for row in session.execute(
-                select(Department.id, Department.name).where(Department.id.in_(departments))
-            )
-        }
-        if departments
-        else {}
-    )
+    visible_ids: ColumnElement[bool] = Department.id.in_(list(departments))
+    if actor.role != "viewer":
+        visible_ids = or_(
+            visible_ids, Department.id.in_(select(Invoice.department_id).where(*invoice_filter))
+        )
+    dept_names = {
+        row.id: row.name
+        for row in session.execute(
+            select(Department.id, Department.name)
+            .where(visible_ids)
+            .order_by(Department.name, Department.id)
+        )
+    }
     comparisons = [
         {"department_id": str(key), "department": dept_names.get(key, "Unknown"), **value}
         for key, value in departments.items()
@@ -378,9 +457,9 @@ def executive(
     metrics = {
         "total_financial_transactions": volume if actor.role != "viewer" else None,
         "total_transaction_value": money if actor.role != "viewer" else None,
-        "flagged_transactions": flagged if actor.role != "viewer" and latest else None,
-        "high_risk_transactions": high if actor.role != "viewer" and latest else None,
-        "estimated_financial_exposure": exposure if actor.role != "viewer" and latest else None,
+        "flagged_transactions": flagged if actor.role != "viewer" and eligible else None,
+        "high_risk_transactions": high if actor.role != "viewer" and eligible else None,
+        "estimated_financial_exposure": exposure if actor.role != "viewer" and eligible else None,
         "control_pass_rate": ratio(eligible - failures, eligible)
         if actor.role != "viewer"
         else None,
@@ -402,16 +481,17 @@ def executive(
         "end": end.isoformat(),
         "department_id": str(department_id) if department_id else None,
         "metrics": metrics,
+        "risk_indicators": indicators(summaries) if actor.role != "viewer" else [],
         "transaction_trend": transaction_trend if actor.role != "viewer" else [],
         "heatmap": {
             "basis": "inherent_likelihood_and_max_impact",
             "cells": list(heatmap_cells.values()),
             "open_risks": len(risks),
             "unscored_or_stale": len(risks) - covered,
-            "legacy_without_history": 0,
+            "legacy_without_history": sum(not risk.has_history for risk in risks),
         },
         "departments": [
-            {"id": str(key), "name": dept_names.get(key, "Unknown")} for key in departments
+            {"id": str(key), "name": dept_names.get(key, "Unknown")} for key in dept_names
         ],
         "severity_distribution": dict(severity),
         "department_comparison": comparisons,
@@ -422,5 +502,5 @@ def executive(
         "recent_findings": recent if actor.role != "viewer" else [],
         "overdue_remediation": overdue if actor.role != "viewer" else [],
         "model_performance": {"precision": precision, "recall": recall},
-        "exposure_trend": exposure_trend if actor.role != "viewer" and latest else [],
+        "exposure_trend": exposure_trend if actor.role != "viewer" and eligible else [],
     }

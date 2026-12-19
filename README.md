@@ -1,116 +1,124 @@
 # RiskLens AI
 
-Current verification for schema revision 0015 is in [Test report](TEST_REPORT.md), [Performance report](PERFORMANCE_REPORT.md) and [Security review](SECURITY_REVIEW.md). Earlier milestone notes below describe the environment at the time of each run.
+**A synthetic procure-to-pay audit workbench for risk and compliance analysts.** Trace a posted invoice to its purchase order, receipt, approval and settlement. Investigate a control exception, check the policy text and follow a finding through independent remediation review.
 
-AI-Powered Enterprise Risk, Internal Audit & Compliance Intelligence Platform.
+[Final audit](FINAL_AUDIT_REPORT.md) · [Release decision](RELEASE_READINESS.md) · [Verified metrics](PROJECT_METRICS.md) · [Five-minute demo](DEMO_SCRIPT.md) · [Consulting case study](CONSULTING_CASE_STUDY.md) · [Interview guide](INTERVIEW_PREPARATION.md) · [CV bullets](CV_BULLETS.md)
 
-The [application shell](docs/application-shell.md) connects 16 permission-aware destinations across reporting, risk, audit, compliance and administration. The frontend now includes scoped transaction search and details, control execution, data quality staging, risk and audit forms, remediation review, document ingestion, model governance actions, user administration and Copilot history. [Frontend workflow verification](docs/verification-frontend-workflows.md) records tested behavior and remaining acceptance gates.
+## Read-only portfolio · ₹0 hosting target
 
-![Executive Dashboard with synthetic browser fixtures](docs/screenshots/dashboard-fixture.png)
+**Production remains on HOLD.** The portfolio is a separate static build with synthetic records. No API, login, environment variables or external AI account are required. No hosted deployment is claimed.
 
-**Preview with synthetic test data.** [Mobile](docs/screenshots/mobile-fixture.png) · [Dark theme](docs/screenshots/dashboard-dark-fixture.png) · [Sign in](docs/screenshots/sign-in.png) · [Verification and limitations](docs/verification-shell.md)
-
-The production frontend uses scoped APIs. The QA review exercised signed requests and three browser journeys against a real disposable PostgreSQL database. See [data generation](docs/verification-generation.md) and [database verification](docs/verification-database.md) for the limits of the financial data evidence.
-
-RiskLens AI will demonstrate how a risk and compliance analyst investigates the procure-to-pay lifecycle: vendor onboarding, purchase orders, goods receipts, invoices, approvals, and payments. Planned capabilities combine deterministic financial controls, key risk indicators (KRIs), anomaly detection, evidence-backed policy retrieval, and human-reviewed audit findings.
-
-This independent portfolio project targets the skills relevant to a PwC Senior Analyst – Risk & Compliance role. It has no PwC affiliation and provides neither audit assurance nor legal or regulatory certification.
-
-## Development targets
-
-| Deliverable | Target | Verified result |
-| --- | ---: | --- |
-| Synthetic posted invoice transactions | 100,000 | 100,000 ingested and reconciled in PostgreSQL |
-| Automated controls | 20 | 20 executed and reconciled through the PostgreSQL control worker |
-| Defined and computed KRIs | 15 | Not measured |
-| Meaningful business API endpoints | 25 or more | Not measured |
-| Access roles | 4 | Four roles exercised in signed-session and permission tests |
-| Automated tests | 50 or more | 1,069 passed in the QA run. [Test report](TEST_REPORT.md) |
-| RAG evaluation questions | 30 | 64 split-benchmark questions (32 development / 32 final); offline evaluation only |
-
-Counts alone do not establish quality. [PROJECT_METRICS.md](PROJECT_METRICS.md) defines evidence and counting rules.
-
-## Intended stack
-
-- React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, TanStack Table, Recharts.
-- Python, FastAPI, SQLAlchemy, Alembic, Pydantic; PostgreSQL with pgvector.
-- Pandas, NumPy, Scikit-learn, XGBoost, SHAP; MLflow for experiment and model governance evidence.
-- Configurable Gemini or OpenAI generation and embeddings, RAG, permission-filtered vector retrieval.
-- JWT, RBAC, scrypt password hashing, audit events; PyTest, Vitest, Playwright; Docker Compose and GitHub Actions.
-
-React/Router/Query, Tailwind/shadcn configuration and frontend testing are installed with exact dependency versions and a root npm workspace lockfile. Python dependencies are pinned in pyproject.toml and resolved with uv.lock. Scientific baseline research and ML candidate source now exist; full ML execution, RAG and identity acceptance remain open. See [development commands](docs/development.md) and [PROJECT_PLAN.md](PROJECT_PLAN.md).
-
-## Repository organization
-
-```text
-risklens-ai/
-├── AGENTS.md                 # permanent engineering rules
-├── PROJECT_PLAN.md           # phased acceptance gates
-├── ARCHITECTURE.md           # components, workflows, boundaries
-├── REQUIREMENTS.md           # functional and nonfunctional contracts
-├── DECISIONS.md              # decision history
-├── PROJECT_METRICS.md        # evidence ledger, initially unmeasured
-├── SECURITY.md               # security design and threat model
-├── pyproject.toml            # Python 3.12 backend/dev pins and check configuration
-├── package-lock.json         # resolved frontend workspace dependency graph
-├── docker-compose.yml        # PostgreSQL, migration task, API, frontend
-├── frontend/src/             # authenticated shell, design system, views and API clients
-├── backend/app/              # API factory, settings, sessions, health and ready
-├── backend/alembic/          # vector baseline, frozen 40-table schema and role seed
-├── data_generation/          # seeded generator, isolated labels, CLI and batch loader
-├── ml/                       # training, evaluation, feature definitions
-├── rag/                      # ingestion, retrieval, provider integration, evaluations
-├── tests/{backend,frontend,e2e}/
-├── data/{raw,processed}/      # ignored generated payloads
-├── reports/{templates,generated}/
-├── docs/                     # contracts, catalogs, testing and environment record
-├── infra/                    # safe local credential generation and DB bootstrap
-└── .github/workflows/        # CI definition; not executed in this session
+```sh
+npm ci
+npm run build:portfolio
+node infra/portfolio/preview.mjs
 ```
 
-Unimplemented module directories retain .gitkeep placeholders. Runtime artifacts, credentials, model binaries, and generated financial records are excluded from source control. Local Git is initialized; no commit or external publication has been created.
+Open http://127.0.0.1:4186 and inspect the dashboard, transaction evidence, controls, AI evaluation and audit report. Stop the preview before running `npm run test:portfolio`. The original `npm run build` still produces the authenticated frontend.
 
-## Start from a fresh checkout
+[Walkthrough and screenshots](PORTFOLIO_DEMO.md) · [Vercel settings](VERCEL_DEPLOYMENT.md) · [Render feasibility](RENDER_DEPLOYMENT.md) · [Deployment checklist and tests](DEPLOYMENT_CHECKLIST.md)
 
-Install Docker with Compose v2, then run the following from the repository root.
+## Authenticated application
+
+![Executive dashboard after a live missing-order run](docs/screenshots/executive.png)
+
+The screenshots show the compiled frontend connected to an isolated PostgreSQL database seeded with **120 synthetic invoices**. The larger evaluation below used separate records. Unavailable values indicate missing evidence or role restrictions.
+
+## Verified results
+
+| Audit question | Observed outcome |
+|---|---|
+| Does the population reconcile? | 100,000 posted headers, USD 3,368,588,825.8500. The CSV, database, dashboard and parsed PDF agreed. |
+| Which records need investigation? | All 20 published controls matched 7,175 rule-target pairs in separate SQL checks. The gross investigation population covered 7,881 obligations. |
+| How complete is testing? | All 20 rules had evaluable records. Precision was 97.13% and recall 97.93% across the 16 synthetic recipe mappings. See [15 separate risk indicators](KPI_DICTIONARY.md). |
+| How useful is the model? | XGBoost identified 266 of 480 held-out positives with 48 additional alerts. Recall of 55.42% limits use to triage. |
+| Can the search results be trusted? | The v1 regression set produced 52 verified excerpt references, of which 36 met the relevance criterion. Generated answer quality remains unmeasured. |
+| What ran successfully? | 1,013 Pytest, 83 Vitest and 30 Playwright cases passed. Twelve browser journeys used the compiled app, live API and PostgreSQL. |
+
+[Evidence and reproduction](docs/release/README.md) · [Tests](TEST_REPORT.md) · [Performance](PERFORMANCE_REPORT.md) · [Security](SECURITY_REVIEW.md)
+
+## Start a local demonstration
+
+Use a fresh checkout with Docker Engine, the Docker Compose plugin, BuildKit and Python 3. Run the commands from the repository root. The environment generator creates private random credentials. Keep the resulting files local.
+
+If an existing private development `.env` lacks `AUTH_SIGNING_KEY`, use `python3 infra/create_env.py --add-auth-key` in place of the first command below. This preserves existing database credentials. Verify with `docker compose config --quiet`.
 
 ```sh
 python3 infra/create_env.py
 docker compose up --build --wait --wait-timeout 180
+docker compose exec backend python -m app.modules.identity.seed --demo --credentials-file /tmp/risklens-demo.json
+(umask 077; set -C; docker compose exec -T backend cat /tmp/risklens-demo.json > .demo-credentials.json)
+docker compose exec backend python -m data_generation generate --transactions 120 --departments 2 --employees 12 --vendors 20 --insert-db --output /tmp/risklens-demo-dataset
 ```
 
-The credential command creates a private .env and refuses to overwrite one. Compose runs the database migration before starting the API and serves the compiled frontend at <http://localhost:5173>. Follow [Deployment](DEPLOYMENT.md) to create synthetic demo accounts and generate a dataset. Use [Operations](OPERATIONS.md) for HTTPS production setup references, migration checks, logs, backups and restore drills.
+Open [the local workspace](http://localhost:5173) and use the synthetic administrator record from the private file. The default generation window is calendar 2025. The [demo script](DEMO_SCRIPT.md) gives an alternative seed for the exact three-exception walkthrough plus policy indexing. Use only one seed for that walkthrough. Migrations run through the one-shot migrate service. Run `docker compose down` to stop the stack while retaining its volume.
 
-Database contracts: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md), [complete Mermaid ER source](docs/database-er.mmd). Other contracts: [controls and KRIs](docs/control-catalog.md), [API](docs/api-contract.md), [testing strategy](docs/testing-strategy.md). Existing sibling projects are outside this repository's scope.
+**Verified native alternative** with Python 3.12.13, uv, Node, npm, Chrome and a pgserver wheel for your platform. This starts a temporary application, exercises it and shuts it down.
 
-Synthetic data commands and assumptions: [DATA_GENERATION.md](DATA_GENERATION.md). After installing `.[data]`, use `.venv/bin/python -m data_generation generate`. Full generation requires real Faker; the CLI reports missing dependencies instead of substituting unverified output. All generated records are synthetic and do not represent a real client or organization.
+```sh
+uv sync --locked --all-extras --python 3.12.13
+uv pip install --python .venv/bin/python pgserver==0.1.4
+npm ci
+npm run build
+PLAYWRIGHT_CHANNEL=chrome .venv/bin/python tests/local_qa.py live
+.venv/bin/python scripts/collect_metrics.py
+```
 
-Automated controls: [risk-control matrix](RISK_CONTROL_MATRIX.md), [execution/API/worker commands](docs/controls.md), and [measured control evaluation](docs/verification-controls.md). Business endpoints currently deny access until the planned authentication layer supplies a trusted identity. Human review is required for all investigative conclusions.
+The release check used a clean source export with cached dependencies and fresh installs. See [macOS OpenMP setup and full commands](docs/release/README.md). The [current review](REVIEW_REPORT.md) also built and exercised both Compose layouts on loopback with PostgreSQL 17.12. **Release is blocked** by unresolved image findings and missing acceptance evidence. Use a disposable synthetic database. Verify extension compatibility before upgrading older installations. [Deployment](DEPLOYMENT.md) covers AWS-compatible hosting, secrets, migrations and low-cost demonstrations. [Operations](OPERATIONS.md) covers backup, restore and rollback.
 
-Data governance: [CSV/XLSX staging, 18 rules, scores, review and sample workflow](DATA_QUALITY.md). [Measured offline results](docs/verification-data-quality.md) cover the bounded parser/validator; PostgreSQL persistence and authorized HTTP acceptance remain open. Migration head is 0012; later schema/runtime gates remain open.
+## Architecture
 
-ML: [model card](MODEL_CARD.md), [actual baseline evaluation and candidate blockers](ML_MODEL_EVALUATION.md), [training/scoring/registration commands and seven API paths](docs/ml-development.md). On 10,221 mature held-out synthetic invoice records, the amount baseline measured precision 12.30%, recall 34.87%, F1 18.18%. Candidate models/SHAP/MLflow could not run because dependency installation failed DNS. No model is approved or deployed; synthetic results do not establish real-world fraud detection. Migration source head is 0007.
+```mermaid
+flowchart LR
+  UI[React and TypeScript] --> Edge[Same-origin nginx]
+  Edge --> API[FastAPI and Pydantic]
+  API --> Auth[Session, role and object checks]
+  Auth --> Domain[Financial, audit and risk services]
+  Domain --> DB[(PostgreSQL and pgvector)]
+  DB <--> Worker[Control and scoring workers]
+  Worker --> Model[Read-only approved artifacts]
+  Domain --> Search[Authorized policy retrieval]
+  Domain --> Out[PDF, CSV and XLSX]
+  DB --> Views[Read-only analytical views]
+```
 
-Enterprise risk: [illustrative methodology](RISK_METHODOLOGY.md), [register/workflow API commands](docs/enterprise-risk.md), and [actual verification](docs/verification-enterprise-risk.md). Source migration head 0008 extends existing risk models with preserved policies, assessments, evidence and change logs, independent review, configurable appetite/severity and a 5×5 heatmap. This is not an official PwC scoring methodology or a framework-conformance claim; database/authenticated API acceptance remains open.
+```mermaid
+flowchart TD
+  Seed[Deterministic synthetic generation] --> Facts[Operational records]
+  Seed --> Labels[Separate scenario labels]
+  Facts --> Source[Checksummed CSV snapshot]
+  Source --> Persist[Validated database load]
+  Persist --> Queue[Scoped control run]
+  Queue --> Evidence[Exception evidence]
+  Evidence --> Human[Human review]
+  Human --> Finding[Audit finding]
+  Finding --> Action[Response and action plan]
+  Action --> Verify[Independent verification]
+  Source --> Features[Point-in-time features]
+  Features --> Evaluate[Chronological research evaluation]
+  Labels --> Evaluate
+  Evaluate --> Gate[Model governance review]
+```
 
-Internal audit: [end-to-end workflow and Mermaid diagrams](AUDIT_WORKFLOW.md), [API contract](docs/audit-api.md), [actual verification](docs/verification-audit-workflow.md). Two seeded synthetic engagement plans and executed control-to-closure domain guards are available through the sample CLI. Twenty audit method/path definitions, attachments, responses/tasks and review history are source implemented; PostgreSQL/authenticated HTTP acceptance remains open. Current readiness/migration head is 0009.
+[System design](ARCHITECTURE.md) · [Database](DATABASE_SCHEMA.md) · [Schema and all route grants](docs/release/inventory.md) · [Data generation](DATA_GENERATION.md)
 
-## Accounts and authorization
+## Analyst workflows
 
-Demo accounts require an explicit seed and are accepted only in development. Production uses the first-administrator bootstrap with a private password prompt and a configured HTTPS origin. See [Deployment](DEPLOYMENT.md), [security model](SECURITY.md) and [authentication API](docs/authentication-api.md).
+| Area | What to inspect |
+|---|---|
+| Financial monitoring | Server-paged transaction search, filters, related records and exception evidence. [Control matrix](RISK_CONTROL_MATRIX.md) and [KPI definitions](KPI_DICTIONARY.md) explain the units. |
+| Data quality and risk | Upload validation, rejected rows and lineage, register edits, immutable assessments, heatmap and appetite decisions. [Quality](DATA_QUALITY.md) · [Methodology](RISK_METHODOLOGY.md) |
+| Audit and remediation | Engagements, findings, evidence, management responses, assigned actions and independent closure decisions. [Workflow](AUDIT_WORKFLOW.md) |
+| Policy research | Authorized documents, indexing, conversation history and attributed excerpts. [Copilot](COMPLIANCE_COPILOT.md) · [Benchmark](RAG_EVALUATION.md) |
+| Anomalies and governance | Model cards, evaluation, drift evidence, controlled scoring and review. The demo has no pre-approved inference artifact. [Governance](AI_GOVERNANCE.md) |
+| Reporting and administration | Scoped exports, queued Markdown and CSV snapshots, audit PDFs, analytical views, user management, audit logs and settings. [Reporting](REPORTING_GUIDE.md) · [Power BI guidance](POWER_BI_GUIDE.md) |
 
-## Compliance Copilot
+![Server-paged transactions in the live demo](docs/screenshots/transactions.png)
 
-Open `/copilot` after signing in to research authorized policies, select versions/tasks and inspect source excerpts. Offline mode is the default and explicitly returns retrieved excerpts rather than generated conclusions. External Gemini/OpenAI operation requires server-side configuration, request consent and approved non-restricted documents. No provider keys or successful AI responses are embedded in the frontend.
+![Evidence attached to the completed control](docs/screenshots/control-evidence.png)
 
-[Architecture, API, secure upload/indexing walkthrough and original-policy seed](COMPLIANCE_COPILOT.md) · [Actual verification and limits](docs/verification-copilot.md). Ten original synthetic policies are in data/policies/. Run `PYTHONPATH=backend .venv/bin/python -m rag.demo --question 'What purchase order approval is required?' --output reports/generated/my-demo.json` for a real local retrieval-only demonstration without a backend, database or API key. Full backend/PDF/provider/migration/type-check acceptance remains open.
+![Offline policy evidence and a source excerpt](docs/screenshots/policy.png)
 
-## Compliance Copilot benchmark
+## Use and limitations
 
-[RAG_EVALUATION.md](RAG_EVALUATION.md) contains executable commands, exact-source annotations, metric definitions, measured results and the human-review rubric. The final offline run measured macro recall@6 82.67% and fixed-slot precision@6 24%; prompt-input blocking was 1/2. Generated-answer quality remains unmeasured; no external model was called.
-
-## AI model governance
-
-[AI_GOVERNANCE.md](AI_GOVERNANCE.md) covers the NIST-inspired ownership/card/lifecycle review module, AI risks/incidents, feature PSI and human anomaly review. Three additive schema tables and thirteen API contracts are authored; full backend/SQL/type acceptance remains open. The measured synthetic drift demo flagged both deliberately shifted features, with performance degradation explicitly unmeasured. [Model card template](reports/templates/model-card.md); [verification](docs/verification-ai-governance.md).
-
-Client reporting: [REPORTING_GUIDE.md](REPORTING_GUIDE.md) documents scoped PDF/CSV/Excel downloads and a reproducible synthetic executive audit sample. [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) documents the five analytical SQL views, star schema, DAX and refresh design. No native Power BI report file is claimed.
+This independent portfolio project uses fictional records. A signal requires investigation. Gross exposure is neither expected loss nor verified savings. Historical source identities and bank tokens are synthetic. One critical and 130 high image findings block production. ML training uses synthetic proxies and a simulated maturity delay. Offline policy search can retrieve irrelevant passages. Assisted responses expose verified quotations only. Production data review, external provider assessment, sustained load testing and deployment verification remain open. No client engagement, PwC affiliation, compliance certification or native Power BI file is claimed.

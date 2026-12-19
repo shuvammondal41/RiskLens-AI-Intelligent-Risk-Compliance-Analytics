@@ -11,6 +11,10 @@ ROLE_NAMES = {
     "viewer": "Executive Viewer",
 }
 ROUTE_ROLES = {
+    ("GET", "/api/v1/reports/indicators"): ("admin", "analyst", "auditor"),
+    ("POST", "/api/v1/reports"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/reports/{report_id}"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/reports/{report_id}/download"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/reports/exports/{kind}.{format}"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/reports/audits/{engagement_id}.pdf"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/reports/executive"): ("admin", "analyst", "auditor", "viewer"),
@@ -34,7 +38,7 @@ ROUTE_ROLES = {
     ("GET", "/api/v1/users"): ("admin",),
     ("POST", "/api/v1/users"): ("admin",),
     ("PUT", "/api/v1/users/{user_id}"): ("admin",),
-    ("GET", "/api/v1/anomalies/models/{version_id}/evaluation"): ("admin", "analyst", "auditor"),
+    ("GET", "/api/v1/anomalies/models/{version_id}/evaluation"): ("admin", "auditor"),
     ("GET", "/api/v1/anomalies/runs/{run_id}"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/anomalies/runs/{run_id}/explanations"): ("admin", "analyst", "auditor"),
     ("GET", "/api/v1/anomalies/runs/{run_id}/invoices/{invoice_id}/reviews"): (
@@ -108,7 +112,7 @@ ROUTE_ROLES = {
     ("POST", "/api/v1/audits/findings/{finding_id}/actions"): ("analyst", "auditor"),
     ("POST", "/api/v1/audits/findings/{finding_id}/evidence"): ("analyst", "auditor"),
     ("POST", "/api/v1/audits/findings/{finding_id}/responses"): ("analyst",),
-    ("POST", "/api/v1/audits/findings/{finding_id}/tasks"): ("auditor",),
+    ("POST", "/api/v1/audits/findings/{finding_id}/tasks"): ("analyst",),
     ("POST", "/api/v1/audits/findings/{finding_id}/tasks/{task_id}/progress"): ("analyst",),
     ("POST", "/api/v1/audits/findings/{finding_id}/tasks/{task_id}/verification"): ("auditor",),
     ("POST", "/api/v1/control-exceptions/{exception_id}/reviews"): ("auditor",),

@@ -15,3 +15,11 @@ The bearer route allowlist excludes the executive viewer from detailed exports a
 ## Verification limits
 
 Unit tests check file integrity, parse PDF text, inspect workbook XML for formulas, check role allowlists and Decimal source reconciliation. A migrated PostgreSQL service is required to verify live API/SQL results, report access scope, view grants, and high-volume download performance. No native Power BI report file is supplied.
+
+## Queued client snapshots
+
+In Reports, select an engagement and choose **Download Markdown snapshot**, or choose CSV for a dataset and **Download CSV snapshot**. The existing immediate PDF and spreadsheet options remain available. See [request and recovery semantics](docs/api-contract.md). The Markdown uses the same authorized section builder as PDF with escaped text. Source totals cover posted invoices by currency. Report content is a point-in-time rendering at worker execution, without a digital signature.
+
+Each job uses a committed database row, a repeatable-read render and a private artifact up to 8 MiB. Scope includes the original user, role, department and dataset. Keep backups encrypted and apply the same access and retention controls as audit evidence. No public URLs are issued. The renderer rechecks assignments. Download compares current authorized content to stored bytes and checks the checksum. A changed source can invalidate the download. Request a new snapshot after reviewing changes. CSV pages are separate jobs of at most 10,000 records. The service limits new snapshots to 12 per account per hour.
+
+The local background runner depends on the API process. An interruption can leave a queued job. Reposting the original body with the same key schedules that queued job again. The UI polls for a bounded interval. It has no cross-session recovery screen. No autonomous retry, long-term retention automation or signed audit opinion is provided.

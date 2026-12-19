@@ -10,12 +10,14 @@ import { getSession, logout, signIn, type Role } from '../../frontend/src/lib/au
 let role: Role
 let denied: boolean
 let datasetReady: boolean
+let trendCount: number | undefined
 const calls: string[] = []
 const requests: string[] = []
 const grants = ['GET /api/v1/auth/me', 'GET /api/v1/reports/datasets', 'GET /api/v1/reports/executive', 'GET /api/v1/risks/trends', 'GET /api/v1/risks/heatmap']
 
 beforeEach(async () => {
   denied = false
+  trendCount = 3
   datasetReady = false
   role = 'admin'
   vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
@@ -39,9 +41,10 @@ beforeEach(async () => {
     ])
     if (path === '/reports/datasets') return Response.json(datasetReady ? [{ id: 'dataset', name: 'Synthetic data', version: 1 }] : [])
     if (path === '/reports/executive') return Response.json({
+      risk_indicators: [{ code: 'RC-003', rule: 'RC-003', label: 'Missing order rate', evaluated: 3, exceptions: 1, percent: '33.33' }],
       metrics: { total_financial_transactions: 3, total_transaction_value: { USD: '0.3000' },
         flagged_transactions: null, model_precision: null },
-      departments: [{ id: 'department-a', name: 'Finance' }], transaction_trend: [{ month: '2026-12', currency: 'USD', count: 3, value: '0.3000' }],
+      departments: [{ id: 'department-a', name: 'Finance' }], transaction_trend: [{ month: '2026-12', currency: 'USD', count: trendCount, value: '0.3000' }],
       exposure_trend: [], severity_distribution: { low: 1 }, risk_categories: { Procurement: 1 },
       department_comparison: [], control_effectiveness: null, recent_findings: [], overdue_remediation: [],
       model_performance: { precision: null, recall: null },
@@ -165,6 +168,15 @@ test('executive metrics use the scoped API and distinguish missing values', asyn
   expect(calls).toContain('/reports/executive')
 })
 
+test('missing transaction counts leave a gap instead of inventing a zero', async () => {
+  datasetReady = true
+  trendCount = undefined
+  await signIn('admin@example.invalid', 'fixture')
+  mount('/')
+  expect(await screen.findByText('2026-12: Unavailable')).toBeInTheDocument()
+  expect(screen.queryByText('2026-12: 0')).toBeNull()
+})
+
 test('executive date and department filters are sent to the backend', async () => {
   datasetReady = true
   await signIn('admin@example.invalid', 'fixture')
@@ -174,4 +186,12 @@ test('executive date and department filters are sent to the backend', async () =
   await waitFor(() => expect(requests.some(url => url.includes('/reports/executive?') && url.includes('department_id=department-a'))).toBe(true))
   fireEvent.change(screen.getByLabelText('Start date'), { target: { value: '2026-01-01' } })
   await waitFor(() => expect(requests.some(url => url.includes('start=2026-01-01') && url.includes('department_id=department-a'))).toBe(true))
+})
+
+test('executive indicators show the server rate and evaluated population', async () => {
+  datasetReady = true
+  await signIn('admin@example.invalid', 'fixture')
+  mount('/')
+  expect(await screen.findByText('33.33% (1 / 3)')).toBeInTheDocument()
+  expect(screen.getByText('Missing order rate · RC-003')).toBeInTheDocument()
 })

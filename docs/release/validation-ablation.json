@@ -1,0 +1,112 @@
+{
+  "source_sha256": "d92f0e69b2a6169f36fb401d83a15d08de0e2064c8a4778c6f8cab4aa710433a",
+  "split_sha256": "e714ba94014689280eb8905615144738898b73b8fd3739150aa2e77420e64ab2",
+  "validation_f1_policy": {
+    "original": {
+      "threshold": 0.857735276222229,
+      "records": 10204,
+      "positives": 484,
+      "precision": 0.8207885304659498,
+      "recall": 0.4731404958677686,
+      "f1": 0.6002621231979031,
+      "pr_auc_average_precision": 0.5091360267236692,
+      "roc_auc": 0.7273477621331157,
+      "false_positive_rate": 0.0051440329218107,
+      "confusion_matrix": {
+        "tn": 9670,
+        "fp": 50,
+        "fn": 255,
+        "tp": 229
+      }
+    },
+    "extended": {
+      "threshold": 0.7989030480384827,
+      "records": 10204,
+      "positives": 484,
+      "precision": 0.9172661870503597,
+      "recall": 0.5268595041322314,
+      "f1": 0.6692913385826772,
+      "pr_auc_average_precision": 0.5912139795158158,
+      "roc_auc": 0.765480456926164,
+      "false_positive_rate": 0.0023662551440329217,
+      "confusion_matrix": {
+        "tn": 9697,
+        "fp": 23,
+        "fn": 229,
+        "tp": 255
+      }
+    }
+  },
+  "overlapping_validation_hits": {
+    "after_hours_payments": {
+      "positives": 35,
+      "original": 0,
+      "extended": 0
+    },
+    "approval_threshold_violations": {
+      "positives": 37,
+      "original": 37,
+      "extended": 33
+    },
+    "duplicate_invoices": {
+      "positives": 32,
+      "original": 0,
+      "extended": 2
+    },
+    "duplicate_payments": {
+      "positives": 31,
+      "original": 1,
+      "extended": 0
+    },
+    "invoice_amount_mismatches": {
+      "positives": 33,
+      "original": 33,
+      "extended": 33
+    },
+    "missing_goods_receipts": {
+      "positives": 28,
+      "original": 0,
+      "extended": 28
+    },
+    "missing_purchase_orders": {
+      "positives": 33,
+      "original": 33,
+      "extended": 33
+    },
+    "payments_before_approval": {
+      "positives": 37,
+      "original": 0,
+      "extended": 1
+    },
+    "segregation_of_duties": {
+      "positives": 28,
+      "original": 27,
+      "extended": 27
+    },
+    "split_purchases": {
+      "positives": 68,
+      "original": 68,
+      "extended": 68
+    },
+    "suspicious_amounts": {
+      "positives": 30,
+      "original": 30,
+      "extended": 30
+    },
+    "unapproved_bank_changes": {
+      "positives": 33,
+      "original": 0,
+      "extended": 0
+    },
+    "unauthorized_approvals": {
+      "positives": 24,
+      "original": 0,
+      "extended": 0
+    },
+    "weekend_payments": {
+      "positives": 35,
+      "original": 0,
+      "extended": 0
+    }
+  }
+}

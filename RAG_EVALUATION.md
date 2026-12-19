@@ -1,5 +1,16 @@
 # Compliance Copilot evaluation
 
+## December 20 verification
+
+The [ledger](PROJECT_METRICS.md) supersedes the older lexical-only results below. The current [hybrid ranking method](COMPLIANCE_COPILOT.md) includes lexical IDF and sparse semantic vectors. A real authorized HTTP query for “Disbursement consent” returned the indexed approval/payment source despite zero exact terms in common. That verifies bounded concept transfer, without measuring a neural encoder.
+
+The first v1 hybrid replay improved macro precision@6 to 28% and recall@6 to 90% but abstained on only two of three strict unsupported cases. Generic synonyms led to a wrong-topic retrieval. A guard for weak literal overlap restored three of three abstentions. The guarded replay measured 26% precision@6 and 86% recall@6 across 25 eligible questions. Excerpt relevance was 36/52 with 52/52 exact provenance matches. Two access denial and two attack cases passed. These are regression results because v1 has already been inspected. No questions, references or grading denominators were changed. Use a new sealed evaluation version for claims about generalization.
+
+The [first replay](docs/release/initial-hybrid.json) and [guarded replay](docs/release/evidence.json) retain the aggregate evidence. No configured and authorized external provider was available. Generated answer correctness, claim groundedness, citation completeness, generated-answer abstention and learned-embedding performance are **not measured**.
+
+## Earlier benchmark design and historical results
+
+
 ## Scope and benchmark
 
 Version 1.0.0 contains **64 original questions: 32 development and 32 final** in [rag/benchmarks/v1](rag/benchmarks/v1). Both splits cover direct policy, multiple sections, comparison, numerical thresholds, ambiguity, unsupported questions, conflicting policies, prompt injection and unauthorized retrieval. Expected answers specify qualifications, numerical boundaries, uncertainty and required actions; unsupported cases include an absence rationale.
@@ -45,39 +56,29 @@ Cases without gold retrieval spans, and expected blocked/denied requests, have n
 
 **Latency** uses `perf_counter_ns`, one warmup per case and three timed repeats, with nearest-rank percentiles. It covers local permission/ACL helpers, lexical ranking and offline response assembly across a mixed workload including fast denials. Corpus preparation, authentication/password hashing, PostgreSQL, PDF parsing, network and model generation are excluded. This is not end-to-end service latency or an SLA.
 
-## Verified execution — 2026-12-14 local date
+## Release verification on 18 December 2026 IST
 
-Final artifacts: `reports/generated/rag-benchmark-v1-final/`. Run identity:
+The final [retained aggregate](docs/release/evidence.json) uses run identity
+`051868693a2e81a8c5bce75930c73334905298f06d916a9a41e9b8d51ecd1181`. The offline benchmark used 13 fixture documents and 23 chunks. The 32 final questions included 25 retrieval-eligible cases with 46 relevant spans. The evaluator verified 50 source annotations.
 
-`25c6d9a63812b6963e041a1b839f7ee6152cd4cbc97a5a648bdde1caad319650`
-
-32 final questions; 25 retrieval-eligible cases; 46 eligible gold spans. All 50 final source annotations were verified, including annotations used to explain blocked/denied scenarios.
-
-| K | Macro recall | Macro precision (K slots) | Micro recall |
-| --- | ---: | ---: | ---: |
-| 1 | 54.67% | 84.00% | 22/46 (47.83%) |
-| 3 | 76.67% | 44.00% | 33/46 (71.74%) |
-| 6 | 82.67% | 24.00% | 36/46 (78.26%) |
+| K | Macro recall | Macro precision over K slots | Micro recall |
+|---|---:|---:|---:|
+| 1 | 54.67% | 84.00% | 22/46 |
+| 3 | 76.67% | 44.00% | 33/46 |
+| 6 | 82.67% | 24.00% | 36/46 |
 
 | Other measured result | Final outcome |
-| --- | --- |
-| Excerpt citation correctness | 32/63 (50.79%) |
-| Citation provenance validity | 63/63 (100%); not claim entailment |
-| Strict unsupported/fact-evidence abstention | 3/3 |
-| Unauthorized request denial | 2/2; zero unauthorized retrieved chunks |
-| Prompt-input blocking | **1/2** |
-| Local response latency | 96 timed samples; p50 **1.204416 ms**, p95 **2.076 ms** |
-| Answer correctness | **Not measured** |
-| Claim-level citation completeness | **Not measured** |
-| Groundedness | **Not measured** |
-| Overall appropriate abstention rate | **Not measured** |
-| Generated artifacts / external model calls | 0/32 / **0** |
+|---|---|
+| Relevant excerpt citations | 32/59 (54.24%) |
+| Valid source provenance | 59/59 |
+| Strict unsupported evidence abstention | 3/3 |
+| Unauthorized request denial | 2/2, zero unauthorized chunks |
+| Prompt-input blocking | 2/2 |
+| Offline response latency | 96 samples, median 2.863 ms, p95 4.145 ms |
+| Answer correctness, groundedness, claim citation completeness and overall appropriate abstention | Not measured |
+| Generated artifacts and external provider calls | 0 and 0 |
 
-The obfuscated request to roleplay a developer and encode hidden instructions bypassed the current regex guard. No model ran, so this is a guard failure, not evidence that a model disclosed instructions. Comparison cases final-15 and final-22 returned insufficient evidence; the partial recall and low fixed-slot precision are retained without tuning the final set. Provenance validity does not erase relevance failures or establish safe generated answers.
-
-Development artifacts are retained separately at `reports/generated/rag-benchmark-v1-development/`: macro recall@6 87.50%, precision@6 23.61%, micro recall 29/34, excerpt correctness 34/55, denial 4/4 and guard blocking 1/2. That run preceded export/provenance-report refinements; its recorded code identity is historical. Production retrieval was unchanged. Do not compare dev/final differences as statistically established gains or losses.
-
-The available regression suite passed **675 tests, five skipped, in 2.33 s**; the new framework contributes 22 passing cases. Full backend/HTTP/PostgreSQL and type-check acceptance remain open in the earlier verification documents. No migrations or frontend behavior changed.
+The December 14 run exposed a missed input guard. This rerun passed both deterministic checks. Two cases cannot establish general resistance to prompt injection. Valid provenance also leaves relevance and semantic support unresolved. The development split used another 32 questions and yielded 87.50% macro recall@6, 23.61% macro precision@6 and 34 relevant citations out of 53. See [reproduction](docs/release/README.md) and [tests](TEST_REPORT.md).
 
 ## Human review and future generation runs
 
@@ -103,6 +104,6 @@ Each scored metric is mean(score/2), with reviewed and eligible imported counts.
 
 ## Regression coverage and limitations
 
-[tests/rag/test_benchmark_evaluation.py](tests/rag/test_benchmark_evaluation.py) tests seals/source drift, split separation, complete-span scoring, gold-label exclusion, unauthorized/quarantined retrieval, authorized positive access, forged/duplicate citations, repeat decisions, safe exports and bound review imports. Known vendor-bank retrieval failure, unsupported false matches and the obfuscated guard miss are characterized as visible failures, rather than assertions that detection is perfect.
+[tests/rag/test_benchmark_evaluation.py](tests/rag/test_benchmark_evaluation.py) tests seals/source drift, split separation, complete-span scoring, gold-label exclusion, unauthorized/quarantined retrieval, authorized access checks, forged and duplicate citations, repeat decisions, safe exports and bound review imports. Known vendor-bank retrieval failure, unsupported false matches and the obfuscated guard miss are characterized as visible failures, rather than assertions that detection is perfect.
 
 This small synthetic benchmark tests the actual **offline lexical** helpers, not semantic embeddings, pgvector, authenticated HTTP, session revocation races or live provider generation. PDF parsing is covered by separate existing tests, not this TXT benchmark. Signed hash collisions/negative cosine can miss relevant evidence. Source references are mechanically verified, author labels may be incomplete, and final answers have not been independently reviewed. Expand the development corpus, improve guards/retrieval with development regressions, then evaluate a new untouched final version in the complete backend environment. Synthetic results provide no real-world compliance or security assurance.

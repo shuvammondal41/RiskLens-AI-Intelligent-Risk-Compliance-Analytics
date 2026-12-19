@@ -28,3 +28,20 @@ mlartifacts
 **/.secrets
 playwright-report
 test-results
+
+# Local hosting state, static output and database archives
+.vercel/
+frontend/portfolio-dist/
+*.dump
+*.backup
+*.sql.gz
+*.sql.zst
+*.sql.bak
+*.pgpass
+*.p12
+*.pfx
+backups/
+*.pgdump
+*.sql.xz
+*.env.local
+*.env.production

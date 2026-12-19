@@ -150,3 +150,44 @@ def test_event_timestamps_require_explicit_offsets():
     source["payments"][0]["executed_at"] = "2025-01-02T15:00:00"
     with pytest.raises(ValueError, match="offset"):
         build_features(source)
+
+
+def test_unexecuted_and_undated_events_are_not_payment_or_approval_history():
+    data = tables()
+    data["payments"][0].update(status="cancelled", executed_at="2025-01-01T08:00:00+00:00")
+    data["payments"].append({"id": "pending", "status": "pending", "executed_at": None})
+    data["approval_records"][0]["decided_at"] = None
+    _, x = build_features(data)
+    assert np.isnan(x[1, FEATURES.index("prior_payment_delay_days")])
+    assert np.isnan(x[1, FEATURES.index("prior_approval_hours")])
+
+
+def test_arrival_evidence_uses_prior_events_and_invoice_lines_only():
+    source = tables()
+    source["invoices"][1].update(gross_amount="100", net_amount="200", due_date="2025-01-12")
+    source["invoice_items"] = [{"invoice_id": "b", "line_amount": "180"}]
+    source["purchase_orders"][0].update(
+        requester_id="e", vendor_id="v", ordered_at="2024-12-31T23:00:00Z"
+    )
+    source["purchase_orders"].append(
+        dict(source["purchase_orders"][0], id="next", ordered_at="2025-01-01T00:00:00Z")
+    )
+    source["goods_receipts"] = [
+        {"purchase_order_id": "po", "kind": "receipt", "received_at": "2025-01-01T00:00:00Z"}
+    ]
+    _, x = build_features(source)
+    assert x[:, FEATURES.index("prior_vendor_amount")].tolist() == [0, 1]
+    assert x[:, FEATURES.index("prior_receipt_missing")].tolist() == [1, 0]
+    assert x[:, FEATURES.index("other_orders_near_placement")].tolist() == [0, 1]
+    assert x[1, FEATURES.index("net_line_variance")] == 0.1
+    assert x[1, FEATURES.index("payment_terms_days")] == 10
+
+
+def test_precision_floor_keeps_ties_and_records_unreachable_floor():
+    from ml.metrics import operating_points
+
+    points = operating_points(np.array([1, 1, 0, 1, 0]), np.array([0.9, 0.8, 0.8, 0.6, 0.6]))
+    assert next(p for p in points if p["precision_floor"] == 0.7)["threshold"] == 0.9
+    assert next(p for p in points if p["precision_floor"] == 0.5)["recall"] == 1
+    tied = operating_points(np.array([0, 1]), np.array([1, 1]))
+    assert [p["precision_floor"] for p in tied] == [0.5, None]

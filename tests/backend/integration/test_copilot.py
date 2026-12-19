@@ -68,6 +68,15 @@ def test_upload_index_query_owner_scope_revocation_and_rollback(auth_system):  #
     assert result["mode"] == "offline_retrieval" and not result["external_called"]
     assert result["citations"][0]["document_id"] == did
     cid = result["conversation_id"]
+    # No exact content words shared with the source body.
+    semantic = client.post(
+        "/api/v1/copilot/questions",
+        json={"question": "Disbursement consent", "document_ids": [did]},
+        headers=analyst,
+    ).json()
+    assert semantic["retrieval_profile"] == "local-idf-concepts-v1"
+    assert semantic["citations"][0]["document_id"] == did
+    assert not semantic["external_called"]
     auditor = {"Authorization": "Bearer " + sign_in(client, password, "auditor")}
     assert client.get(f"/api/v1/copilot/conversations/{cid}", headers=auditor).status_code == 404
     assert (

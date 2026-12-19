@@ -71,7 +71,7 @@ def evaluate() -> dict[str, Any]:
         )
     supported = [r for r in rows if r["expected_document_key"]]
     return {
-        "mode": "offline lexical retrieval only",
+        "mode": "offline hybrid retrieval only",
         "questions": len(rows),
         "supported_questions": len(supported),
         "source_hit_at_6": sum(r["matched_expectation"] for r in supported),
@@ -84,7 +84,7 @@ def evaluate() -> dict[str, Any]:
         "cases": rows,
         "limitations": (
             "Original tiny synthetic corpus, curated relevance labels; "
-            "no semantic retrieval, model answer correctness or "
+            "no neural embeddings, model answer correctness or "
             "real-world assurance measured."
         ),
     }

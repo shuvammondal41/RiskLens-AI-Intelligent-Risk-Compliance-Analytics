@@ -5,8 +5,17 @@ from datetime import date, datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from sqlalchemy import Select, or_, select
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from app.core.database import get_session
@@ -23,6 +32,7 @@ from app.modules.p2p.models import (
     PurchaseOrder,
     Vendor,
 )
+from app.modules.reporting import snapshots
 from app.modules.reporting.downloads import extract, report_sections
 from app.modules.reporting.executive import executive as executive_report
 from app.modules.reporting.executive import visible_datasets
@@ -51,17 +61,41 @@ def executive_dashboard(
     return executive_report(session, actor, dataset_id, start, end, department_id)
 
 
+@router.get("/reports/indicators")
+def risk_indicators(
+    dataset_id: UUID,
+    start: date,
+    end: date,
+    currency: str = Query(pattern="^[A-Z]{3}$"),
+    department_id: UUID | None = None,
+    actor: Actor = PRINCIPAL,
+    session: Session = SESSION,
+) -> dict[str, Any]:
+    from app.modules.reporting.indicators import calculate
+
+    return calculate(session, actor, dataset_id, start, end, currency, department_id)
+
+
 @router.get("/reports/datasets")
 def datasets(
     actor: Actor = PRINCIPAL, session: Session = SESSION, limit: int = LIMIT, offset: int = OFFSET
 ) -> list[dict[str, UUID | str | int]]:
     """Expose only ready reporting scopes, without manifests, counts or generator settings."""
     run = DatasetGenerationRun
-    query = visible_datasets(actor)
+    query = visible_datasets(actor).add_columns(run.reporting_start, run.reporting_end)
     rows = session.execute(
         query.order_by(run.completed_at.desc(), run.id).offset(offset).limit(limit)
     )
-    return [{"id": row.id, "name": row.name, "version": row.version} for row in rows]
+    return [
+        {
+            "id": row.id,
+            "name": row.name,
+            "version": row.version,
+            "reporting_start": row.reporting_start.isoformat(),
+            "reporting_end": row.reporting_end.isoformat(),
+        }
+        for row in rows
+    ]
 
 
 @router.get("/reports/risk-trends/export")
@@ -108,33 +142,36 @@ def ready(dataset_id: UUID) -> Select[tuple[UUID]]:
 @router.get("/transactions")
 def transactions(
     dataset_id: UUID,
+    envelope: bool = False,
     search: str | None = Query(default=None, min_length=1, max_length=120),
     status: str | None = Query(default=None, pattern="^(draft|posted|void)$"),
     actor: Actor = PRINCIPAL,
     session: Session = SESSION,
     limit: int = LIMIT,
     offset: int = OFFSET,
-) -> list[dict[str, Any]]:
-    query = (
-        select(Invoice, Vendor.name)
-        .join(Invoice.vendor)
-        .where(Invoice.dataset_id.in_(ready(dataset_id)))
-    )
+) -> list[dict[str, Any]] | dict[str, Any]:
+    # Sort narrow keys first. Fetch details and vendor names for the selected page only.
+    keys = select(Invoice.id).where(Invoice.dataset_id.in_(ready(dataset_id)))
     if actor.department_id:
-        query = query.where(Invoice.department_id == actor.department_id)
+        keys = keys.where(Invoice.department_id == actor.department_id)
     if search:
-        query = query.where(
+        keys = keys.join(Invoice.vendor).where(
             or_(
                 Invoice.invoice_number.icontains(search, autoescape=True),
                 Vendor.name.icontains(search, autoescape=True),
             )
         )
     if status:
-        query = query.where(Invoice.status == status)
+        keys = keys.where(Invoice.status == status)
+    order = (Invoice.invoice_date.desc(), Invoice.id)
+    page = keys.order_by(*order).offset(offset).limit(limit).subquery()
     rows = session.execute(
-        query.order_by(Invoice.invoice_date.desc(), Invoice.id).offset(offset).limit(limit)
+        select(Invoice, Vendor.name)
+        .join(Invoice.vendor)
+        .join(page, page.c.id == Invoice.id)
+        .order_by(*order)
     )
-    return [
+    items = [
         {
             "id": invoice.id,
             "invoice_number": invoice.invoice_number,
@@ -147,6 +184,10 @@ def transactions(
         }
         for invoice, name in rows
     ]
+    if envelope:
+        total = session.scalar(select(func.count()).select_from(keys.subquery()))
+        return dict(items=items, total=total, limit=limit, offset=offset)
+    return items
 
 
 @router.get("/transactions/{invoice_id}")
@@ -447,5 +488,85 @@ def audit_pdf(
             "Content-Disposition": f'attachment; filename="risklens-audit-{engagement_id}.pdf"',
             "Cache-Control": "no-store",
             "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.post("/reports", status_code=202)
+def queue_report(
+    request: Request,
+    body: snapshots.SnapshotRequest,
+    tasks: BackgroundTasks,
+    idempotency_key: str = Header(min_length=8, max_length=128, pattern="^[A-Za-z0-9._-]+$"),
+    actor: Actor = PRINCIPAL,
+    session: Session = SESSION,
+) -> dict[str, Any]:
+    try:
+        job = snapshots.queue(session, actor, body, idempotency_key, UUID(request.state.request_id))
+    except HTTPException as error:
+        record_release(
+            session,
+            request,
+            actor,
+            "reports.request",
+            body.dataset_id,
+            None,
+            AuditOutcome.DENIED if error.status_code == 404 else AuditOutcome.FAILURE,
+        )
+        raise
+    result = snapshots.describe(job)
+    if job.status == "queued":
+        tasks.add_task(snapshots.process, request.app.state.session_factory, job.id)
+    record_release(
+        session, request, actor, "reports.request", job.id, job.dataset_id, AuditOutcome.SUCCESS
+    )
+    return result
+
+
+@router.get("/reports/{report_id}")
+def report_job(
+    report_id: UUID, actor: Actor = PRINCIPAL, session: Session = SESSION
+) -> dict[str, Any]:
+    return snapshots.describe(snapshots.owned(session, actor, report_id))
+
+
+@router.get("/reports/{report_id}/download")
+def report_download(
+    request: Request, report_id: UUID, actor: Actor = PRINCIPAL, session: Session = SESSION
+) -> Response:
+    try:
+        job = snapshots.owned(session, actor, report_id)
+        if job.status != "ready" or not job.content:
+            raise HTTPException(409, "Report not ready")
+        # Mutable assignments can remove even one finding. Refuse stale snapshots in full.
+        content = job.content
+        if (
+            snapshots.digest(content) != job.checksum
+            or snapshots.render(session, actor, job) != content
+        ):
+            raise HTTPException(409, "Source or access changed. Request a fresh snapshot.")
+    except HTTPException as error:
+        record_release(
+            session,
+            request,
+            actor,
+            "reports.download",
+            report_id,
+            None,
+            AuditOutcome.DENIED if error.status_code == 404 else AuditOutcome.FAILURE,
+        )
+        raise
+    md = job.payload["request"]["kind"] == "audit"
+    record_release(
+        session, request, actor, "reports.download", report_id, job.dataset_id, AuditOutcome.SUCCESS
+    )
+    extension = "md" if md else "csv"
+    return Response(
+        content,
+        media_type="text/markdown" if md else "text/csv",
+        headers={
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": f'attachment; filename="risklens-{report_id}.{extension}"',
         },
     )

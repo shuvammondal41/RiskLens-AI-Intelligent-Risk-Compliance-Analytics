@@ -94,6 +94,18 @@ def test_unknown_routes_deny_by_default(role):
         authorize_route(role, "POST", "/api/v1/new-unreviewed-endpoint")
 
 
+def test_remediation_assignment_and_verification_are_separate_grants():
+    route = "/api/v1/audits/findings/{finding_id}/tasks"
+    verification = route + "/{task_id}/verification"
+    authorize_route("analyst", "POST", route)
+    authorize_route("auditor", "POST", verification)
+    for role in ("admin", "auditor", "viewer"):
+        with pytest.raises(PermissionError):
+            authorize_route(role, "POST", route)
+    with pytest.raises(PermissionError):
+        authorize_route("analyst", "POST", verification)
+
+
 def test_role_boundaries():
     authorize_route("admin", "POST", "/api/v1/users")
     authorize_route("analyst", "POST", "/api/v1/control-runs")

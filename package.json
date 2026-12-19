@@ -4,10 +4,12 @@
   "workspaces": ["frontend"],
   "engines": { "node": ">=22.12.0 <27" },
   "scripts": {
+    "build:portfolio": "npm run build:portfolio --workspace frontend && node infra/portfolio/bundle.mjs",
     "dev": "npm run dev --workspace frontend",
     "build": "npm run build --workspace frontend",
     "lint": "npm run lint --workspace frontend",
     "test": "npm test --workspace frontend",
+    "test:portfolio": "playwright test -c infra/portfolio/playwright.config.mjs",
     "test:e2e": "playwright test"
   }
 }

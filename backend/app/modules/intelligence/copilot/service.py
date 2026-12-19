@@ -19,7 +19,7 @@ from rag import chunking
 from rag.answers import answer
 from rag.parsing import PARSER_VERSION, Page, Parsed
 from rag.providers import Provider
-from rag.retrieval import OFFLINE_PROFILE, Evidence, embed, rank
+from rag.retrieval import OFFLINE_PROFILE, RANK_PROFILE, Evidence, embed, rank
 from rag.security import Access, external_allowed, flags
 
 
@@ -442,7 +442,7 @@ def ask(session: Session, request: Request, actor: Actor, body: Any) -> dict[str
         body.version,
     )
     response = answer(body.question, body.task, ctx, external, body.facts)
-    response["retrieval_profile"] = external.profile if external else OFFLINE_PROFILE
+    response["retrieval_profile"] = external.profile if external else RANK_PROFILE
     response["generation_model"] = external.generation_model if external else None
     if body.conversation_id is None:
         session.add(thread)

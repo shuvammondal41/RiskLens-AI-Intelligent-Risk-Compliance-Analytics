@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { z } from 'zod'
 import { DatasetScope, PageHeader } from '@/components/shell/page'
@@ -23,6 +23,7 @@ function JsonPanel({ title, path }: { title: string; path: `/api/v1/${string}` }
 
 function QualityContent({ dataset, picker }: { dataset: string; picker: ReactNode }) {
   const { user } = useWorkspace()
+  const cache = useQueryClient()
   const [file, setFile] = useState<File>()
   const [uploadId, setUploadId] = useState('')
   const [runId, setRunId] = useState('')
@@ -47,17 +48,17 @@ function QualityContent({ dataset, picker }: { dataset: string; picker: ReactNod
     const response = await sendJson(`/api/v1/data-quality/uploads/${uploadId}/validations`, 'POST', { as_of: date.data })
     if (!isObject(response) || typeof response.id !== 'string') throw new Error('Invalid validation response.')
     return response.id
-  }, onSuccess: id => { setRunId(id); setError('') }, onError: e => setError(e.message) })
+  }, onSuccess: id => { setRunId(id); setError(''); void cache.invalidateQueries({ queryKey: ['quality'] }) }, onError: e => setError(e.message) })
   return <>
     <PageHeader title="Data Quality">{picker}</PageHeader>
     <section className="panel p-panel"><h2>Upload and validate</h2>
       <p className="mt-2 text-body text-muted-foreground">Earlier uploads cannot be browsed here after a reload because the backend does not expose an upload-list endpoint.</p>
       {user.permissions.includes('POST /api/v1/data-quality/uploads') ? <div className="mt-4 space-y-4 text-body">
         <label className="block">CSV or XLSX file<Input type="file" accept=".csv,.xlsx" onChange={event => setFile(event.target.files?.[0])} /></label>
-        <Button disabled={!file || upload.isPending} onClick={() => upload.mutate()}>Upload file</Button>
+        <Button disabled={!file || upload.isPending || validate.isPending} onClick={() => upload.mutate()}>Upload file</Button>
         {uploadId && <div className="flex flex-wrap items-end gap-3 border-t pt-4">
           <label>Validation date<Input type="date" value={asOf} onChange={event => setAsOf(event.target.value)} /></label>
-          <Button disabled={validate.isPending} onClick={() => validate.mutate()}>Run validation</Button></div>}
+          <Button disabled={validate.isPending || upload.isPending} onClick={() => validate.mutate()}>Run validation</Button></div>}
         {error && <p role="alert" className="text-danger">{error}</p>}
       </div> : <p className="mt-3 text-body text-muted-foreground">Upload and validation are unavailable for your role.</p>}
     </section>

@@ -363,3 +363,55 @@ def test_pdf_worker_multiple_pages_keep_provenance_without_real_parser():
         Page(1, "First synthetic policy page."),
         Page(2, "Second synthetic policy page."),
     )
+
+
+@pytest.mark.parametrize("bad", ["over 5000 USD", "before payment [S6]", "   "])
+def test_unverifiable_claims_are_not_returned_with_a_real_quote(bad):
+    payload = generation()
+    payload["claims"][0]["text"] = bad
+    result = answer("payment approval", "policy_qa", [evidence()], fake_provider(payload))
+    assert result["status"] == "provider_error" and not result["citations"]
+
+
+def test_repeated_source_and_untrusted_abstention_are_never_published():
+    payload = generation()
+    payload["claims"][0]["sources"] *= 2
+    assert (
+        answer("payment approval", "policy_qa", [evidence()], fake_provider(payload))["status"]
+        == "provider_error"
+    )
+    payload.update(supported=False, uncertainty="All payments are approved.")
+    result = answer("payment approval", "policy_qa", [evidence()], fake_provider(payload))
+    assert payload["uncertainty"] not in result["uncertainty"]
+
+
+def test_a_valid_quote_does_not_authorize_a_contradictory_model_claim():
+    payload = generation()
+    payload["claims"][0]["text"] = "Finance approval is optional."
+    result = answer("payment approval", "policy_qa", [evidence()], fake_provider(payload))
+    assert result["answer"] == "[S1] Finance approval is required before payment execution."
+    assert "optional" not in str(result)
+
+
+def test_concept_retrieval_without_shared_words_and_citation_binding():
+    from rag.retrieval import semantic_vector, terms
+
+    question = "Supplier disbursement consent"
+    source = evidence("Vendor payment authorization.")
+    assert not terms(question) & terms(source.text)
+    assert semantic_vector(question) == semantic_vector(source.text)
+    results = rank(question, [source, evidence("Vendor contracts.", "doc2")])
+    assert [item.chunk_id for item in results] == [source.chunk_id]
+    reply = answer(question, "policy_qa", results, None)
+    assert reply["citations"][0]["checksum"] == source.checksum
+    assert reply["status"] == "retrieval_only"
+
+
+def test_reranker_discounts_tangential_word_matches():
+    relevant = evidence("Supplier payment authorization before release")
+    weak = evidence("Payment authorization", "weak")
+    assert [item.document_id for item in rank(relevant.text, [weak, relevant])] == ["doc1"]
+
+
+def test_generic_semantic_matches_do_not_substitute_for_unknown_subject():
+    assert rank("authorized orbital fuel insurance ceiling", [evidence("Approval limit.")]) == []

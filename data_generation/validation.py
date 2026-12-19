@@ -8,6 +8,7 @@ from data_generation.engine import Dataset
 # Explicit source relationships only; labels/metadata never enter feature construction.
 REFERENCES = {
     "employees": {"department_id": "departments"},
+    "employee_identity_events": {"employee_id": "employees"},
     "vendor_status_events": {"vendor_id": "vendors", "actor_id": "employees"},
     "vendor_bank_account_history": {
         "vendor_id": "vendors",

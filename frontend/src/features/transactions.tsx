@@ -8,7 +8,7 @@ import { Drawer } from '@/components/ui/overlay'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { getJson } from '@/lib/api'
 import { catalog, decodeRecords, pageSize, type RecordRow } from '@/lib/catalog-data'
-import { isObject, queryPath } from '@/lib/data'
+import { count, isObject, queryPath } from '@/lib/data'
 import { useWorkspace } from '@/lib/workspace'
 
 function Detail({ row, dataset, close }: { row: RecordRow; dataset: string; close: () => void }) {
@@ -43,11 +43,19 @@ function TransactionRecords({ dataset, picker }: { dataset: string; picker: Reac
   const [status, setStatus] = useState('')
   const [offset, setOffset] = useState(0)
   const [selected, setSelected] = useState<RecordRow>()
-  const path = queryPath('/api/v1/transactions', { dataset_id: dataset, limit: pageSize + 1, offset,
+  const path = queryPath('/api/v1/transactions', { dataset_id: dataset, limit: pageSize, envelope: 'true', offset,
     ...(search ? { search } : {}), ...(status ? { status } : {}) })
-  const query = useQuery({ queryKey: ['transactions', user.id, path], queryFn: async ({ signal }) =>
-    decodeRecords(catalog['/transactions'], await getJson(path, signal)) })
-  const rows = query.data?.slice(0, pageSize) ?? []
+  const query = useQuery({ queryKey: ['transactions', user.id, path], queryFn: async ({ signal }) => {
+    const data = await getJson(path, signal)
+    if (isObject(data) && count(data.total) && data.offset === offset && data.limit === pageSize) {
+      return { rows: decodeRecords(catalog['/transactions'], data.items), total: data.total }
+    }
+    // Existing list-only API versions still support bounded paging.
+    return { rows: decodeRecords(catalog['/transactions'], data), total: null }
+  } })
+  const rows = query.data?.rows ?? []
+  const total = query.data?.total
+  const last = total == null ? rows.length < pageSize : offset + rows.length >= total
   return <>
     <PageHeader title="Transactions">{picker}</PageHeader>
     <section className="panel overflow-hidden">
@@ -65,9 +73,9 @@ function TransactionRecords({ dataset, picker }: { dataset: string; picker: Reac
         rows.length ? <RecordsTable def={catalog['/transactions']} data={rows} caption="Transactions" sortable={false} onInspect={setSelected} /> :
           <EmptyState title="No transactions found">Try another search or dataset.</EmptyState>}
       <div className="flex items-center justify-between border-t p-3 text-body">
-        <span>Page {offset / pageSize + 1} · {rows.length} transactions</span>
+        <span>Page {offset / pageSize + 1} · {rows.length}{total != null ? ` of ${total}` : ''} transactions</span>
         <div className="flex gap-2"><Button variant="outline" disabled={!offset || query.isFetching} onClick={() => setOffset(Math.max(0, offset - pageSize))}>Previous</Button>
-          <Button variant="outline" disabled={!query.data || query.data.length <= pageSize || query.isFetching} onClick={() => setOffset(offset + pageSize)}>Next</Button></div>
+          <Button variant="outline" disabled={!query.data || last || query.isFetching} onClick={() => setOffset(offset + pageSize)}>Next</Button></div>
       </div>
     </section>
     {selected && <Detail row={selected} dataset={dataset} close={() => setSelected(undefined)} />}

@@ -212,6 +212,9 @@ def test_reject_unsafe_money(value):
         ("RC-015", {"start_hour": 18}),
         ("RC-010", {"window_days": -1}),
         ("RC-014", {"weekend_days": [7]}),
+        ("RC-014", {"weekend_days": []}),
+        ("RC-016", {"required_fields": [{}]}),
+        ("RC-016", {"required_fields": []}),
         ("RC-016", {"required_fields": ["password"]}),
         ("RC-001", {"sql": "DROP"}),
     ],
@@ -311,3 +314,61 @@ def test_missing_allocated_invoice_fails_corrupt_control_input(tables, code):
     tables["payment_allocations"][0]["invoice_id"] = "absent"
     with pytest.raises(ValueError, match="required referenced record"):
         run(snapshot(tables), code)
+
+
+def test_exposure_excludes_void_and_out_of_window_obligations_on_shared_targets(tables):
+    from app.modules.risk.controls.engine import Result
+
+    invoice = tables["invoices"][0]
+    for key, change in (
+        ("void", {"status": "void"}),
+        ("old", {"invoice_date": T.date() - timedelta(days=90)}),
+    ):
+        tables["invoices"].append(invoice | {"id": key} | change)
+        tables["payment_allocations"].append(
+            tables["payment_allocations"][0] | {"id": key, "invoice_id": key}
+        )
+    result = Result(
+        "RC-009",
+        exceptions=[
+            {"target_table": table, "target_id": tables[table][0]["id"]}
+            for table in ("payments", "purchase_orders")
+        ],
+    )
+    report = exposure(snapshot(tables), [result])
+    assert report["by_currency"] == {"USD": "100"} and report["unique_obligations"] == 1
+    invoice["status"] = "void"
+    assert exposure(snapshot(tables), [result])["unquantified_exceptions"] == 2
+
+
+def test_header_mismatch_is_counted_once_with_line_and_receipt_failures(tables):
+    tables["invoices"][0]["net_amount"] += Decimal("0.01")
+    assert not run(snapshot(tables), "RC-006").exceptions
+    tables["invoices"][0]["net_amount"] += Decimal("0.0001")
+    assert len(run(snapshot(tables), "RC-006").exceptions) == 1
+    tables["goods_receipts"].clear()
+    assert len(run(snapshot(tables), "RC-006").exceptions) == 1
+
+
+def test_payment_authority_and_invoice_chronology_are_distinct(tables):
+    tables["approval_records"][1]["decided_at"] = T + timedelta(seconds=1)
+    assert run(snapshot(tables), "RC-019").exceptions
+    assert not run(snapshot(tables), "RC-007").exceptions
+    tables["approval_records"].clear()
+    assert run(snapshot(tables), "RC-007").exceptions
+
+
+def test_historical_identity_overrides_current_status_only_at_effective_time(tables):
+    event = {"id": "suspended", "employee_id": "e1", "is_active": False, "effective_at": T}
+    tables["employee_identity_events"] = [
+        event,
+        event | {"id": "initial", "is_active": True, "effective_at": T.replace(day=1)},
+        event | {"id": "restored", "is_active": True, "effective_at": T + timedelta(seconds=1)},
+    ]
+    result = run(snapshot(tables), "RC-020")
+    assert [row["target_table"] for row in result.exceptions] == ["payments"]
+    tables["employee_identity_events"].pop(1)
+    assert run(snapshot(tables), "RC-020").not_evaluated
+    tables["employee_identity_events"].append(event | {"id": "overlap"})
+    with pytest.raises(ValueError, match="Conflicting identity"):
+        snapshot(tables)

@@ -1,4 +1,7 @@
 erDiagram
+    USERS ||--o{ REPORT_SNAPSHOTS : actor_id
+    DATASET_GENERATION_RUNS ||--o{ REPORT_SNAPSHOTS : dataset_id
+    EMPLOYEES ||--o{ EMPLOYEE_IDENTITY_EVENTS : employee_id
     DEPARTMENTS o|--o{ USERS : department_id
     USERS ||--o{ USER_ROLES : user_id
     ROLES ||--o{ USER_ROLES : role_id

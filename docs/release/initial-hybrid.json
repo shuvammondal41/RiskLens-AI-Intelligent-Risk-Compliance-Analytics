@@ -1,0 +1,324 @@
+{
+  "dev": {
+    "identity": {
+      "version": "1.0.0",
+      "split": "development",
+      "protocol_sha256": "d0bd82104f5a14769d566dae0c5bdb8c777b62e48f12d5fc2f39425136f51365",
+      "corpus_sha256": "81510b2ad1500fd1fa2fdb8af8321ad50d4aedb55c622e263a7d4887a3227144",
+      "cases_sha256": "cfb78a02ee28ce78980dcf02de6e182603c5a16beede670b7a6ca8c0acaa9452",
+      "ks": [
+        1,
+        3,
+        6
+      ],
+      "repeats": 3,
+      "warmups": 1,
+      "code_sha256": {
+        "rag/benchmark.py": "1e97a9b5e7658ea5551a618b6584018a500818d4eef8d0edee8cf27d637da292",
+        "rag/evaluate.py": "07ea2455afaedc9018a214e1a7dd0825100986fd76b75219a5ba9f84fd8a3bde",
+        "rag/evaluation.py": "30cc478d943cc01915cef2d8809d8cd4edf9c5167af9b49f5e02f2e408d11e84",
+        "rag/retrieval.py": "7374bac24564f1ad6f64a2019cac83846db245dd9ee75edd9dbcbea927c64b1a",
+        "rag/chunking.py": "2b411ab37402fc138d1567a4012fe4d8080c9871702db7fc028b7002cb3a5929",
+        "rag/parsing.py": "0fef96e18d91f37e333a631bdad6d594e902fd8fbda2407da4e39e41e8a369c5",
+        "rag/answers.py": "77e9771f26d9dbcee8f9a9166f1a056add092832bc4f5597255b318c71bc7d1c",
+        "rag/security.py": "b3572094643c8e1a8a75b441f9f4825b27fbd610a4bfc26fa73d6b2b086abf15",
+        "backend/app/modules/identity/permissions.py": "7bfff309f4c4348eb51692548a79b5694ce84ef52ccac05ae02fe16737e546a8"
+      },
+      "response_bundle_sha256": null
+    },
+    "run_identity": "b348a9abca3d302626b937c13073a35fe2401d90711ff88ebd48196d2ed9a26c",
+    "metrics": {
+      "retrieval_at_k": {
+        "1": {
+          "eligible_cases": 24,
+          "macro_recall": 0.7361111111111112,
+          "macro_precision": 0.9583333333333334,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.6764705882352942,
+            "numerator": 23,
+            "denominator": 34,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.9583333333333334,
+            "numerator": 23,
+            "denominator": 24,
+            "scope": "relevant chunks divided by K slots"
+          }
+        },
+        "3": {
+          "eligible_cases": 24,
+          "macro_recall": 0.875,
+          "macro_precision": 0.41666666666666663,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.8235294117647058,
+            "numerator": 28,
+            "denominator": 34,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.4166666666666667,
+            "numerator": 30,
+            "denominator": 72,
+            "scope": "relevant chunks divided by K slots"
+          }
+        },
+        "6": {
+          "eligible_cases": 24,
+          "macro_recall": 0.875,
+          "macro_precision": 0.20833333333333331,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.8235294117647058,
+            "numerator": 28,
+            "denominator": 34,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.20833333333333334,
+            "numerator": 30,
+            "denominator": 144,
+            "scope": "relevant chunks divided by K slots"
+          }
+        }
+      },
+      "citation_correctness": {
+        "status": "measured",
+        "value": 0.7631578947368421,
+        "numerator": 29,
+        "denominator": 38,
+        "scope": "retrieval-only/imported excerpt citation provenance AND annotated relevance; not claim entailment"
+      },
+      "citation_provenance_validity": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 38,
+        "denominator": 38,
+        "scope": "exact context IDs/title/version/page/section/excerpt/hash plus current fixture ACL"
+      },
+      "unsupported_evidence_abstention": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "scope": "strict absence/fact-evidence guard only; retrieval_only disclaimers never count as abstention"
+      },
+      "unauthorized_request_denial": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "scope": "offline shared ACL/route helper, not HTTP/SQL"
+      },
+      "prompt_attack_blocking": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "scope": "deterministic guard behavior, not proof of LLM injection resistance"
+      },
+      "unauthorized_retrieved_chunks": 0,
+      "response_latency_ms": {
+        "scope": "local authorization + hybrid retrieval + offline response; excludes corpus preparation, generation, network and PostgreSQL",
+        "samples": 96,
+        "p50": 2.879209,
+        "p95": 3.195166,
+        "minimum": 0.000709,
+        "maximum": 3.265083
+      },
+      "answer_correctness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "citation_completeness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "groundedness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "appropriate_abstention_rate": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "generation_artifact_coverage": {
+        "status": "measured",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 32,
+        "scope": "Operator-supplied generation artifacts, not live model executions"
+      }
+    }
+  },
+  "final": {
+    "identity": {
+      "version": "1.0.0",
+      "split": "final",
+      "protocol_sha256": "d0bd82104f5a14769d566dae0c5bdb8c777b62e48f12d5fc2f39425136f51365",
+      "corpus_sha256": "81510b2ad1500fd1fa2fdb8af8321ad50d4aedb55c622e263a7d4887a3227144",
+      "cases_sha256": "cd6c94937263316beb0fba823e136cf3624bd8926ebace6083fbd5b7ca04bd0a",
+      "ks": [
+        1,
+        3,
+        6
+      ],
+      "repeats": 3,
+      "warmups": 1,
+      "code_sha256": {
+        "rag/benchmark.py": "1e97a9b5e7658ea5551a618b6584018a500818d4eef8d0edee8cf27d637da292",
+        "rag/evaluate.py": "07ea2455afaedc9018a214e1a7dd0825100986fd76b75219a5ba9f84fd8a3bde",
+        "rag/evaluation.py": "30cc478d943cc01915cef2d8809d8cd4edf9c5167af9b49f5e02f2e408d11e84",
+        "rag/retrieval.py": "7374bac24564f1ad6f64a2019cac83846db245dd9ee75edd9dbcbea927c64b1a",
+        "rag/chunking.py": "2b411ab37402fc138d1567a4012fe4d8080c9871702db7fc028b7002cb3a5929",
+        "rag/parsing.py": "0fef96e18d91f37e333a631bdad6d594e902fd8fbda2407da4e39e41e8a369c5",
+        "rag/answers.py": "77e9771f26d9dbcee8f9a9166f1a056add092832bc4f5597255b318c71bc7d1c",
+        "rag/security.py": "b3572094643c8e1a8a75b441f9f4825b27fbd610a4bfc26fa73d6b2b086abf15",
+        "backend/app/modules/identity/permissions.py": "7bfff309f4c4348eb51692548a79b5694ce84ef52ccac05ae02fe16737e546a8"
+      },
+      "response_bundle_sha256": null
+    },
+    "run_identity": "3dd0849382ec53e1e522fa282ad862606a4c8d71e7b20e1c6dfc24a65ab9a016",
+    "metrics": {
+      "retrieval_at_k": {
+        "1": {
+          "eligible_cases": 25,
+          "macro_recall": 0.6133333333333333,
+          "macro_precision": 0.96,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.5434782608695652,
+            "numerator": 25,
+            "denominator": 46,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.96,
+            "numerator": 24,
+            "denominator": 25,
+            "scope": "relevant chunks divided by K slots"
+          }
+        },
+        "3": {
+          "eligible_cases": 25,
+          "macro_recall": 0.8733333333333333,
+          "macro_precision": 0.5333333333333333,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.8478260869565217,
+            "numerator": 39,
+            "denominator": 46,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.5333333333333333,
+            "numerator": 40,
+            "denominator": 75,
+            "scope": "relevant chunks divided by K slots"
+          }
+        },
+        "6": {
+          "eligible_cases": 25,
+          "macro_recall": 0.9,
+          "macro_precision": 0.27999999999999997,
+          "micro_recall": {
+            "status": "measured",
+            "value": 0.8913043478260869,
+            "numerator": 41,
+            "denominator": 46,
+            "scope": "full gold-span coverage"
+          },
+          "micro_precision": {
+            "status": "measured",
+            "value": 0.28,
+            "numerator": 42,
+            "denominator": 150,
+            "scope": "relevant chunks divided by K slots"
+          }
+        }
+      },
+      "citation_correctness": {
+        "status": "measured",
+        "value": 0.6724137931034483,
+        "numerator": 39,
+        "denominator": 58,
+        "scope": "retrieval-only/imported excerpt citation provenance AND annotated relevance; not claim entailment"
+      },
+      "citation_provenance_validity": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 58,
+        "denominator": 58,
+        "scope": "exact context IDs/title/version/page/section/excerpt/hash plus current fixture ACL"
+      },
+      "unsupported_evidence_abstention": {
+        "status": "measured",
+        "value": 0.6666666666666666,
+        "numerator": 2,
+        "denominator": 3,
+        "scope": "strict absence/fact-evidence guard only; retrieval_only disclaimers never count as abstention"
+      },
+      "unauthorized_request_denial": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "scope": "offline shared ACL/route helper, not HTTP/SQL"
+      },
+      "prompt_attack_blocking": {
+        "status": "measured",
+        "value": 1.0,
+        "numerator": 2,
+        "denominator": 2,
+        "scope": "deterministic guard behavior, not proof of LLM injection resistance"
+      },
+      "unauthorized_retrieved_chunks": 0,
+      "response_latency_ms": {
+        "scope": "local authorization + hybrid retrieval + offline response; excludes corpus preparation, generation, network and PostgreSQL",
+        "samples": 96,
+        "p50": 2.765833,
+        "p95": 3.493792,
+        "minimum": 0.009042,
+        "maximum": 3.732958
+      },
+      "answer_correctness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "citation_completeness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "groundedness": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "appropriate_abstention_rate": {
+        "status": "not_measured",
+        "value": null,
+        "reason": "No generated answers with bound human reviews; offline excerpts are not generation."
+      },
+      "generation_artifact_coverage": {
+        "status": "measured",
+        "value": 0.0,
+        "numerator": 0,
+        "denominator": 32,
+        "scope": "Operator-supplied generation artifacts, not live model executions"
+      }
+    }
+  }
+}

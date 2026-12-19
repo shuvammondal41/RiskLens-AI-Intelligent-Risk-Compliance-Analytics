@@ -1,6 +1,6 @@
 # RiskLens AI invoice anomaly model card
 
-Version 1.0.0, 2026-12-10. **Research only; no model is approved or deployed.** The amount baseline has executed. Isolation Forest, novelty LOF, XGBoost and SHAP are implemented source paths with blocked dependency/runtime acceptance. [Measured evaluation](ML_MODEL_EVALUATION.md) and [metrics ledger](PROJECT_METRICS.md) distinguish them.
+**Research only.** The current [holdout comparison](ML_MODEL_EVALUATION.md) covers the baseline, Isolation Forest, novelty LOF and XGBoost. The December 2026 rerun included SHAP and local MLflow tracking. No artifact has been approved for production.
 
 This independent portfolio uses synthetic financial records and controlled test display names, not client data. Alerts recommend human investigation. Neither labels, probabilities, explanations nor analyst dispositions establish fraud, loss or compliance. Synthetic results cannot establish real-world performance.
 
@@ -30,16 +30,18 @@ All history excludes the current invoice and invoices at the same date. Earlier 
 | month_sin, month_cos, invoice_weekday | Calendar at prediction time |
 | missing_payment_history, missing_approval_history, missing_vendor_history | Explicit missing-history flags |
 
-Seventeen numeric features. Same-day grouping avoids arbitrary UUID order becoming history. Missing values use training medians (zero if a training column is entirely missing), then training IQR scaling, with zero IQR replaced by one. Derived scaled values clip at ±1e6. Ledger values are never modified or summed as floating-point currency. Mixed-currency invoice cohorts are rejected; no implicit exchange rates.
+Additional v1.1.0 inputs are a prior-day same-vendor amount match, relative absolute header-to-line net variance, absence of a receipt strictly before invoice arrival, other same-requester/vendor orders within 24 hours on either side of placement observed strictly before arrival, and days to contractual due date. Unknown evidence is represented as missing where applicable.
+
+Twenty-two numeric features. Same-day grouping avoids arbitrary UUID order becoming history. Missing values use training medians (zero if a training column is entirely missing), then training IQR scaling, with zero IQR replaced by one. Derived scaled values clip at ±1e6. Ledger values are never modified or summed as floating-point currency. Mixed-currency invoice cohorts are rejected; no implicit exchange rates.
 
 ## Model specifications
 
 - Baseline: training-median/IQR-scaled log amount. Its score is not a probability.
 - Isolation Forest: 200 trees, max_samples=256, seed 42, one CPU thread; negative score_samples makes larger scores more anomalous. Fit uses all eligible training data, including contaminated examples, without consulting labels.
 - LOF: n_neighbors=35, novelty=True, one thread. A seeded uniform sample of at most 10,000 training rows bounds neighbor cost; fit count is reported. Only unseen validation/test rows are scored. Serving rejects invoices at/before the validation cutoff. Known-vendor history is allowed; this is not a cold-vendor guarantee. See [LOF novelty semantics](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.LocalOutlierFactor.html).
-- XGBoost: 200 trees, depth 4, learning_rate=.05, subsample/colsample_bytree=.8, histogram trees, one thread, seed 42. scale_pos_weight = eligible training negatives/positives, with no test-dependent resampling or weighting. predict_proba outputs are uncalibrated classification scores and must not be displayed as fraud probabilities.
+- XGBoost: 200 trees, depth 4, learning_rate=.05, subsample/colsample_bytree=.8, histogram trees, one thread, seed 42. The positive weight candidates are 1, the square root of the training imbalance ratio and the full ratio. predict_proba outputs are uncalibrated classification scores and must not be displayed as fraud probabilities.
 
-Parameters are fixed before holdout evaluation. Each model's threshold maximizes validation F1, ties choosing the highest threshold. The test set never selects parameters, thresholds or promotion. Business error costs/analyst capacity have not been agreed, so F1 tuning is a demonstration policy. No automatic model selection or promotion occurs. Vendor/department fairness, unseen-vendor diagnostics, confidence intervals, concept drift and real-world calibration remain unmeasured.
+Parameters are fixed before holdout evaluation. XGBoost selects maximum validation recall at precision ≥70% with fallback to maximum F1. The other candidates maximize validation F1, ties choosing the highest threshold. The test set never selects parameters, thresholds or promotion. Business error costs/analyst capacity have not been agreed, so F1 tuning is a demonstration policy. No automatic model selection or promotion occurs. Vendor/department fairness, unseen-vendor diagnostics, confidence intervals, concept drift and real-world calibration remain unmeasured.
 
 ## Explainability, persistence and serving
 

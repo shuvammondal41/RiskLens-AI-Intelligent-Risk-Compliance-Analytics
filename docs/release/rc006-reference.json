@@ -1,0 +1,17 @@
+{
+  "source": "dca77e8b53ef73ef7537c55f1ad69215f8626a867d7816481b88c2ae0d7f37c7",
+  "intersections": {
+    "missing_goods_receipts": {
+      "labels": 312,
+      "RC-004": 0,
+      "RC-005": 312,
+      "RC-006": 312
+    },
+    "invoice_amount_mismatches": {
+      "labels": 312,
+      "RC-004": 312,
+      "RC-005": 0,
+      "RC-006": 0
+    }
+  }
+}

@@ -181,7 +181,7 @@ Indexing atomically inserts offline chunks/optional external profile embeddings,
 
 ## AI model governance extension — revision 0012
 
-Current source inventory: **62 tables / 173 FKs and view-only relationships / 192 indexes / 85 uniques / 167 checks**. Three additive tables: model_governance (one enrollment/version), model_governance_events (unique revision/history), model_issues (owned AI risks/incidents with independent closure). Existing model_registry, model_versions, model_evaluations, drift_reports and anomaly_reviews remain the canonical artifact/evidence/oversight stores. No status backfill or legacy approval is invented.
+Historical inventory at the governance migration, **62 tables / 173 FKs and view-only relationships / 192 indexes / 85 uniques / 167 checks**. Three additive tables: model_governance (one enrollment/version), model_governance_events (unique revision/history), model_issues (owned AI risks/incidents with independent closure). Existing model_registry, model_versions, model_evaluations, drift_reports and anomaly_reviews remain the canonical artifact/evidence/oversight stores. No status backfill or legacy approval is invented.
 
 Lock model_versions then model_governance for all mutations and inference; expected revisions reject stale writes. Model ownership, policy, card and artifact context are bound to approval. Risk/incident and distribution evidence can suspend approval; outdated reviews also deny inference. ModelStatus remains compatible with the older CHECK enum: Experimental/Under Review → registered, Approved → approved, Deprecated/Retired → retired. Lifecycle meaning resides in the governance enrollment, not an ambiguous rewrite of historical status.
 
@@ -194,3 +194,11 @@ New indexes are on empty new tables; no existing large-table index build. Upgrad
 ## Reporting permissions in revision 0015
 
 Run Alembic as risklens_owner. Revision 0015 revokes the legacy reader SELECT default and removes its grants on owner-created public base tables. The NOLOGIN reader retains SELECT on the five analytical views, which span all departments. Application DML on those views and the migration ledger is revoked. Downgrade withdraws view access without restoring unsafe legacy grants. The change adds no data objects. Review separate grants and role memberships before deployment.
+
+### Revision 0016
+
+Adds `employee_identity_events` with a composite employee FK and two unique constraints. The frozen source guard protects ready snapshots. The dataset loader imports and resets events in dependency order. Existing datasets receive no fabricated history. Downgrade refuses to discard events. Inventory now covers 63 tables and 174 FKs.
+
+### Revision 0017
+
+Report snapshots belong to a user and dataset. One hashed key per owner identifies the job. The database enforces state, content and size consistency. A populated table prevents destructive downgrade. Archive and assess retention before maintenance. The current source inventory contains 64 tables, 176 foreign keys and relationships, 196 explicit indexes, 88 unique constraints and 169 checks as counted by the [source inventory test](tests/test_schema_source.py). Migration head 0017 and generator source format 0016 are separate versions.

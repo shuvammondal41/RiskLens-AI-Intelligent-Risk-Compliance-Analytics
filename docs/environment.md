@@ -6,10 +6,10 @@ This section preserves the original **phase 0** observations. For subsequent env
 
 ## Workspace observations
 
-- Workspace: `/Users/shuvam/Desktop/created by me`, macOS-style paths and zsh shell.
-- Root listing contained `claude-seo/`, `unslop/` and `.DS_Store`; no existing RiskLens application was found in that listing or the scoped manifest search.
+- Workspace: a local macOS workspace, macOS-style paths and zsh shell.
+- Root listing contained two unrelated projects and `.DS_Store`; no existing RiskLens application was found in that listing or the scoped manifest search.
 - Root `git rev-parse --show-toplevel` returned exit 128: no Git repository at workspace root or its ancestors. Both sibling `git status --short` outputs were empty on initial inspection.
-- No AGENTS.md was present at workspace root or the checked ancestors `/`, `/Users`, `/Users/shuvam`, `/Users/shuvam/Desktop`. Sibling-specific instructions do not apply to the independent RiskLens directory.
+- No AGENTS.md was present at workspace root or the checked ancestors `/`, `/Users`, `~`, `~/Desktop`. Sibling-specific instructions do not apply to the independent RiskLens directory.
 - Read sibling README introductions and searched project manifests before selecting the separate directory. There is no RiskLens caller, test, config or export to migrate. Existing sibling source files were not changed.
 
 ## Tool observations
@@ -20,7 +20,7 @@ This section preserves the original **phase 0** observations. For subsequent env
 | node | v26.0.0 | Installed runtime only; project support/version pin undecided |
 | npm | 12.2.2 | Available; no frontend install attempted |
 | git | 2.54.0 (Apple Git-157) | Available; dedicated repository not initialized |
-| uv | `/Users/shuvam/.local/bin/uv` | Available executable; version and managed runtimes not inspected |
+| uv | `~/.local/bin/uv` | Available executable; version and managed runtimes not inspected |
 | docker; docker compose | Command not found | Container build/start and Compose checks unavailable |
 | psql | Command not found | PostgreSQL client absent; database server state not probed |
 | pytest executable | Not found on current PATH | No application tests run |

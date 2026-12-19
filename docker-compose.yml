@@ -6,6 +6,7 @@ x-backend: &backend
     dockerfile: backend/Dockerfile
   environment: &backend-env
     ENVIRONMENT: development
+    ML_ARTIFACT_ROOT: /models
     LOG_LEVEL: ${LOG_LEVEL:-INFO}
     AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Run infra/create_env.py or --add-auth-key}
     RAG_PROVIDER: ${RAG_PROVIDER:-offline}
@@ -26,7 +27,7 @@ x-backend: &backend
 
 services:
   db:
-    image: pgvector/pgvector:0.8.1-pg17
+    build: ./infra/postgres
     environment:
       POSTGRES_DB: risklens
       POSTGRES_USER: risklens_bootstrap
@@ -58,6 +59,8 @@ services:
 
   backend:
     <<: *backend
+    volumes:
+      - ${RISK_MODEL_DIR:-./reports/generated/ml-models}:/models:ro
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: { condition: service_healthy }
@@ -95,6 +98,8 @@ services:
 
   anomalies-worker:
     <<: *backend
+    volumes:
+      - ${RISK_MODEL_DIR:-./reports/generated/ml-models}:/models:ro
     profiles: [models]
     command: ["python", "-m", "app.worker", "anomalies"]
     depends_on:
@@ -120,7 +125,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
-    command: ["python", "-m", "pytest", "tests/backend/integration", "-q"]
+    command: ["python", "-m", "pytest", "tests/backend/integration", "-q", "-o", "cache_dir=/tmp/pytest-cache"]
     restart: "no"
 
 volumes:

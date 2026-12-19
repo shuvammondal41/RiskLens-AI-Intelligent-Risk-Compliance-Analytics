@@ -3,7 +3,7 @@ import { decodeAnswer, decodeDocuments } from '../../frontend/src/lib/copilot'
 
 describe('copilot response boundaries', () => {
   test('preserves explicit offline mode and no-external-call metadata', () => {
-    const response = decodeAnswer({ answer: 'Retrieved excerpt fixture', mode: 'offline_retrieval', status: 'retrieval_only', external_called: false, uncertainty: ['No generated conclusion'], citations: [] })
+    const response = decodeAnswer({ answer: 'Retrieved excerpt fixture', mode: 'offline_retrieval', status: 'retrieval_only', external_called: false, uncertainty: ['No generated conclusion'], citations: [{ id: 'S1', title: 'Synthetic', version: 1, page: 1, section: null, excerpt: 'Retrieved excerpt fixture', chunk_id: 'a' }] })
     expect(response.external_called).toBe(false)
     expect(response.mode).toBe('offline_retrieval')
   })
@@ -22,6 +22,7 @@ describe('citation integrity', () => {
   const response = { answer: 'Check approvals [S1]', mode: 'local', status: 'answered', external_called: false, uncertainty: [] }
   test('distinguishes unsupported answers from explicit insufficient evidence', () => {
     expect(() => decodeAnswer({ ...response, citations: [] })).toThrow()
+    expect(() => decodeAnswer({ ...response, status: 'retrieval_only', citations: [] })).toThrow()
     expect(decodeAnswer({ ...response, answer: 'Unknown', status: 'insufficient_evidence', citations: [] }).citations).toEqual([])
   })
   test('rejects ambiguous references to different chunks', () => {

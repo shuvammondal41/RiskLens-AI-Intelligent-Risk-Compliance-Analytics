@@ -12,6 +12,7 @@ from data_generation.config import Config
 TABLE_ORDER = (
     "departments",
     "employees",
+    "employee_identity_events",
     "vendors",
     "vendor_status_events",
     "vendor_bank_account_history",
@@ -124,6 +125,47 @@ class Dataset:
             authority_amount=actor["approval_limit"],
             currency=self.config.currency,
         )
+
+
+def add_access_evidence(data: Dataset) -> None:
+    """Synthetic payroll references and source-system access, never application users."""
+    config = data.config
+    employees = data.tables["employees"]
+    for i, employee in enumerate(employees):
+        employee["bank_account_token"] = f"synthetic-{uuid5(UUID(data.id), f'payroll:{i}')}"
+        key = f"source-{uuid5(UUID(data.id), f'identity:{i}')}"
+
+        def event(when: datetime, active: bool, employee=employee, key=key) -> None:
+            data.emit(
+                "employee_identity_events",
+                employee_id=employee["id"],
+                identity_ref=key,
+                effective_at=when,
+                is_active=active,
+            )
+
+        event(at(config.start - timedelta(days=365), 0), employee["is_active"])
+        # Independent source account suspension and reinstatement during the reporting period.
+        if config.anomaly_rate and i == config.departments:
+            event(at(config.start + (config.end - config.start) // 3, 0), False)
+            event(at(config.start + (config.end - config.start) * 2 // 3, 0), True)
+    if config.anomaly_rate:
+        first = data.tables["invoices"][0]["vendor_id"]
+        bank = next(
+            b
+            for b in data.tables["vendor_bank_account_history"]
+            if b["vendor_id"] == first and b["valid_to"] is None
+        )
+        employees[0]["bank_account_token"] = bank["account_token"]
+        # Preserve the immutable source key while exercising the missing-business-key control.
+        count = int(config.transactions * config.anomaly_rate / 100)
+        labelled = {row["entity_id"] for row in data.labels}
+        for invoice in data.tables["invoices"]:
+            if not count:
+                break
+            if invoice["id"] not in labelled:
+                invoice["invoice_number"] = " "
+                count -= 1
 
 
 def generate(config: Config) -> Dataset:
@@ -349,6 +391,7 @@ def generate(config: Config) -> Dataset:
     from data_generation.scenarios import inject
 
     inject(data, rng)
+    add_access_evidence(data)
     data.labels.sort(
         key=lambda label: (label["entity_table"], label["entity_id"], label["scenario"])
     )

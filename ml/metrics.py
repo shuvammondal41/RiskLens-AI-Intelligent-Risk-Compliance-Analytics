@@ -6,9 +6,11 @@ import numpy as np
 
 
 def metrics(y: Any, scores: Any, threshold: Any) -> Any:
-    y, scores = np.asarray(y, dtype=int), np.asarray(scores, dtype=float)
+    y, scores = np.asarray(y), np.asarray(scores, dtype=float)
     if (
         y.ndim != 1
+        or not np.isscalar(threshold)
+        or not np.isfinite(threshold)
         or y.size == 0
         or y.shape != scores.shape
         or not np.isfinite(scores).all()
@@ -50,10 +52,43 @@ def metrics(y: Any, scores: Any, threshold: Any) -> Any:
 def tune(y: Any, scores: Any) -> Any:
     """Max validation F1; ties select highest threshold (fewest alerts)."""
     y, scores = np.asarray(y), np.asarray(scores)
-    if not len(y) or set(y) != {0, 1} or not np.isfinite(scores).all():
+    if (
+        y.ndim != 1
+        or y.shape != scores.shape
+        or not len(y)
+        or set(y) != {0, 1}
+        or not np.isfinite(scores).all()
+    ):
         raise ValueError("Validation needs both classes and finite scores")
     order = np.argsort(-scores, kind="stable")
     ends = np.r_[np.flatnonzero(np.diff(scores[order])), len(y) - 1]
     tp = np.cumsum(y[order])[ends]
     f1 = 2 * tp / (ends + 1 + y.sum())
     return float(scores[order][ends[int(np.argmax(f1))]])
+
+
+def operating_points(y: Any, scores: Any) -> list[dict[str, Any]]:
+    """Validation only. Keep whole score ties, favor recall then precision."""
+    fallback = tune(y, scores)
+    order = np.argsort(-scores, kind="stable")
+    ranked = np.asarray(scores)[order]
+    ends = np.r_[np.flatnonzero(np.diff(ranked)), len(order) - 1]
+    hits = np.cumsum(np.asarray(y)[order])[ends]
+    precision = hits / (ends + 1)
+    points = []
+    for floor in (0.5, 0.7, 0.85, None):
+        eligible = np.flatnonzero(precision >= floor) if floor is not None else []
+        if floor is not None and not len(eligible):
+            continue
+        threshold = (
+            fallback if floor is None else float(ranked[ends[eligible[np.argmax(hits[eligible])]]])
+        )
+        result = metrics(y, scores, threshold)
+        points.append(
+            {
+                "precision_floor": floor,
+                "threshold": threshold,
+                **{k: result[k] for k in ("precision", "recall", "f1")},
+            }
+        )
+    return points

@@ -1,5 +1,7 @@
 # Control verification — 2026-12-10
 
+**Historical run.** See the [v5 scale ledger](../PROJECT_METRICS.md) and [reference methodology](release/README.md) for the current results.
+
 The detector executed all twenty controls against the unchanged retained synthetic dataset. Numeric source generation used real NumPy/Pandas with explicitly stubbed display names; real Faker generation is still unverified. PostgreSQL persistence/API behavior was not executed. These are recipe-reference, invoice-level comparisons, not fraud accuracy or client assurance.
 
 ## Retained source and command

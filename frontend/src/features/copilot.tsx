@@ -19,18 +19,21 @@ const tasks = [
 ]
 
 function ResponsePanel({ answer }: { answer: CopilotAnswer }) {
-  return <article aria-label="Copilot response" className="panel space-y-4 p-panel">
+  return <article aria-label="Copilot response" className="panel scroll-mt-20 space-y-4 p-panel">
     <div className="flex flex-wrap items-center gap-2">
       <Status tone={answer.status === 'answered' ? 'success' : 'warning'}>{answer.status === 'answered' ? 'Evidence found' :
-        answer.status === 'abstained' ? 'Insufficient evidence' : 'Answer unavailable'}</Status>
+        answer.status === 'retrieval_only' ? 'Source excerpts' :
+        ['insufficient_evidence', 'abstained'].includes(answer.status) ? 'Insufficient evidence' : 'Answer unavailable'}</Status>
       <Status tone="info">{answer.mode === 'offline_retrieval' ? 'Offline retrieval' : 'AI-assisted · review required'}</Status>
       <p className="text-caption text-muted-foreground">{answer.external_called ? 'External provider response received' : answer.external_request_attempted ? 'External request attempted without a response' : 'No external model call'}</p>
     </div>
-    <p className="leading-6 whitespace-pre-wrap">{answer.answer}</p>
+    {answer.status === 'retrieval_only' ?
+      <p className="leading-6">Open a source below to check its wording and context. The search returned excerpts only.</p> :
+      <p className="leading-6 whitespace-pre-wrap">{answer.answer}</p>}
     {answer.uncertainty.map((item, i) => <p className="text-body text-muted-foreground" key={i}>{item}</p>)}
     {answer.citations.length > 0 && <h2>Supporting sources</h2>}
     {answer.citations.map(item => <details key={item.id} className="rounded-md border p-3 text-body">
-      <summary>[{item.id}] {item.title} · v{item.version} · page {item.page}{item.section ? ' · ' + item.section : ''}</summary>
+      <summary className="cursor-pointer font-medium">[{item.id}] {item.title} · v{item.version} · page {item.page}{item.section ? ' · ' + item.section : ''}</summary>
       <blockquote className="mt-3 leading-6 whitespace-pre-wrap">{item.excerpt}</blockquote>
     </details>)}
     {!answer.citations.length && <p className="text-body text-muted-foreground">No supporting document excerpts were returned. Do not treat this response as a verified policy conclusion.</p>}
@@ -65,6 +68,7 @@ export function CopilotPage() {
   const documents = policies.data?.pages.flat() ?? []
   const ask = useMutation({
     mutationFn: () => askPolicy(question.trim(), task, selected, external, facts.trim(), conversationId || undefined),
+    onSettled: () => setExternal(false),
     onSuccess: answer => { if (answer.conversation_id) setConversationId(answer.conversation_id)
       void cache.invalidateQueries({ queryKey: ['copilot-conversations', user.id] })
       void cache.invalidateQueries({ queryKey: ['copilot-history', answer.conversation_id] }) },
@@ -72,6 +76,16 @@ export function CopilotPage() {
   })
   const selectionError = task === 'comparison' && selected.length !== 2 ? 'Select exactly two published policies.'
     : task === 'summarization' && !selected.length ? 'Select at least one published policy.' : ''
+  function changeConversation(id: string) {
+    setConversationId(id)
+    setQuestion('')
+    setFacts('')
+    setTask('policy_qa')
+    setSelected([])
+    setExternal(false)
+    setFormError('')
+    ask.reset()
+  }
   function submit(event: FormEvent) {
     event.preventDefault()
     const checked = z.object({ question: z.string().trim().min(1).max(2000), facts: z.string().max(2000),
@@ -83,10 +97,10 @@ export function CopilotPage() {
   return <>
     <PageHeader title="Compliance Copilot">Search authorized policies and inspect the cited excerpts. Recommendations require human review.</PageHeader>
     <section className="panel p-panel"><div className="flex flex-wrap items-center justify-between gap-2"><h2>Conversation history</h2>
-      <Button variant="outline" size="sm" onClick={() => { setConversationId(''); ask.reset() }}>New conversation</Button></div>
+      <Button variant="outline" size="sm" disabled={ask.isPending} onClick={() => changeConversation('')}>New conversation</Button></div>
       {conversations.isPending ? <LoadingState /> : conversations.isError ? <ErrorState message={conversations.error.message} retry={() => void conversations.refetch()} /> :
         <div className="mt-3 flex flex-wrap gap-2">{conversations.data.map(item => <Button key={item.id} type="button"
-          variant={conversationId === item.id ? 'default' : 'outline'} size="sm" onClick={() => { setConversationId(item.id); ask.reset() }}>
+          variant={conversationId === item.id ? 'default' : 'outline'} size="sm" disabled={ask.isPending} onClick={() => changeConversation(item.id)}>
           {new Date(item.created_at).toLocaleDateString()}</Button>)}
           {!conversations.data.length && <p className="text-body text-muted-foreground">No conversations yet.</p>}</div>}
       {conversationId && (history.isPending ? <LoadingState /> : history.isError ? <ErrorState message={history.error.message} retry={() => void history.refetch()} /> :

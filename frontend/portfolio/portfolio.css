@@ -1,0 +1,89 @@
+@import '../src/index.css';
+@source "./*.tsx";
+
+.shell {
+  width: min(1220px, 94%);
+  margin: 0 auto;
+}
+.portfolio-nav {
+  display: flex;
+  gap: 1.4rem;
+  align-self: stretch;
+}
+.portfolio-nav a {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+  color: #c4d1e6;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.portfolio-nav a:hover,
+.portfolio-nav a[aria-current] {
+  color: white;
+  border-color: #65e2c7;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  gap: 0.45rem;
+}
+.column i {
+  width: min(74%, 32px);
+  background: #306ce4;
+  border-radius: 5px 5px 0 0;
+}
+.column:hover i,
+.column:focus-visible i {
+  background: #0b8278;
+}
+.plot {
+  background: repeating-linear-gradient(to top, transparent 0 24%, #e8edf5 24% 24.5%);
+}
+.heat {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 44px repeat(12, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.heat a {
+  padding: 6px 0;
+  border-radius: 4px;
+}
+.heat a:hover {
+  box-shadow: 0 0 0 2px #163454;
+}
+@media (max-width: 850px) {
+  .portfolio-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 13px;
+  }
+  .portfolio-nav a {
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  .shell {
+    width: 92%;
+  }
+  .portfolio-nav {
+    font-size: 12px;
+    gap: 0;
+  }
+  .heat {
+    grid-template-columns: 30px repeat(12, minmax(0, 1fr));
+    font-size: 10px;
+    gap: 2px;
+  }
+}

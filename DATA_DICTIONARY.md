@@ -1316,3 +1316,11 @@ Revision 0014 adds `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_ri
 ## Revision 0015
 
 No column or grain changes. The reporting role can query the five cross-department analytical views. It loses SELECT on the application tables, including user, session, evidence and audit data. Per-user release still requires the scoped API or separate BI security.
+
+## employee_identity_events
+
+One immutable source-system access change per employee and effective UTC instant. The composite dataset and employee reference prevents cross-dataset linkage. `identity_ref` is an opaque source identifier, never a credential. `is_active` applies from `effective_at` to the next event. Earlier dates have unknown coverage. `source_record_id` identifies the imported row. `id`, `created_at` and `updated_at` follow the standard record convention. No reporting-role grant.
+
+## report_snapshots
+
+One private job per actor and hashed idempotency key. UUID primary key, actor and dataset foreign keys, origin request UUID, creation and update times. JSON payload holds approved request parameters and origin scope. State is queued, ready or failed. Ready rows carry bounded binary content and a SHA-256 checksum. Treat as sensitive audit evidence with the same backup and retention controls as findings.

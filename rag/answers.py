@@ -1,11 +1,14 @@
 import hashlib
+import re
 from typing import Any
 
 from rag.providers import Provider, ProviderError
 from rag.retrieval import Evidence
 from rag.security import flags
 
-PROMPT_VERSION = "1.0.0"
+PROMPT_VERSION = "1.1.0"
+SOURCE_LABEL = re.compile(r"\[\s*[Ss]\s*\d+")
+NUMBER = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?%?")
 TASKS = frozenset(
     {
         "policy_qa",
@@ -68,7 +71,7 @@ def _answer(
             + " Offline retrieval supplies excerpts for review, not a generated conclusion.\n\n"
             + "\n\n".join(f"[{c['id']}] {c['excerpt']}" for c in citations),
             "uncertainty": [
-                "Offline lexical retrieval cannot infer compliance gaps, draft findings, "
+                "Offline hybrid retrieval cannot infer compliance gaps, draft findings, "
                 "compare policy meaning or generate recommendations. Read the source excerpts."
             ],
         }
@@ -90,12 +93,11 @@ def _answer(
             not isinstance(generated["uncertainty"], str)
             or len(generated["uncertainty"]) > 2000
             or flags(generated["uncertainty"])
+            or SOURCE_LABEL.search(generated["uncertainty"])
         ):
             raise ProviderError("Invalid uncertainty")
         if not generated["supported"]:
-            return result | {
-                "uncertainty": [generated["uncertainty"], "Model abstained; human review required."]
-            }
+            return result | {"uncertainty": ["Model abstained. Human review required."]}
         claims = generated["claims"]
         if not isinstance(claims, list) or not 1 <= len(claims) <= 8:
             raise ProviderError("Evidence required for each claim")
@@ -106,7 +108,13 @@ def _answer(
             if not isinstance(claim, dict) or set(claim) != {"text", "sources"}:
                 raise ProviderError("Invalid claim")
             text = claim["text"]
-            if not isinstance(text, str) or not 1 <= len(text) <= 1200 or flags(text):
+            if (
+                not isinstance(text, str)
+                or not text.strip()
+                or len(text) > 1200
+                or flags(text)
+                or SOURCE_LABEL.search(text)
+            ):
                 raise ProviderError("Invalid claim content")
             refs = claim["sources"]
             if not isinstance(refs, list) or not 1 <= len(refs) <= 6:
@@ -117,15 +125,25 @@ def _answer(
                     not isinstance(ref, dict)
                     or set(ref) != {"id", "quote"}
                     or not isinstance(ref["id"], str)
+                    or ref["id"] in labels
                     or ref["id"] not in available
                     or not isinstance(ref["quote"], str)
-                    or not 10 <= len(ref["quote"]) <= 1000
+                    or len(ref["quote"].strip()) < 10
+                    or len(ref["quote"]) > 1000
                     or ref["quote"] not in available[ref["id"]]["excerpt"]
                 ):
                     raise ProviderError("Unverifiable citation")
                 used.add(ref["id"])
                 labels.append(ref["id"])
-            sentences.append(text + " [" + ", ".join(labels) + "]")
+            quoted = " ".join(ref["quote"] for ref in refs)
+            if set(NUMBER.findall(text)) - set(NUMBER.findall(quoted)):
+                raise ProviderError("Claim includes an uncited number")
+            # A real citation can accompany an invented interpretation. Only return
+            # the validated source passages, never free-form provider assertions.
+            for ref in refs:
+                sentence = f"[{ref['id']}] {ref['quote']}"
+                if sentence not in sentences:
+                    sentences.append(sentence)
         selected = [c for c in citations if c["id"] in used]
         if task == "comparison" and len({c["document_id"] for c in selected}) < 2:
             raise ProviderError("Both compared sources required")
@@ -134,8 +152,7 @@ def _answer(
             "answer": "\n\n".join(sentences),
             "citations": selected,
             "uncertainty": [
-                generated["uncertainty"],
-                "Quotes/IDs validated; semantic entailment is not proven. Human review required.",
+                "Model-selected quotations only. Review full context before use.",
             ],
         }
     except (ProviderError, ValueError, TypeError, KeyError):

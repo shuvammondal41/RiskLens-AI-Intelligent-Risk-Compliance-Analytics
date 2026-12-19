@@ -106,6 +106,11 @@ class Snapshot:
         self.po_lines = group(tables.get("purchase_order_items", []), "purchase_order_id")
         self.allocations = group(tables.get("payment_allocations", []), "payment_id")
         self.status = group(tables.get("vendor_status_events", []), "vendor_id")
+        self.identity_events = group(tables.get("employee_identity_events", []), "employee_id")
+        for changes in self.identity_events.values():
+            changes.sort(key=lambda e: stamp(e["effective_at"]), reverse=True)
+            if len({stamp(e["effective_at"]) for e in changes}) != len(changes):
+                raise ValueError("Conflicting identity events")
         self.banks = group(tables.get("vendor_bank_account_history", []), "account_token")
         self.received: dict[Any, Decimal] = defaultdict(lambda: ZERO)
         for line in tables.get("goods_receipt_items", []):
@@ -165,6 +170,16 @@ class Snapshot:
             output.append(row)
         return sorted(output, key=lambda r: str(r["id"]))
 
+    def access_at(self, employee_id: str, when: datetime) -> dict[str, Any] | None:
+        return next(
+            (
+                e
+                for e in self.identity_events.get(employee_id, [])
+                if stamp(e["effective_at"]) <= when
+            ),
+            None,
+        )
+
     def approved(self, kind: str, key: str, before: datetime | None = None) -> list[dict[str, Any]]:
         values = [
             a
@@ -198,11 +213,14 @@ def parameters(code: str, overrides: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Business hours must increase")
     if "weekend_days" in values and (
         not isinstance(values["weekend_days"], list)
+        or not values["weekend_days"]
         or any(type(d) is not int or d not in range(7) for d in values["weekend_days"])
     ):
         raise ValueError("Invalid weekend days")
     if "required_fields" in values and (
         not isinstance(values["required_fields"], list)
+        or not values["required_fields"]
+        or any(not isinstance(x, str) for x in values["required_fields"])
         or not set(values["required_fields"])
         <= {"invoice_number", "submitted_by_id", "vendor_id", "currency"}
     ):
@@ -216,7 +234,6 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
     p = parameters(code, overrides or {})
     result = Result(code, parameters=p)
     s = snapshot
-    invoices = s.eligible("invoices")
     table = (
         "invoices"
         if code in {"RC-001", "RC-003", "RC-004", "RC-005", "RC-006", "RC-016"}
@@ -228,24 +245,20 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
         table = "expense_claims"
     elif code in {"RC-012", "RC-013"}:
         table = "vendors"
-    rows = (
-        s.eligible(table)
-        if table != "vendors"
-        else sorted(
-            [
-                v
-                for v in s.tables.get("vendors", [])
-                if v["id"] in {i["vendor_id"] for i in invoices}
-            ],
+    if table == "vendors":
+        vendor_ids = {i["vendor_id"] for i in s.eligible("invoices")}
+        rows = sorted(
+            (v for v in s.tables.get("vendors", []) if v["id"] in vendor_ids),
             key=lambda r: str(r["id"]),
         )
-    )
-    if code == "RC-020":
+    elif code == "RC-020":
         rows = [
             r | {"_control_table": name}
             for name in ("payments", "invoices", "purchase_orders", "expense_claims")
             for r in s.eligible(name)
         ]
+    else:
+        rows = s.eligible(table)
     result.records_processed = len(rows)
 
     def emit(row: dict[str, Any], details: dict[str, Any], unknown: bool = False) -> None:
@@ -366,6 +379,18 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                     emit(r, {"reason": "Missing invoice lines"}, True)
                     continue
                 failures = []
+                billed = sum(
+                    (decimal(line["quantity"]) * decimal(line["unit_price"]) for line in lines),
+                    ZERO,
+                )
+                if abs(decimal(r["net_amount"]) - billed) > decimal(p["amount_tolerance"]):
+                    failures.append(
+                        {
+                            "reason": "Header does not reconcile to billed lines",
+                            "header_net": str(r["net_amount"]),
+                            "billed_net": str(billed),
+                        }
+                    )
                 for line in lines:
                     ordered = s.get("purchase_order_items", line.get("purchase_order_item_id"))
                     if not ordered:
@@ -413,6 +438,10 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
             failed, unknown = [], []
             for target, decisions, actor_field, amount_field in checks:
                 if not decisions:
+                    if code == "RC-007" and actor_field == "submitted_by_id":
+                        # RC-019 owns missing invoice authorization at settlement.
+                        # Still test every signed approval and the payment release itself.
+                        continue
                     if code == "RC-007":
                         failed.append(
                             {
@@ -427,14 +456,20 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                     actor = s.get("employees", a.get("actor_id"))
                     if not actor:
                         unknown.append(str(a["id"]))
-                    elif code == "RC-007" and not actor["is_active"]:
-                        failed.append(
-                            {
-                                "approval_id": str(a["id"]),
-                                "actor_id": str(actor["id"]),
-                                "reason": "Inactive snapshot approver",
-                            }
-                        )
+                    elif code == "RC-007":
+                        event = s.access_at(actor["id"], stamp(a["decided_at"]))
+                        if s.identity_events and event is None:
+                            unknown.append(str(a["id"]))
+                        elif not (event or actor)["is_active"]:
+                            failed.append(
+                                {
+                                    "approval_id": str(a["id"]),
+                                    "actor_id": str(actor["id"]),
+                                    "reason": "Inactive at approval"
+                                    if event
+                                    else "Inactive snapshot approver",
+                                }
+                            )
                     elif code == "RC-008":
                         initiator = s.get("employees", target.get(actor_field))
                         if not initiator:
@@ -588,6 +623,35 @@ def run(snapshot: Snapshot, code: str, overrides: dict[str, Any] | None = None) 
                 "expense_claims": "employee_id",
             }[table]
             employee = s.get("employees", r.get(actor_field))
+            if s.identity_events:
+                when = {
+                    "payments": "executed_at",
+                    "invoices": "invoice_date",
+                    "purchase_orders": "ordered_at",
+                    "expense_claims": "submitted_at",
+                }[table]
+                raw_time = r.get(when)
+                if not employee or raw_time is None:
+                    emit(r, {"reason": "Missing actor or event time"}, True)
+                    continue
+                instant = (
+                    datetime.combine(day(raw_time), datetime.min.time(), tzinfo=UTC)
+                    if table == "invoices"
+                    else stamp(raw_time)
+                )
+                event = s.access_at(employee["id"], instant)
+                if not event or instant > s.scope.as_of:
+                    emit(r, {"reason": "No historical identity coverage"}, True)
+                elif not event["is_active"]:
+                    emit(
+                        r,
+                        {
+                            "identity_event_id": str(event["id"]),
+                            "actor_id": str(employee["id"]),
+                            "reason": "Inactive source identity at transaction",
+                        },
+                    )
+                continue
             user = s.get("users", employee.get("user_id")) if employee else None
             if not user:
                 emit(r, {"reason": "No linked application user snapshot"}, True)
@@ -620,8 +684,10 @@ def exposure(snapshot: Snapshot, results: list[Result]) -> dict[str, Any]:
     """Obligation basis: count invoice gross once, never also its PO/payment/allocation."""
     obligations: dict[tuple[str, str, str], Decimal] = {}
     unknown = 0
-    po_invoices = group(snapshot.tables.get("invoices", []), "purchase_order_id")
-    vendor_invoices = group(snapshot.eligible("invoices"), "vendor_id")
+    eligible = snapshot.eligible("invoices")
+    eligible_ids = {i["id"] for i in eligible}
+    po_invoices = group(eligible, "purchase_order_id")
+    vendor_invoices = group(eligible, "vendor_id")
     for result in results:
         for item in result.exceptions:
             table, rid = item["target_table"], item["target_id"]
@@ -637,6 +703,7 @@ def exposure(snapshot: Snapshot, results: list[Result]) -> dict[str, Any]:
                 invoices = po_invoices[rid]
             elif table == "vendors":
                 invoices = vendor_invoices[rid]
+            invoices = [i for i in invoices if i["id"] in eligible_ids]
             if invoices:
                 for invoice in invoices:
                     obligations[("invoice", str(invoice["id"]), invoice["currency"])] = max(

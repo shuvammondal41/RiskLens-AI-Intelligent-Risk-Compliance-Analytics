@@ -12,7 +12,7 @@ class Control:
     severity: str = "high"
     conclusion: str = "policy_violation"
     parameters: dict[str, Any] = field(default_factory=dict)
-    version: int = 3
+    version: int = 5
     classification: str = "Automated application / financial monitoring"
     operation: str = "detective"
     implementation: str = "Python Decimal rules over indexed PostgreSQL snapshot rows"
@@ -69,7 +69,7 @@ _ROWS: list[tuple[str, str, str, str, str, dict[str, Any]]] = [
     ),
     (
         "Three-way matching failure",
-        "Match cumulative billed quantity and price to PO and net receipts",
+        "Match net, line prices and cumulative quantities to orders and receipts",
         "Overbilling or short delivery",
         "Resolve line differences and returns",
         "policy_violation",
@@ -77,7 +77,7 @@ _ROWS: list[tuple[str, str, str, str, str, dict[str, Any]]] = [
     ),
     (
         "Unauthorized payment approval",
-        "Use active independent approvers",
+        "Verify release and active signatories. RC-019 checks invoice approval timing.",
         "Unauthorized disbursement",
         "Reperform authorization and investigate access",
         "policy_violation",

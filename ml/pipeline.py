@@ -16,7 +16,7 @@ from app.modules.risk.controls.engine import Scope, Snapshot
 from ml import VERSION
 from ml.data import load, mature_splits, split, targets_and_groups
 from ml.features import FEATURES, build_features, stamp
-from ml.metrics import metrics, tune
+from ml.metrics import metrics, operating_points, tune
 
 
 class Preprocessor:
@@ -95,6 +95,31 @@ def write(path: Any, value: Any) -> Any:
     path.write_text(json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
 
 
+def fit_weighted(estimator: Any, train_x: Any, train_y: Any, val_x: Any, val_y: Any) -> Any:
+    """Select weight and cut jointly before scoring any holdout observations."""
+    from sklearn.base import clone
+
+    ratio = float((train_y == 0).sum() / train_y.sum())
+    choices = []
+    curves = []
+    for weight in sorted({1.0, ratio**0.5, ratio}):
+        fitted = clone(estimator).set_params(scale_pos_weight=weight).fit(train_x, train_y)
+        points = operating_points(val_y, score(fitted, "xgboost", val_x))
+        curves.append({"weight": weight, "points": points})
+        for point in points:
+            floor = point["precision_floor"]
+            if floor in (0.7, None):
+                priority = (
+                    floor is not None,
+                    point["recall"] if floor else point["f1"],
+                    point["precision"],
+                    -weight,
+                )
+                choices.append((priority, fitted, point["threshold"]))
+    _, model, threshold = max(choices, key=lambda option: option[0])
+    return model, threshold, curves
+
+
 def train(
     root: Any,
     output: Any,
@@ -127,7 +152,9 @@ def train(
     )
     latest: dict[str, date] = {}
     payment_times = {
-        str(r["id"]): stamp(r["executed_at"]).date() for r in tables.get("payments", [])
+        str(r["id"]): stamp(r["executed_at"]).date()
+        for r in tables.get("payments", [])
+        if r.get("status", "executed") == "executed" and r.get("executed_at")
     }
     for row in tables.get("payment_allocations", []):
         iid = str(row["invoice_id"])
@@ -135,7 +162,7 @@ def train(
         if when:
             latest[iid] = max(when, latest.get(iid, when))
     for row in tables.get("approval_records", []):
-        if row.get("invoice_id"):
+        if row.get("invoice_id") and row.get("decided_at"):
             iid, when = str(row["invoice_id"]), stamp(row["decided_at"]).date()
             latest[iid] = max(when, latest.get(iid, when))
     masks = mature_splits(
@@ -163,6 +190,7 @@ def train(
         "validation_end": str(validation_end),
         "currency": "USD",
         "features": list(FEATURES),
+        "xgboost_policy": "max_validation_recall_at_precision_0.70_else_best_f1",
         "threshold_policy": "maximum_validation_f1_highest_threshold_tie",
         "lof_train_cap": 10000,
         "label_maturity_days": maturity_days,
@@ -236,7 +264,6 @@ def train(
                         n_jobs=1,
                         tree_method="hist",
                         eval_metric="logloss",
-                        scale_pos_weight=float((y[train_mask] == 0).sum() / y[train_mask].sum()),
                     )
                 models[name] = model
                 for package in ("scikit-learn", "xgboost", "joblib"):
@@ -258,12 +285,14 @@ def train(
                 train_x[indices]
             )  # No label filtering; training contamination remains visible.
         elif name == "xgboost":
-            model.fit(train_x, y[train_mask])
+            model, selected, curves = fit_weighted(
+                model, train_x, y[train_mask], val_x, y[val_mask]
+            )
         elif model is not None:
             model.fit(train_x)
         fit_seconds = perf_counter() - fit_started
         val_scores = score(model, name, val_x)
-        threshold = tune(y[val_mask], val_scores)
+        threshold = selected if name == "xgboost" else tune(y[val_mask], val_scores)
         inference_started = perf_counter()
         test_scores = score(model, name, preprocessing.transform(x[test_mask])).copy()
         batch_seconds = perf_counter() - inference_started
@@ -294,6 +323,8 @@ def train(
             if model is not None
             else {"score": "train_robust_scaled_log_amount"},
         }
+        if name == "xgboost":
+            entry["validation_tradeoffs"] = curves
         try:
             entry["explanation_sample"] = explain(model, name, test_x[:1])
             if name in {"xgboost", "isolation_forest"}:

@@ -1,5 +1,6 @@
 """Point-in-effective-time invoice-arrival features; labels are never accepted."""
 
+from bisect import bisect_left, bisect_right
 from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -27,8 +28,13 @@ FEATURES = (
     "missing_payment_history",
     "missing_approval_history",
     "missing_vendor_history",
+    "prior_vendor_amount",
+    "net_line_variance",
+    "prior_receipt_missing",
+    "other_orders_near_placement",
+    "payment_terms_days",
 )
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def stamp(value: Any) -> Any:
@@ -67,11 +73,32 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
     by_id = {str(r["id"]): r for r in invoices}
     vendors = {str(r["id"]): r for r in tables.get("vendors", [])}
     orders = {str(r["id"]): r for r in tables.get("purchase_orders", [])}
+    # These are invoice header/line observations and dated procurement evidence.
+    line_totals: defaultdict[str, Decimal] = defaultdict(Decimal)
+    for line in tables.get("invoice_items", []):
+        line_totals[str(line["invoice_id"])] += amount(line["line_amount"])
+    first_receipt: dict[str, datetime] = {}
+    for receipt in tables.get("goods_receipts", []):
+        if receipt["kind"] == "receipt":
+            key = str(receipt["purchase_order_id"])
+            event = stamp(receipt["received_at"])
+            first_receipt[key] = min(first_receipt.get(key, event), event)
+    placements: defaultdict[tuple[str, str], list[datetime]] = defaultdict(list)
+    for order in orders.values():
+        if order["currency"] == currency and order.get("requester_id") and order.get("vendor_id"):
+            placements[str(order["vendor_id"]), str(order["requester_id"])].append(
+                stamp(order["ordered_at"])
+            )
+    for dates in placements.values():
+        dates.sort()
+    seen_amounts: set[tuple[str, Decimal]] = set()
     allocations = defaultdict(list)
     for row in tables.get("payment_allocations", []):
         allocations[str(row["payment_id"])].append(str(row["invoice_id"]))
     events = []
     for row in tables.get("payments", []):
+        if row.get("status", "executed") != "executed" or not row.get("executed_at"):
+            continue
         when = stamp(row["executed_at"])
         if row["currency"] != currency:
             continue
@@ -80,7 +107,7 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
                 events.append((when, "payment", iid))
     for row in tables.get("approval_records", []):
         iid = str(row.get("invoice_id", ""))
-        if iid in by_id and row.get("decision") == "approved":
+        if iid in by_id and row.get("decision") == "approved" and row.get("decided_at"):
             when = stamp(row["decided_at"])
             if arrival(by_id[iid]) <= when:
                 events.append((when, "approval", iid))
@@ -133,6 +160,15 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
             onboard = stamp(master["onboarded_at"]) if master else None
             pay, approve = mean(payment_history, vendor), mean(approval_history, vendor)
             phase = 2 * np.pi * when.month / 12
+            total = line_totals.get(str(row["id"]))
+            net = amount(row["net_amount"]) if row.get("net_amount") is not None else None
+            neighbors = np.nan
+            if po and po.get("requester_id") and str(po.get("vendor_id")) == vendor:
+                placed = stamp(po["ordered_at"])
+                dates = placements[vendor, str(po["requester_id"])]
+                # +/-24h around order, truncated strictly before invoice arrival.
+                end = min(bisect_left(dates, when), bisect_right(dates, placed + timedelta(days=1)))
+                neighbors = float(end - bisect_left(dates, placed - timedelta(days=1)) - 1)
             values = [
                 log1p(float(magnitude)),
                 float((magnitude - vendor_mean) / max(abs(vendor_mean), Decimal(1)))
@@ -157,6 +193,13 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
                 int(pay is None),
                 int(approve is None),
                 int(vendor_mean is None),
+                int((vendor, raw) in seen_amounts),
+                float(abs(net - total) / max(abs(net), Decimal(1)))
+                if net is not None and total is not None
+                else np.nan,
+                int(first_receipt.get(str(po["id"]), when) >= when) if po else np.nan,
+                neighbors,
+                (stamp(row["due_date"]) - when).days if row.get("due_date") else np.nan,
             ]
             output.append(values)
         for row in daily:
@@ -164,6 +207,7 @@ def build_features(tables: Any, currency: Any = "USD") -> Any:
             magnitude = abs(amount(row["gross_amount"]))
             update(vendor_history, vendor, magnitude)
             update(department_history, department, magnitude)
+            seen_amounts.add((vendor, amount(row["gross_amount"])))
             recent[vendor].append(when)
             last[vendor] = when
     return invoices, np.asarray(output, dtype=np.float64)

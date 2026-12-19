@@ -30,10 +30,14 @@ export function label(value: string) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-export interface Dataset { id: string; name: string; version: number }
+export interface Dataset { id: string; name: string; version: number; reporting_start?: string; reporting_end?: string }
 export function decodeDatasets(value: unknown): Dataset[] {
   if (!Array.isArray(value) || !value.every(item => isObject(item) && typeof item.id === 'string' &&
-      item.id && typeof item.name === 'string' && item.name && count(item.version) && item.version > 0)) {
+      item.id && typeof item.name === 'string' && item.name && count(item.version) && item.version > 0 &&
+      ((item.reporting_start === undefined && item.reporting_end === undefined) ||
+       (typeof item.reporting_start === 'string' && typeof item.reporting_end === 'string' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.reporting_start) && /^\d{4}-\d{2}-\d{2}$/.test(item.reporting_end) &&
+        item.reporting_start <= item.reporting_end && Number.isFinite(Date.parse(item.reporting_start)) && Number.isFinite(Date.parse(item.reporting_end)))))) {
     throw new Error('Invalid dataset list. Please try again.')
   }
   return value
