@@ -1,0 +1,48 @@
+name: Runtime image audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/backend-release-blockers]
+    paths:
+      - '**/Dockerfile'
+      - '.github/workflows/runtime-audit.yml'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: postgres, context: infra/postgres }
+          - { image: backend, context: . }
+          - { image: frontend, context: . }
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and scan without exclusions
+        env:
+          NAME: ${{ matrix.image }}
+          CONTEXT: ${{ matrix.context }}
+        run: |
+          file="$NAME/Dockerfile"
+          if [ "$NAME" = postgres ]; then file=infra/postgres/Dockerfile; fi
+          docker build --pull --no-cache -f "$file" -t "risklens-$NAME:check" "$CONTEXT"
+          docker image inspect --format '{{.Id}} {{.Architecture}}' "risklens-$NAME:check"
+          docker save -o "$RUNNER_TEMP/runtime.tar" "risklens-$NAME:check"
+          docker run --rm -v "$RUNNER_TEMP/runtime.tar:/runtime.tar:ro" \
+            aquasec/trivy:0.69.3 image --input /runtime.tar --scanners vuln \
+            --no-progress --format json > "$NAME.json"
+          jq -e '.Results | length > 0' "$NAME.json"
+          jq -r '.Results[].Vulnerabilities[]? | [.Severity,.PkgName,.VulnerabilityID,.InstalledVersion,.FixedVersion] | @tsv' "$NAME.json" | sort
+          jq -e '[.Results[].Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL")] | length == 0' "$NAME.json"
+      - uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: runtime-${{ matrix.image }}
+          path: ${{ matrix.image }}.json
+          if-no-files-found: error
+          retention-days: 14
