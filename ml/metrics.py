@@ -77,12 +77,14 @@ def operating_points(y: Any, scores: Any) -> list[dict[str, Any]]:
     precision = hits / (ends + 1)
     points = []
     for floor in (0.5, 0.7, 0.85, None):
-        eligible = np.flatnonzero(precision >= floor) if floor is not None else []
-        if floor is not None and not len(eligible):
-            continue
-        threshold = (
-            fallback if floor is None else float(ranked[ends[eligible[np.argmax(hits[eligible])]]])
-        )
+        if floor is None:
+            threshold = fallback
+        else:
+            eligible = np.flatnonzero(precision >= floor)
+            if not len(eligible):
+                continue
+            best = eligible[np.argmax(hits[eligible])]
+            threshold = float(ranked[ends[best]])
         result = metrics(y, scores, threshold)
         points.append(
             {

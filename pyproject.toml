@@ -1,7 +1,7 @@
 [project]
 name = "risklens-ai"
 version = "0.1.0"
-description = "RiskLens AI development foundation"
+description = "Procure-to-pay controls, invoice risk analysis and audit workflows"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi==0.141.1",
@@ -67,5 +67,5 @@ init_typed = true
 # These installed scientific libraries do not ship PEP 561 typing metadata.
 # Only their import boundaries are untyped; application strict checking remains enabled.
 [[tool.mypy.overrides]]
-module = ["shap", "joblib", "sklearn.ensemble", "sklearn.neighbors"]
+module = ["shap", "joblib", "sklearn.base", "sklearn.ensemble", "sklearn.neighbors"]
 ignore_missing_imports = true

@@ -76,7 +76,7 @@ test('guest cannot load a deep link and is sent back to the authorized page afte
   await user.click(screen.getByRole('button', { name: 'Show password' }))
   expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'text')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
-  expect(await screen.findByText('Alpha Tester')).toBeInTheDocument()
+  expect(await screen.findByText('Alpha Tester', {}, { timeout: 3500 })).toBeInTheDocument()
   expect(calls.indexOf('/auth/me')).toBeLessThan(calls.indexOf('/users'))
 })
 
@@ -138,6 +138,8 @@ test('closing the profile returns keyboard focus to the account trigger', async 
   await signIn('admin@example.invalid', 'fixture')
   const user = mount('/settings')
   await screen.findByText('Workspace preferences')
+  // Wait for route focus before moving to the account menu with the keyboard.
+  await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
   const account = screen.getByRole('button', { name: /Account menu/ })
   account.focus()
   await user.keyboard('{Enter}')

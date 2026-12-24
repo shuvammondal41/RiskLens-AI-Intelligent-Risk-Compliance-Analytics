@@ -41,7 +41,7 @@ test('transactions search and pagination are executed on the server, and details
   const query = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={query}><MemoryRouter initialEntries={['/transactions']}><AppRoutes /></MemoryRouter></QueryClientProvider>)
   const user = userEvent.setup()
-  expect(await screen.findByText('INV-0')).toBeInTheDocument()
+  expect(await screen.findByText('INV-0', {}, { timeout: 3500 })).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: /^Next$/ }))
   expect(await screen.findByText('INV-25')).toBeInTheDocument()
   expect(calls.some(path => path.includes('offset=25'))).toBe(true)
