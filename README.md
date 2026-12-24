@@ -4,11 +4,11 @@
 
 RiskLens AI helps an auditor investigate why an invoice was paid, what evidence supports it and who reviewed the exception. It links purchase orders, receipts, approvals and payments, then tracks findings through independent review.
 
-[Try the demo](#run-the-read-only-demo) · [Audit case study](docs/audit/CONSULTING_CASE_STUDY.md) · [Sample audit PDF](reports/generated/sample_executive_audit.pdf) · [Benchmarks](PROJECT_METRICS.md) · [Documentation](docs/README.md)
+**[Open live demo](https://risklens-ai-portfolio.vercel.app/)** · [Run locally](#run-the-read-only-demo) · [Audit case study](docs/audit/CONSULTING_CASE_STUDY.md) · [Sample audit PDF](reports/generated/sample_executive_audit.pdf) · [Benchmarks](PROJECT_METRICS.md) · [Documentation](docs/README.md)
 
-[![RiskLens AI dashboard with invoice totals, monthly trends and missing orders by department](docs/screenshots/portfolio.png)](docs/portfolio/PORTFOLIO_DEMO.md)
+[![RiskLens AI dashboard with invoice totals, monthly trends and missing orders by department](docs/screenshots/portfolio.png)](https://risklens-ai-portfolio.vercel.app/)
 
-*The dashboard covers 100,000 synthetic invoices across 10 departments. The transaction explorer contains 221 selected examples.* [Mobile view](docs/screenshots/portfolio-mobile.png)
+*The read-only demo opens without a login and covers 100,000 synthetic invoices across 10 departments. The transaction explorer contains 221 selected examples.* [Mobile view](docs/screenshots/portfolio-mobile.png)
 
 ## Run the read-only demo
 
@@ -119,4 +119,4 @@ npm run test:portfolio
 
 For Python, database and live browser checks, see the [development guide](docs/development.md) and [reproduction instructions](docs/release/README.md). The [documentation index](docs/README.md) maps each workflow to its implementation and evidence.
 
-RiskLens AI is an independent portfolio project. All records are fictional. No client engagement, compliance certification or production deployment is claimed.
+RiskLens AI is an independent portfolio project. All records are fictional. Only the static demo is public. The full application remains on hold for production. No client engagement or compliance certification is claimed.
