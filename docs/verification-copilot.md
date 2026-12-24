@@ -1,6 +1,6 @@
 # Compliance Copilot verification — 2026-12-14
 
-Implemented source and actual offline/frontend checks; **live provider/PDF/backend/SQL acceptance remains open**. See [copilot architecture/API/security guide](../COMPLIANCE_COPILOT.md), [security model](../SECURITY.md) and [metrics](../PROJECT_METRICS.md).
+Implemented source and actual offline/frontend checks; **live provider/PDF/backend/SQL acceptance remains open**. See [copilot architecture/API/security guide](evaluation/COMPLIANCE_COPILOT.md), [security model](../SECURITY.md) and [metrics](../PROJECT_METRICS.md).
 
 ## Actual execution
 

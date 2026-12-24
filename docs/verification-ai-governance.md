@@ -1,6 +1,6 @@
 # AI governance verification — 2026-12-14
 
-Implemented source: Govern/Map/Measure/Manage module, registry/card/approval/issue/monitoring APIs, three additive tables in 0012, scoped inference gate, pure lifecycle/PSI calculations, shifted-feature CLI, original card template and documentation. No backend database, enrollment, approval, model retraining, MLflow server or provider call was executed. See [AI_GOVERNANCE.md](../AI_GOVERNANCE.md) for methodology and limits.
+Implemented source: Govern/Map/Measure/Manage module, registry/card/approval/issue/monitoring APIs, three additive tables in 0012, scoped inference gate, pure lifecycle/PSI calculations, shifted-feature CLI, original card template and documentation. No backend database, enrollment, approval, model retraining, MLflow server or provider call was executed. See [AI_GOVERNANCE.md](evaluation/AI_GOVERNANCE.md) for methodology and limits.
 
 ## Executed checks
 

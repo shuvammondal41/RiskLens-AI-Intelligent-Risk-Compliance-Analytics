@@ -66,3 +66,9 @@ backups/
 *.sql.xz
 *.env.local
 *.env.production
+
+# Local editor state and numbered copies created by Finder
+/.vscode/
+/.idea/
+/package-lock [0-9]*.json
+/docs/qa-benchmark [0-9]*.json

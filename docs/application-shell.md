@@ -1,6 +1,6 @@
 # RiskLens AI application shell
 
-The workspace gives analysts a consistent way to inspect procure-to-pay risk, move between evidence sources and read reports. Start at [the local application](http://localhost:5173/) after [starting the services](development.md). Use an account created by an administrator or the [explicit development seed](../README.md#authentication-development-commands). A new account can have no reportable data. Seeding identities does not populate risks or invoices.
+The workspace gives analysts a consistent way to inspect procure-to-pay risk, move between evidence sources and read reports. Start at [the local application](http://localhost:5173/) after [starting the services](development.md). Use an account created by an administrator or the [explicit development seed](../README.md#start-a-local-demonstration). A new account can have no reportable data. Seeding identities does not populate risks or invoices.
 
 **Preview images use synthetic browser fixtures.** They demonstrate interface behavior only. The application has no fixture switch, client-side role picker or fallback dashboard values.
 
@@ -38,13 +38,13 @@ The route registry in [navigation.ts](../frontend/src/lib/navigation.ts) drives 
 | Administration | Audit Logs | `/audit-logs` | Event time, role, action, type, outcome and request reference | Admin |
 | Administration | Settings | `/settings` | Local display preferences | All |
 
-This phase provides read-only views for the business catalogs. Creation, editing, uploads, workflow decisions and account administration remain in their owning APIs. Anomaly alerts require human investigation. Copilot recommendations require independent review. See the [Copilot contract](../COMPLIANCE_COPILOT.md) for retrieval and provider limitations.
+This phase provides read-only views for the business catalogs. Creation, editing, uploads, workflow decisions and account administration remain in their owning APIs. Anomaly alerts require human investigation. Copilot recommendations require independent review. See the [Copilot contract](evaluation/COMPLIANCE_COPILOT.md) for retrieval and provider limitations.
 
 ## Data contract and interpretation
 
 Risk totals come from the [ERM queries](../backend/app/modules/risk/erm/reports.py). The dashboard shows nonclosed risks, risks above appetite, unscored or stale risks and current assessments. The four figures overlap. Assessed plus unscored or stale equals open, and above appetite is a subset of assessed. The interface checks those relationships and requires 25 distinct heatmap coordinates with reconcilable totals. Empty, invalid and unavailable responses have distinct states. Legacy risks without history are disclosed separately. The register preview displays current profiles, while historical points are reconstructed from events.
 
-Heatmap colors illustrate inherent likelihood multiplied by maximum impact in bands 1–4, 5–9, 10–14 and 15–25. The labels and counts support interpretation without color. The underlying assessment policy determines residual ratings and appetite. These dashboard measures are separate from planned K01–K15. See [RISK_METHODOLOGY.md](../RISK_METHODOLOGY.md).
+Heatmap colors illustrate inherent likelihood multiplied by maximum impact in bands 1–4, 5–9, 10–14 and 15–25. The labels and counts support interpretation without color. The underlying assessment policy determines residual ratings and appetite. These dashboard measures are separate from planned K01–K15. See [RISK_METHODOLOGY.md](audit/RISK_METHODOLOGY.md).
 
 The [reporting router](../backend/app/modules/reporting/api.py) adds six protected GET projections under `/api/v1`. List requests support `limit` of 1–100 and `offset` of 0–1,000,000.
 
@@ -63,6 +63,6 @@ The download is a fresh query for the selected period. It provides a monthly sum
 
 The shell uses React Router with lazy feature modules, TanStack Query for server state, TanStack Table for records, Recharts for trend visualization, Lucide icons and locally hosted Inter. The [theme stylesheet](../frontend/src/index.css) exposes Tailwind semantic tokens in light and dark themes. Use `page`, `panel` and `gutter` spacing with the `caption`, `body`, `section`, `page` and `kpi` text sizes. Pair severity colors with readable status text.
 
-Reusable [UI components](../frontend/src/components/ui/) cover shadcn-style buttons with variants, native fields and selects, Radix dialogs and drawers, tables, status badges, KPI and chart panels, loading skeletons, error and empty states and toast notifications. Shell-specific components live in [components/shell](../frontend/src/components/shell/). Add a new permission to the backend allowlist and its tests before exposing a destination. Add the route, projection and decoding tests, then verify both permitted and denied users.
+Reusable [UI components](../frontend/src/components/ui) cover shadcn-style buttons with variants, native fields and selects, Radix dialogs and drawers, tables, status badges, KPI and chart panels, loading skeletons, error and empty states and toast notifications. Shell-specific components live in [components/shell](../frontend/src/components/shell). Add a new permission to the backend allowlist and its tests before exposing a destination. Add the route, projection and decoding tests, then verify both permitted and denied users.
 
 See [verification and open gates](verification-shell.md), [authentication](authentication-api.md) and the [permission matrix](../SECURITY.md#permission-matrix).

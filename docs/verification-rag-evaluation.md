@@ -1,6 +1,6 @@
 # Copilot evaluation verification — 2026-12-14
 
-Scope: pure-Python sealed benchmark and scoring/export framework. No application database, migration, credentials, external model call or production retriever change. See [RAG_EVALUATION.md](../RAG_EVALUATION.md) for methodology and measured values.
+Scope: pure-Python sealed benchmark and scoring/export framework. No application database, migration, credentials, external model call or production retriever change. See [RAG_EVALUATION.md](evaluation/RAG_EVALUATION.md) for methodology and measured values.
 
 ## Executed commands
 

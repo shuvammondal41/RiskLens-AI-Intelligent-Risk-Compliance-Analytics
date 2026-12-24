@@ -1,6 +1,6 @@
 # Automated control execution
 
-RiskLens implements RC-001 through RC-020 in the [risk-control matrix](../RISK_CONTROL_MATRIX.md). Registry version 5 uses illustrative policy. Drain earlier queued jobs before upgrading. The implementation digest changes with the version and older completed runs remain historical. Detection is deterministic Python over normalized operational snapshot rows, with Decimal arithmetic and indexed relationship lookups. PostgreSQL owns source integrity, durable work, exceptions and reviews. No new external service or AI dependency is introduced.
+RiskLens implements RC-001 through RC-020 in the [risk-control matrix](audit/RISK_CONTROL_MATRIX.md). Registry version 5 uses illustrative policy. Drain earlier queued jobs before upgrading. The implementation digest changes with the version and older completed runs remain historical. Detection is deterministic Python over normalized operational snapshot rows, with Decimal arithmetic and indexed relationship lookups. PostgreSQL owns source integrity, durable work, exceptions and reviews. No new external service or AI dependency is introduced.
 
 ## Scope and lifecycle
 

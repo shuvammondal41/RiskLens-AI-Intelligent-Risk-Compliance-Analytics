@@ -1,6 +1,6 @@
 # RiskLens AI release assessment
 
-**20 December 2026 IST · Hold production.** Phase 6 remains open. Limit use to isolated demonstrations with synthetic data. [Final audit](FINAL_AUDIT_REPORT.md) · [Measured results](PROJECT_METRICS.md) · [Repeat the checks](docs/release/README.md)
+**20 December 2026 IST · Hold production.** Phase 6 remains open. Limit use to isolated demonstrations with synthetic data. [Final audit](docs/release/FINAL_AUDIT_REPORT.md) · [Measured results](PROJECT_METRICS.md) · [Repeat the checks](docs/release/README.md)
 
 ## Decision by priority
 
@@ -15,9 +15,9 @@
 
 ## Deployment evidence and boundaries
 
-- Signed repositories supplied no newer Debian package during the verification. Alpine offered BusyBox r32. The identified fixes were r33 and r35. No scan filters excluded unfixed packages. See [security review](SECURITY_REVIEW.md).
+- Signed repositories supplied no newer Debian package during the verification. Alpine offered BusyBox r32. The identified fixes were r33 and r35. No scan filters excluded unfixed packages. See [security review](docs/release/SECURITY_REVIEW.md).
 - Local Compose production configuration passed validation, build, migration to 0017, non-root startup, health, readiness and an unauthenticated 401 probe on loopback. The private stack and disposable volume were removed. The separate live suite verified a logical restore on the same host. No cloud deployment or publication was performed.
-- Before upgrade, back up the database and evidence, drain prior control runs and confirm ML artifact compatibility. Rehearse restore and credential rotation in the target environment. A populated 0016 or 0017 table blocks destructive downgrade. Check [deployment](DEPLOYMENT.md) and [operations](OPERATIONS.md).
+- Before upgrade, back up the database and evidence, drain prior control runs and confirm ML artifact compatibility. Rehearse restore and credential rotation in the target environment. A populated 0016 or 0017 table blocks destructive downgrade. Check [deployment](docs/operations/DEPLOYMENT.md) and [operations](docs/operations/OPERATIONS.md).
 - Browser and test evidence covers the tested configurations. It cannot establish complete workflow coverage, independent assurance or production service levels. The 1.20 s KRI call was a single additional on-demand query. The concurrent timing assessment covers the transaction and executive routes.
 
 No measured efficiency improvement, business savings, certification, external provider success, customer adoption or native Power BI file is claimed.

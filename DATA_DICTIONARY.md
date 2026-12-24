@@ -1,8 +1,10 @@
 # Data dictionary
 
+See the [current schema](docs/engineering/DATABASE_SCHEMA.md#revision-0017) for the latest inventory. The entries below preserve the field definitions at each migration.
+
 Dashboard migration 0013 adds five indexes documented in DATABASE_SCHEMA.md. Column definitions and relationships are unchanged.
 
-Source schema definition for revisions 0002–0011. Runtime application/round trips are not yet verified. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
+Source schema definition for revisions 0002–0011. See the [test report](TEST_REPORT.md) for subsequent verification. All tables have UUID `id` (PK, database gen_random_uuid and Python uuid4), `created_at` (UTC timestamptz, now) and `updated_at` (UTC timestamptz, now; baseline DB triggers refresh on UPDATE where installed, newer tables use Python onupdate). 0007 and 0010 use the Python onupdate timestamp for mutable jobs and no update trigger for append-only reviews. These common columns are omitted from repeated rows below. The append-only governance tables added in 0006 do not install an UPDATE trigger; runtime UPDATE/DELETE is revoked and historical timestamps remain fixed.
 
 Money is NUMERIC(20,4); quantity/unit price NUMERIC(20,6). No currency field is floating point. FK and JSON values are synthetic or approved nonsecret data. All FK deletes RESTRICT. ORM relationships are view-only navigation; write FK IDs explicitly.
 
@@ -1311,7 +1313,7 @@ Checks: kind, severity, status, details, closure, title. See frozen migration fo
 
 ## Analytical view fields
 
-Revision 0014 adds `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_risk_assessment`, `bi_audit_findings`, and `bi_remediation_tracking`. They project typed identifiers, dates, statuses, NUMERIC amounts and recorded scores from source tables. `gross_amount` is invoice face value at one-header grain; `financial_exposure` is a separately recorded finding estimate; `exposure_amount` is a separate risk-assessment estimate. These measures are not additive across facts. `has_control_exception` is an existence flag, and `is_overdue` is computed at query time from current date. Control-run counts come from the stored run summary, not recalculated individual passes. See [POWER_BI_GUIDE.md](POWER_BI_GUIDE.md) for exact grain and relationships.
+Revision 0014 adds `bi_transaction_analysis`, `bi_control_effectiveness`, `bi_risk_assessment`, `bi_audit_findings`, and `bi_remediation_tracking`. They project typed identifiers, dates, statuses, NUMERIC amounts and recorded scores from source tables. `gross_amount` is invoice face value at one-header grain; `financial_exposure` is a separately recorded finding estimate; `exposure_amount` is a separate risk-assessment estimate. These measures are not additive across facts. `has_control_exception` is an existence flag, and `is_overdue` is computed at query time from current date. Control-run counts come from the stored run summary, not recalculated individual passes. See [POWER_BI_GUIDE.md](docs/audit/POWER_BI_GUIDE.md) for exact grain and relationships.
 
 ## Revision 0015
 

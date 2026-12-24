@@ -24,7 +24,7 @@ The endpoint also returns monthly transaction and exposure rows, current risk se
 
 ## Indexes and performance
 
-Migration 0013 adds five composite indexes for invoice date and department, control completion, finding creation, remediation due date and evaluation time. Existing indexes support assessment lookup by dataset, risk and assessment timestamp. Applying the migration to populated tables requires a reviewed maintenance window because ordinary index creation may briefly lock writes. See [measured PostgreSQL timings](PERFORMANCE_REPORT.md). Query plans can vary by deployment.
+Migration 0013 adds five composite indexes for invoice date and department, control completion, finding creation, remediation due date and evaluation time. Existing indexes support assessment lookup by dataset, risk and assessment timestamp. Applying the migration to populated tables requires a reviewed maintenance window because ordinary index creation may briefly lock writes. See [measured PostgreSQL timings](docs/release/PERFORMANCE_REPORT.md). Query plans can vary by deployment.
 
 The endpoint caps selected control runs at 1,000, findings at 500 and overdue actions at 100. It returns an explicit error when those limits are exceeded. Viewers receive only their risk summary. Financial, quality, control and finding queries are excluded for that role.
 

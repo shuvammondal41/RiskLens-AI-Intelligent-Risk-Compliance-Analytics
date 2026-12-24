@@ -2,7 +2,7 @@
 
 The phase 0 draft has been superseded by the implemented schema source:
 
-- [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md): normalization, integrity, transactions, migrations and ER overview.
+- [DATABASE_SCHEMA.md](engineering/DATABASE_SCHEMA.md): normalization, integrity, transactions, migrations and ER overview.
 - [DATA_DICTIONARY.md](../DATA_DICTIONARY.md): every table's fields, checks, FKs and indexes.
 - [Full Mermaid ER source](database-er.mmd): all 116 foreign-key relationships.
 - [Actual verification](verification-database.md): source checks passed; live DB tests blocked.

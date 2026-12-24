@@ -1,6 +1,6 @@
 # Security implementation verification — 2026-12-13
 
-Authentication/session/RBAC source is implemented; live API/database acceptance remains blocked. Earlier phase verification files record historical states and are not claims about this change. See [SECURITY.md](../SECURITY.md), [API contract](authentication-api.md), [schema](../DATABASE_SCHEMA.md) and [metrics](../PROJECT_METRICS.md).
+Authentication/session/RBAC source is implemented; live API/database acceptance remains blocked. Earlier phase verification files record historical states and are not claims about this change. See [SECURITY.md](../SECURITY.md), [API contract](authentication-api.md), [schema](engineering/DATABASE_SCHEMA.md) and [metrics](../PROJECT_METRICS.md).
 
 ## Executed checks
 

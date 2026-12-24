@@ -1,6 +1,6 @@
 # Enterprise risk verification — 2026-12-13
 
-**Source implementation and pure-domain verification; no PostgreSQL/authenticated HTTP acceptance.** Original illustrative risk scoring is not an official PwC methodology or a certified ISO/COSO implementation. See [methodology](../RISK_METHODOLOGY.md), [API workflow](enterprise-risk.md), and [metrics ledger](../PROJECT_METRICS.md).
+**Source implementation and pure-domain verification; no PostgreSQL/authenticated HTTP acceptance.** Original illustrative risk scoring is not an official PwC methodology or a certified ISO/COSO implementation. See [methodology](audit/RISK_METHODOLOGY.md), [API workflow](enterprise-risk.md), and [metrics ledger](../PROJECT_METRICS.md).
 
 ## Executed checks
 

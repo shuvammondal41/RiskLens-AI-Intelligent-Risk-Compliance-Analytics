@@ -1,6 +1,6 @@
 # Development commands
 
-Run from the risklens-ai/ repository root. Use [Deployment](../DEPLOYMENT.md) for production setup and [Operations](../OPERATIONS.md) for maintenance.
+Run from the risklens-ai/ repository root. Use [Deployment](operations/DEPLOYMENT.md) for production setup and [Operations](operations/OPERATIONS.md) for maintenance.
 
 ## Prerequisites and private configuration
 
@@ -70,7 +70,7 @@ docker compose run --rm migrate alembic current
 docker compose run --rm migrate alembic upgrade head
 ```
 
-0001 establishes vector/the version ledger, 0002 defines 40 application tables, 0003 seeds four role codes, and 0004 adds an owner-scoped confirmed synthetic reset guard. init.sh provisions separate bootstrap, owner, runtime and read-only DB roles. Runtime lacks schema CREATE/ledger writes; 0002 narrows history/version update privileges and adds ready-source guards. See [schema documentation](../DATABASE_SCHEMA.md) and [test evidence](../TEST_REPORT.md).
+0001 establishes vector/the version ledger, 0002 defines 40 application tables, 0003 seeds four role codes, and 0004 adds an owner-scoped confirmed synthetic reset guard. init.sh provisions separate bootstrap, owner, runtime and read-only DB roles. Runtime lacks schema CREATE/ledger writes; 0002 narrows history/version update privileges and adds ready-source guards. See [schema documentation](engineering/DATABASE_SCHEMA.md) and [test evidence](../TEST_REPORT.md).
 
 Use the opt-in task for clean-database upgrade/rollback/re-upgrade checks. It creates and drops a generated-name disposable DB rather than downgrading the application database:
 
@@ -140,22 +140,22 @@ Ctrl-C stops host development servers; `docker compose down` stops the database/
 
 ## CI and known limits
 
-`.github/workflows/ci.yml` defines static and unit checks, frontend install, lint, tests and build, Chromium shell journeys, dependency audits and Compose migration, build and startup checks. GitHub Actions execution and Docker builds remain open verification steps. See [project plan](../PROJECT_PLAN.md) and [shell verification](verification-shell.md).
+`.github/workflows/ci.yml` defines static and unit checks, frontend install, lint, tests and build, Chromium shell journeys, dependency audits and Compose migration, build and startup checks. Check [GitHub Actions](https://github.com/shuvammondal41/RiskLens-AI-Intelligent-Risk-Compliance-Analytics/actions/workflows/ci.yml) for results by commit. See [project plan](engineering/PROJECT_PLAN.md) and [shell verification](verification-shell.md).
 
 Implementation references: [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/), [Vite runtime requirements](https://vite.dev/guide/), and [shadcn Tailwind v4 setup](https://ui.shadcn.com/docs/tailwind-v4). Backend package availability was checked against public package metadata; availability is not proof of a resolved compatible dependency graph.
 
-Generator installation/commands, date/rate configuration, protected labels and confirmed scoped reset are documented in [DATA_GENERATION.md](../DATA_GENERATION.md). Install `.[dev,data]` for its full dependencies. Local qualified test evidence is in [generation verification](verification-generation.md); PostgreSQL loading remains unverified.
+Generator installation/commands, date/rate configuration, protected labels and confirmed scoped reset are documented in [DATA_GENERATION.md](engineering/DATA_GENERATION.md). Install `.[dev,data]` for its full dependencies. Local qualified test evidence is in [generation verification](verification-generation.md); PostgreSQL loading remains unverified.
 
 Control slice: migrate through current head 0007 (0005 introduced controls) and follow [control commands](controls.md) for the existing-package worker, focused tests, queue API and offline evaluation. No Redis or separate worker image is required. Business endpoints remain locked pending trusted authentication; API/SQL execution was not verified locally.
 
-Data quality staging uses migration 0006. Run `docker compose run --rm migrate` after reviewing migrations; rollback is disposable-test-only because uploads/reports/reviews are evidence. Commands, raw-file HTTP examples and the Python-only sample workflow are in [DATA_QUALITY.md](../DATA_QUALITY.md). Business uploads currently deny access until authentication is integrated. Focused checks: `.venv/bin/python -m pytest tests/governance -q`; explicit scale run: `RUN_QUALITY_SCALE=1 QUALITY_REPORT=reports/generated/my-quality-scale.json .venv/bin/python -m pytest tests/governance/test_scale.py -q` (exclusive output, new path).
+Data quality staging uses migration 0006. Run `docker compose run --rm migrate` after reviewing migrations; rollback is disposable-test-only because uploads/reports/reviews are evidence. Commands, raw-file HTTP examples and the Python-only sample workflow are in [DATA_QUALITY.md](engineering/DATA_QUALITY.md). Business uploads currently deny access until authentication is integrated. Focused checks: `.venv/bin/python -m pytest tests/governance -q`; explicit scale run: `RUN_QUALITY_SCALE=1 QUALITY_REPORT=reports/generated/my-quality-scale.json .venv/bin/python -m pytest tests/governance/test_scale.py -q` (exclusive output, new path).
 
-ML source migration head is now 0007; run `docker compose run --rm migrate` after dependencies/Compose are available. See [ML training, registry and worker commands](ml-development.md), [actual evaluation](../ML_MODEL_EVALUATION.md) and [model card](../MODEL_CARD.md). Prior phase commands/evidence remain historical. No ML service is added to Compose automatically.
+ML source migration head is now 0007; run `docker compose run --rm migrate` after dependencies/Compose are available. See [ML training, registry and worker commands](ml-development.md), [actual evaluation](evaluation/ML_MODEL_EVALUATION.md) and [model card](evaluation/MODEL_CARD.md). Prior phase commands/evidence remain historical. No ML service is added to Compose automatically.
 
-Enterprise risk readiness/source head is now 0008. See [ERM development commands](enterprise-risk.md), [methodology](../RISK_METHODOLOGY.md), and [actual verification](verification-enterprise-risk.md). Relevant pure tests: `.venv/bin/python -m pytest tests/erm -q`. Backend/CORS now permits PUT for validated full-profile edits; no frontend business UI was added.
+Enterprise risk readiness/source head is now 0008. See [ERM development commands](enterprise-risk.md), [methodology](audit/RISK_METHODOLOGY.md), and [actual verification](verification-enterprise-risk.md). Relevant pure tests: `.venv/bin/python -m pytest tests/erm -q`. Backend/CORS now permits PUT for validated full-profile edits; no frontend business UI was added.
 
-Audit workflow readiness head is now 0009; standard migration command remains `docker compose run --rm migrate`. [Workflow/sample commands](../AUDIT_WORKFLOW.md) and [audit verification](verification-audit-workflow.md) describe bounded attachments and the separate unavailable PostgreSQL gate. No service was added to Compose.
+Audit workflow readiness head is now 0009; standard migration command remains `docker compose run --rm migrate`. [Workflow/sample commands](audit/AUDIT_WORKFLOW.md) and [audit verification](verification-audit-workflow.md) describe bounded attachments and the separate unavailable PostgreSQL gate. No service was added to Compose.
 
 ## AI model governance
 
-Migration head is now **0012**. [AI_GOVERNANCE.md](../AI_GOVERNANCE.md) supplies lifecycle/registry/card/drift/issue contracts, [model card template](../reports/templates/model-card.md) and reproducible demo commands. Run `python -m ml.governance_demo --seed 42 --rows 2000 --output-dir reports/generated/my-new-drift-run` for private synthetic feature CSV/report artifacts; choose a fresh directory. `pytest tests/model_governance -q` covers pure rules. In a complete backend environment run `alembic upgrade head`, the real model-governance/database integration gates and strict mypy. Legacy approved versions now need explicit enrollment/review before inference; direct operator approve/retire commands are disabled. No migration/HTTP workflow was executed locally in this phase.
+Migration head is now **0012**. [AI_GOVERNANCE.md](evaluation/AI_GOVERNANCE.md) supplies lifecycle/registry/card/drift/issue contracts, [model card template](../reports/templates/model-card.md) and reproducible demo commands. Run `python -m ml.governance_demo --seed 42 --rows 2000 --output-dir reports/generated/my-new-drift-run` for private synthetic feature CSV/report artifacts; choose a fresh directory. `pytest tests/model_governance -q` covers pure rules. In a complete backend environment run `alembic upgrade head`, the real model-governance/database integration gates and strict mypy. Legacy approved versions now need explicit enrollment/review before inference; direct operator approve/retire commands are disabled. No migration/HTTP workflow was executed locally in this phase.

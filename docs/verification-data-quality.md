@@ -35,7 +35,7 @@ The benchmark source is tests/governance/test_scale.py. It constructs 10,000 ori
 | PostgreSQL inserted/rejected/review counts | Not measured |
 | SQL/HTTP loading/validation time, peak memory, concurrency | Not measured |
 
-Rule duration excludes reference hash computation and storage; end-to-end excludes report serialization/write. Single process; no concurrency or memory benchmark. Quality score methodology is in [DATA_QUALITY.md](../DATA_QUALITY.md). Rows without failures can still have unavailable checks; score is not accuracy. SQL receipt of these records is not inferred from files or in-memory counters.
+Rule duration excludes reference hash computation and storage; end-to-end excludes report serialization/write. Single process; no concurrency or memory benchmark. Quality score methodology is in [DATA_QUALITY.md](engineering/DATA_QUALITY.md). Rows without failures can still have unavailable checks; score is not accuracy. SQL receipt of these records is not inferred from files or in-memory counters.
 
 | Rule | Passed | Failed | Not evaluated |
 | --- | ---: | ---: | ---: |

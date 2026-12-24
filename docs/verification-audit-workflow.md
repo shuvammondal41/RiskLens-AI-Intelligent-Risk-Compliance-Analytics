@@ -1,6 +1,6 @@
 # Internal audit workflow verification — 2026-12-13
 
-**Shared domain/file/control integration executed; PostgreSQL and authenticated HTTP have not run.** See [workflow and Mermaid diagrams](../AUDIT_WORKFLOW.md), [API contract](audit-api.md), and [metrics](../PROJECT_METRICS.md). Simulated audit users are not authenticated real actors or real management/auditor decisions.
+**Shared domain/file/control integration executed; PostgreSQL and authenticated HTTP have not run.** See [workflow and Mermaid diagrams](audit/AUDIT_WORKFLOW.md), [API contract](audit-api.md), and [metrics](../PROJECT_METRICS.md). Simulated audit users are not authenticated real actors or real management/auditor decisions.
 
 ## Actual checks and sample
 

@@ -1,6 +1,6 @@
 # ML development and inference commands
 
-Read [model card](../MODEL_CARD.md) and [actual evaluation](../ML_MODEL_EVALUATION.md) first. Commands below are intended workflows; executed commands/status are listed in the evaluation report. Generated financial/model/report artifacts are ignored, never commit them.
+Read [model card](evaluation/MODEL_CARD.md) and [actual evaluation](evaluation/ML_MODEL_EVALUATION.md) first. Commands below are intended workflows; executed commands/status are listed in the evaluation report. Generated financial/model/report artifacts are ignored, never commit them.
 
 ```bash
 # Requires working package access. New scientific pin set is not resolved/locked here.
@@ -49,7 +49,7 @@ PYTHONPATH=backend .venv/bin/python -m app.modules.intelligence.anomalies.regist
 PYTHONPATH=backend .venv/bin/python -m app.modules.intelligence.anomalies.service
 ```
 
-Registration stores evaluation/split metadata in existing registry tables and status=registered; it never promotes automatically. Required explanations and exact ready training snapshot checksum are checked. Registration remains a trusted local operator workflow. Model enrollment, submit/approve, deprecate and retire now use the authenticated governance API with expected revisions, independent review and required evaluation/drift/card evidence. Unenrolled or overdue versions cannot infer. Choose a separately governed approved version explicitly for fallback. These SQL/HTTP workflows have not executed locally; see [AI governance](../AI_GOVERNANCE.md). Container inference requires a read-only operator artifact mount and the optional scientific dependencies; the existing base backend image only supports baseline inference dependencies. No container build was run.
+Registration stores evaluation/split metadata in existing registry tables and status=registered; it never promotes automatically. Required explanations and exact ready training snapshot checksum are checked. Registration remains a trusted local operator workflow. Model enrollment, submit/approve, deprecate and retire now use the authenticated governance API with expected revisions, independent review and required evaluation/drift/card evidence. Unenrolled or overdue versions cannot infer. Choose a separately governed approved version explicitly for fallback. These SQL/HTTP workflows have not executed locally; see [AI governance](evaluation/AI_GOVERNANCE.md). Container inference requires a read-only operator artifact mount and the optional scientific dependencies; the existing base backend image only supports baseline inference dependencies. No container build was run.
 
 ## Source API contract
 

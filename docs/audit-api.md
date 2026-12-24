@@ -1,6 +1,6 @@
 # Audit API contract
 
-All paths prefix /api/v1/audits. Twenty method/path definitions are implemented source, not verified business endpoints. Trusted identity integration remains absent, so real protected requests deny by default; X-Role/X-User-ID never authorize. [Workflow](../AUDIT_WORKFLOW.md) defines ownership, independent review, lifecycle and attachment limitations.
+All paths prefix /api/v1/audits. Twenty method/path definitions are implemented source, not verified business endpoints. Trusted identity integration remains absent, so real protected requests deny by default; X-Role/X-User-ID never authorize. [Workflow](audit/AUDIT_WORKFLOW.md) defines ownership, independent review, lifecycle and attachment limitations.
 
 Every mutation after engagement creation includes the current positive integer engagement `version`, including nested finding/task/response operations and the raw upload query. Stale versions return 409; unauthorized operations are denied, inaccessible nested objects hidden. JSON bodies reject unknown fields. Lists use stable ordering, limit default 50/max 100, offset max 1,000,000; tasks/assignments have enforced 100-row bounds.
 

@@ -32,7 +32,7 @@
 
 ## Earlier audit regressions
 
-[Final audit](FINAL_AUDIT_REPORT.md) covers the added permission regression, seven live cases and three component tests. The live cases include the author, owner and reviewer handoffs, a deliberately rejected self-approval, evidence uploads and downloads, risk mapping, a rejected unsupported assessment, administration, a CSV validation, policy access, mobile denials and all eight report datasets in both formats. Component tests use isolated responses for stale model approvals, prior anomaly decisions and evidence pagination.
+[Final audit](docs/release/FINAL_AUDIT_REPORT.md) covers the added permission regression, seven live cases and three component tests. The live cases include the author, owner and reviewer handoffs, a deliberately rejected self-approval, evidence uploads and downloads, risk mapping, a rejected unsupported assessment, administration, a CSV validation, policy access, mobile denials and all eight report datasets in both formats. Component tests use isolated responses for stale model approvals, prior anomaly decisions and evidence pagination.
 
 Earlier attempts failed at selectors for nested labels, the conflicting task permission, missing assessment prerequisites and a download burst. The eleventh response was HTTP 200 without a Chrome download event. Pacing individual clicks by 200 ms retained all sixteen file assertions. No authentication quota was disabled. Only the latest full run for each suite contributes to the total.
 

@@ -1,6 +1,6 @@
 # Enterprise risk API and development workflow
 
-The [methodology](../RISK_METHODOLOGY.md) defines scoring, review independence and limitations. No frontend screen or new service is introduced. Existing identity, database sessions, audit logs, control mappings and model alerts are reused. Protected routes currently return 401 without trusted authentication middleware; client identity/role headers are never trusted.
+The [methodology](audit/RISK_METHODOLOGY.md) defines scoring, review independence and limitations. No frontend screen or new service is introduced. Existing identity, database sessions, audit logs, control mappings and model alerts are reused. Protected routes currently return 401 without trusted authentication middleware; client identity/role headers are never trusted.
 
 ## API source contract
 

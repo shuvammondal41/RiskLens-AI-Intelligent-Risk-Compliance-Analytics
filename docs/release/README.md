@@ -4,12 +4,18 @@ Run from a fresh source tree. Use Python 3.12.13, uv 0.5.9, Node 22.12–26, npm
 
 ## Render retained results
 
+The retained audit belongs to [commit e5b7412](https://github.com/shuvammondal41/RiskLens-AI-Intelligent-Risk-Compliance-Analytics/commit/e5b7412f89d55340c1e64d2e67dc44b0805c2aef). The collector checks exact source bytes, including ML code and tests. Use a separate checkout to reproduce this report. Running it against newer code intentionally rejects the old fingerprint.
+
 ```sh
+git worktree add --detach ../risklens-audit-e5b7412 e5b7412f89d55340c1e64d2e67dc44b0805c2aef
+cd ../risklens-audit-e5b7412
 uv sync --locked --all-extras --python 3.12.13
 .venv/bin/python scripts/collect_metrics.py
+git diff --exit-code -- PROJECT_METRICS.md
+cd -
 ```
 
-The executable also works as `./scripts/collect_metrics.py` with this environment activated. It checks source digests, OpenAPI grants, model confusion counts, role and schema agreement, control coverage, raw timing samples and test outcomes. Rendering uses the aggregates already in this directory. It does not execute tests.
+The executable also works as `./scripts/collect_metrics.py` with this environment activated. It checks source digests, OpenAPI grants, model confusion counts, role and schema agreement, control coverage, raw timing samples and test outcomes. Rendering uses the aggregates already in this directory. At this revision the route inventory can list methods on the same path in a different order. Compare the method, path and permission set when reviewing inventory differences. It does not execute tests.
 
 ## Collect a new run
 
@@ -77,7 +83,7 @@ python -m rag.evaluate --output "$out/verified-legacy.json"
 python reports/generate_sample_audit.py
 ```
 
-The legacy RAG demonstration, governance simulation and illustrative PDF have independent inputs. None contribute to the scale counts. See [test report](../../TEST_REPORT.md), [performance report](../../PERFORMANCE_REPORT.md), [security review](../../SECURITY_REVIEW.md) and [historical measurements](../metrics-history.md).
+The legacy RAG demonstration, governance simulation and illustrative PDF have independent inputs. None contribute to the scale counts. See [test report](../../TEST_REPORT.md), [performance report](PERFORMANCE_REPORT.md), [security review](SECURITY_REVIEW.md) and [historical measurements](../metrics-history.md).
 
 ## Three-way match reference diagnostic
 
@@ -117,4 +123,4 @@ The [security register](verified-security.json) is separate from the source fing
 
 ## Image evidence
 
-The [current security summary](verified-security.json) retains scanner aggregates, Docker image digests, image configuration hashes and private report hashes. Use [deployment instructions](../../DEPLOYMENT.md) to build uniquely tagged images. For each image, export it with `docker save -o image.tar IMAGE:TAG` and scan with `trivy image --scanners vuln --input image.tar --format json --output scan.json`. This audit used Trivy 0.69.3 with a pre-downloaded database, `--offline-scan --skip-db-update --skip-java-db-update` and no network during image inspection. Count entries by Severity across Results[].Vulnerabilities[], including repeated advisory IDs on different packages. Future signed package indexes and advisory revisions can change results. Never publish archives, credentials or raw logs.
+The [current security summary](verified-security.json) retains scanner aggregates, Docker image digests, image configuration hashes and private report hashes. Use [deployment instructions](../operations/DEPLOYMENT.md) to build uniquely tagged images. For each image, export it with `docker save -o image.tar IMAGE:TAG` and scan with `trivy image --scanners vuln --input image.tar --format json --output scan.json`. This audit used Trivy 0.69.3 with a pre-downloaded database, `--offline-scan --skip-db-update --skip-java-db-update` and no network during image inspection. Count entries by Severity across Results[].Vulnerabilities[], including repeated advisory IDs on different packages. Future signed package indexes and advisory revisions can change results. Never publish archives, credentials or raw logs.

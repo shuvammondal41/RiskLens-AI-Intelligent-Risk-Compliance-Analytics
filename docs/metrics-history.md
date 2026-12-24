@@ -54,7 +54,7 @@ Evidence and reproduction: [data quality verification](verification-data-quality
 
 ## ML research slice — 2026-12-10
 
-The unchanged controlled-name 100k source artifact was read, not loaded into SQL or regenerated. Seventeen features have effective-time replay tests; real ERP point-in-time availability remains an assumption. Chronological splits, connected-group purging and simulated 30-day label maturation are documented in [ML_MODEL_EVALUATION.md](../ML_MODEL_EVALUATION.md) and [MODEL_CARD.md](../MODEL_CARD.md).
+The unchanged controlled-name 100k source artifact was read, not loaded into SQL or regenerated. Seventeen features have effective-time replay tests; real ERP point-in-time availability remains an assumption. Chronological splits, connected-group purging and simulated 30-day label maturation are documented in [ML_MODEL_EVALUATION.md](evaluation/ML_MODEL_EVALUATION.md) and [MODEL_CARD.md](evaluation/MODEL_CARD.md).
 
 Eligible sizes: train 53,530 (2,761 positives), validation 9,982 (334), test 10,221 (347). 809 group-overlap and 25,458 immature exclusions. Baseline held-out precision **0.122967480**, recall **0.348703170**, F1 **0.181818182**, AP **0.152136501**, ROC-AUC **0.631309543**, FPR **0.087401256**. Confusion matrix TN/FP/FN/TP = 9011/863/226/121. Provisional recipe-reference errors, not adjudicated fraud.
 
@@ -72,7 +72,7 @@ Source inventory through **0008: 49 tables / 145 FKs / 145 view-only relationshi
 
 Ruff check, 109-file format check, syntax and schema/dictionary/ER inventory passed. Installation again failed PyPI DNS (exit 2); backend PyTest exits 4 before tests due missing fastapi, mypy exits 1 unavailable, Docker/psql absent. Actual migrations/mapper/HTTP authorization/grants/rollback/worker integration remain open. No official PwC methodology, calibrated loss model or ISO/COSO compliance is claimed.
 
-Methodology and exact commands/limitations: [RISK_METHODOLOGY.md](../RISK_METHODOLOGY.md), [ERM verification](verification-enterprise-risk.md). Retained source/config/tests and machine-readable results: reports/generated/erm-source-verified/ and reports/generated/erm-checks.json. All older generator/control/data-quality/ML artifacts remain unchanged; no data regeneration or model training was performed here.
+Methodology and exact commands/limitations: [RISK_METHODOLOGY.md](audit/RISK_METHODOLOGY.md), [ERM verification](verification-enterprise-risk.md). Retained source/config/tests and machine-readable results: reports/generated/erm-source-verified/ and reports/generated/erm-checks.json. All older generator/control/data-quality/ML artifacts remain unchanged; no data regeneration or model training was performed here.
 
 ## Internal audit workflow slice — 2026-12-13
 
@@ -82,7 +82,7 @@ The original seeded three-invoice sample actually ran RC-001/RC-003: **2 duplica
 
 Current source inventory through **0009: 52 tables / 156 FKs / 156 view-only relationships / 168 indexes / 78 uniques / 140 checks**. Three new tables and 20 audit method/path source definitions; these are not deployed counts or verified business-endpoint targets. Ruff, 120-file format, syntax, source schema and whitespace checks passed. Installation failed DNS (exit 2), backend tests fail conftest before execution (exit 4), mypy missing (exit 1), Docker/psql absent. Actual migrations/grants/mapper/NUMERIC/HTTP/concurrency/restore remain Not measured.
 
-[Workflow](../AUDIT_WORKFLOW.md), [exact verification](verification-audit-workflow.md). Retained source/results: reports/generated/audit-source-verified/, audit-checks.json and audit-sample-release.json. All earlier generator/control/data-quality/ML/ERM reports remain unchanged. No data regeneration, real client evidence, credentials, model promotion, financial savings or audit-assurance claim.
+[Workflow](audit/AUDIT_WORKFLOW.md), [exact verification](verification-audit-workflow.md). Retained source/results: reports/generated/audit-source-verified/, audit-checks.json and audit-sample-release.json. All earlier generator/control/data-quality/ML/ERM reports remain unchanged. No data regeneration, real client evidence, credentials, model promotion, financial savings or audit-assurance claim.
 
 ## Authentication/security source verification — 2026-12-13
 
@@ -127,7 +127,7 @@ Evidence: docs/verification-copilot.md; ignored reports/generated/copilot-offlin
 
 ## Compliance Copilot split benchmark — 2026-12-14
 
-Evidence: `reports/generated/rag-benchmark-v1-final/{report.json,cases.csv,report.md,generation-inputs.jsonl,review-template.json,manifest.json}`. Run identity `25c6d9a63812b6963e041a1b839f7ee6152cd4cbc97a5a648bdde1caad319650`. Methodology, commands and limits: [RAG_EVALUATION.md](../RAG_EVALUATION.md). Prior 30-question document-hit results remain historical and are not comparable to span-level recall.
+Evidence: `reports/generated/rag-benchmark-v1-final/{report.json,cases.csv,report.md,generation-inputs.jsonl,review-template.json,manifest.json}`. Run identity `25c6d9a63812b6963e041a1b839f7ee6152cd4cbc97a5a648bdde1caad319650`. Methodology, commands and limits: [RAG_EVALUATION.md](evaluation/RAG_EVALUATION.md). Prior 30-question document-hit results remain historical and are not comparable to span-level recall.
 
 | Measurement | Verified result |
 | --- | --- |
@@ -160,7 +160,7 @@ Source corrections target the user-reported **43 errors / 15 files / 68 checked 
 
 ## AI model governance — 2026-12-14
 
-Evidence: [AI_GOVERNANCE.md](../AI_GOVERNANCE.md), [verification](verification-ai-governance.md), retained `reports/generated/ai-governance-drift-v1-final/report.json` and its checksummed CSVs. This is original synthetic feature data, not real client observations or new financial transaction counts.
+Evidence: [AI_GOVERNANCE.md](evaluation/AI_GOVERNANCE.md), [verification](verification-ai-governance.md), retained `reports/generated/ai-governance-drift-v1-final/report.json` and its checksummed CSVs. This is original synthetic feature data, not real client observations or new financial transaction counts.
 
 | Measurement | Verified result |
 | --- | --- |
@@ -201,9 +201,9 @@ Reporting verification (2026-12-16): 327 backend/security tests passed and 33 Po
 
 ## Independent local review, 2026-12-17
 
-Base f73485d plus the [working tree manifest and measured counts](qa-results.json). Codex performed the local engineering review. The [test report](../TEST_REPORT.md) records earlier failures, corrections, commands and environment. The final 974 Pytest cases (47 integration), 74 Vitest cases and 21 Playwright journeys (18 fixture, three live) passed. No failed or skipped cases. Two Python warnings. Build, lint and strict mypy passed. The [security review](../SECURITY_REVIEW.md) records dependency fixes, zero known advisories in scanned inventories and nine low Bandit findings.
+Base f73485d plus the [working tree manifest and measured counts](qa-results.json). Codex performed the local engineering review. The [test report](../TEST_REPORT.md) records earlier failures, corrections, commands and environment. The final 974 Pytest cases (47 integration), 74 Vitest cases and 21 Playwright journeys (18 fixture, three live) passed. No failed or skipped cases. Two Python warnings. Build, lint and strict mypy passed. The [security review](release/SECURITY_REVIEW.md) records dependency fixes, zero known advisories in scanned inventories and nine low Bandit findings.
 
-[Benchmark configuration](../PERFORMANCE_REPORT.md) and [raw timings](qa-benchmark.json) cover one client on Apple M4, 16 GiB, PostgreSQL 16.2 and pgvector 0.6.2. Dataset 0e4df0f6-c6b3-5fb9-872a-f07a6c18a4ff reconciled 5,000 posted headers to USD 162,263,809.6100 in dashboard and PDF.
+[Benchmark configuration](release/PERFORMANCE_REPORT.md) and [raw timings](qa-benchmark.json) cover one client on Apple M4, 16 GiB, PostgreSQL 16.2 and pgvector 0.6.2. Dataset 0e4df0f6-c6b3-5fb9-872a-f07a6c18a4ff reconciled 5,000 posted headers to USD 162,263,809.6100 in dashboard and PDF.
 
 | Workload | n | Median ms | p95 ms |
 | --- | ---: | ---: | ---: |
