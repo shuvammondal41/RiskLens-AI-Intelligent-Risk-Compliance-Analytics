@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM ghcr.io/astral-sh/uv:0.5.9 AS uv
-FROM cgr.dev/chainguard/wolfi-base:latest AS base
+FROM ghcr.io/astral-sh/uv:0.5.9@sha256:ba36ea627a75e2a879b7f36efe01db5a24038f8d577bd7214a6c99d5d4f4b20c AS uv
+FROM cgr.dev/chainguard/wolfi-base@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc AS base
 RUN apk upgrade --no-cache && apk add --no-cache python-3.12 libgomp libstdc++ tzdata ca-certificates \
     && addgroup -S -g 10001 risklens && adduser -S -u 10001 -G risklens risklens
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \

@@ -13,7 +13,7 @@ from app import models
 from app.core.config import Settings
 from app.modules.risk.controls.access import Actor
 from app.modules.risk.controls.engine import Scope
-from app.modules.risk.controls.service import enqueue, worker_once
+from app.modules.risk.controls.service import enqueue, load_snapshot, worker_once
 from tests.backend.integration.test_migrations import disposable_database, migrate  # noqa: F401
 
 pytestmark = [
@@ -138,7 +138,7 @@ def test_all_rules_survive_ingestion_and_publication(disposable_database, monkey
     """Compare generated facts with their persisted equivalents across the entire queue."""
     from uuid import UUID
 
-    from app.modules.risk.controls.engine import Snapshot, execute
+    from app.modules.risk.controls.engine import Snapshot, execute, exposure
     from app.modules.risk.controls.registry import REGISTRY
     from data_generation.config import Config
     from data_generation.database import load
@@ -161,6 +161,20 @@ def test_all_rules_survive_ingestion_and_publication(disposable_database, monkey
     engine = create_engine(settings.database_url())
     factory = sessionmaker(engine, expire_on_commit=False)
     try:
+        # The narrower projections must preserve evidence, excluded rows and
+        # deduplicated financial exposure, including across department boundaries.
+        with factory() as session:
+            dept = str(data.tables["departments"][0]["id"])
+            for window in (scope, Scope(scope.start, scope.end, scope.as_of, dept)):
+                full = load_snapshot(session, UUID(data.id), window)
+                for rule in codes:
+                    projected = load_snapshot(session, UUID(data.id), window, code=rule)
+                    expected = execute(full, [rule])[0]
+                    actual = execute(projected, [rule])[0]
+                    assert actual.records_processed == expected.records_processed, rule
+                    assert actual.exceptions == expected.exceptions, rule
+                    assert actual.not_evaluated == expected.not_evaluated, rule
+                    assert exposure(projected, [actual]) == exposure(full, [expected]), rule
         with factory.begin() as session:
             user = models.User(
                 email="qa@example.invalid", display_name="QA", password_hash="invalid"

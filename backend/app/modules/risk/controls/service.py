@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
-from sqlalchemy import insert, select, text
+from sqlalchemy import case, func, insert, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -172,32 +172,143 @@ def enqueue(
     return run_ids
 
 
-def load_snapshot(session: Session, dataset_id: UUID, scope: Scope) -> Snapshot:
+# Only the single-rule worker uses these projections. Keep historical rows for
+# duplicate, split, cumulative quantity and superseded approval decisions.
+_INVOICES = "id invoice_date status department_id currency gross_amount"
+_PAYMENTS = {
+    "payments": "id executed_at status",
+    "payment_allocations": "id payment_id invoice_id",
+}
+_ORDER = "id department_id currency"
+_LINES = {
+    "purchase_order_items": "id purchase_order_id unit_price quantity",
+    "invoice_items": "id invoice_id purchase_order_item_id quantity unit_price",
+}
+_SIGNED = {
+    "payments": "id executed_at status created_by_id amount currency",
+    "invoices": _INVOICES + " submitted_by_id",
+    "employees": "id user_id is_active",
+    "approval_records": (
+        "id invoice_id payment_id actor_id decision decided_at authority_amount currency"
+    ),
+}
+_BANKS = {"vendors": "id", "invoices": _INVOICES + " vendor_id", "vendor_bank_account_history": "*"}
+_ORDERS = "id department_id ordered_at status requester_id"
+_CLAIMS = "id employee_id expense_date amount currency"
+_RULE_INPUTS = {
+    "RC-001": {"invoices": _INVOICES + " vendor_id invoice_number"},
+    "RC-002": {"payments": "id executed_at status vendor_id currency amount payment_reference"},
+    "RC-003": {"invoices": _INVOICES + " purchase_order_id", "purchase_orders": _ORDER},
+    "RC-004": {
+        **_LINES,
+        "invoices": _INVOICES + " purchase_order_id net_amount",
+        "purchase_orders": _ORDER,
+    },
+    "RC-005": {
+        "invoices": _INVOICES + " purchase_order_id",
+        "purchase_orders": _ORDER,
+        "purchase_order_items": "id purchase_order_id",
+    },
+    "RC-006": {
+        **_LINES,
+        "invoices": _INVOICES + " purchase_order_id net_amount",
+        "purchase_orders": _ORDER,
+    },
+    "RC-007": {**_SIGNED, "employee_identity_events": "*"},
+    "RC-008": _SIGNED,
+    "RC-009": _SIGNED,
+    "RC-010": {
+        "purchase_orders": _ORDERS + " currency vendor_id total_amount",
+        "invoices": _INVOICES + " purchase_order_id",
+    },
+    "RC-011": {"payments": "id executed_at status vendor_id", "vendor_status_events": "*"},
+    "RC-012": _BANKS,
+    "RC-013": {**_BANKS, "employees": "id bank_account_token"},
+    "RC-014": _PAYMENTS,
+    "RC-015": _PAYMENTS,
+    "RC-016": {"invoices": _INVOICES + " invoice_number submitted_by_id vendor_id"},
+    "RC-017": {
+        "payments": "id executed_at status vendor_id bank_account_history_id account_token",
+        "vendor_bank_account_history": "*",
+    },
+    "RC-018": {"expense_claims": _CLAIMS + " department_id status"},
+    "RC-019": {
+        "payments": "id executed_at status",
+        "approval_records": "id invoice_id decision decided_at",
+    },
+    "RC-020": {
+        "employees": "id user_id",
+        "employee_identity_events": "*",
+        "invoices": _INVOICES + " submitted_by_id purchase_order_id",
+        "payments": "id executed_at status created_by_id",
+        "purchase_orders": _ORDERS,
+        "expense_claims": _CLAIMS + " department_id submitted_at",
+    },
+}
+
+
+def load_snapshot(
+    session: Session, dataset_id: UUID, scope: Scope, *, code: str | None = None
+) -> Snapshot:
+    if code is None:
+        fields = dict.fromkeys(SOURCE_TABLES, "*")
+    else:
+        fields = {"invoices": _INVOICES, **_RULE_INPUTS[code]}
+        if "payments" in fields:
+            fields = {**_PAYMENTS, **fields}
     tables: dict[str, list[dict[str, Any]]] = {}
     count = 0
-    for name in SOURCE_TABLES:
+    for name, projection in fields.items():
         table = models.Base.metadata.tables[name]
-        rows = (
-            session.execute(
-                select(table).where(table.c.dataset_id == dataset_id).limit(2_000_001 - count)
+        columns = list(table.c) if projection == "*" else [table.c[k] for k in projection.split()]
+        query = select(*columns).where(table.c.dataset_id == dataset_id)
+        if name == "approval_records" and code is not None:
+            targets = (
+                table.c.invoice_id.is_not(None)
+                if code == "RC-019"
+                else (table.c.invoice_id.is_not(None) | table.c.payment_id.is_not(None))
             )
-            .mappings()
-            .all()
-        )
-        count += len(rows)
-        if count > 2_000_000:
-            raise ValueError("Snapshot exceeds worker memory bound")
-        tables[name] = [
-            {k: str(v) if isinstance(v, UUID) else v for k, v in row.items()} for row in rows
-        ]
-    ids = [UUID(e["user_id"]) for e in tables["employees"] if e.get("user_id")]
+            query = query.where(targets, table.c.decided_at <= scope.as_of)
+        rows = session.execute(query.limit(2_000_001 - count).execution_options(yield_per=1000))
+        keys = tuple(rows.keys())
+        records = tables[name] = []
+        for row in rows:
+            count += 1
+            if count > 2_000_000:
+                raise ValueError("Snapshot exceeds worker memory bound")
+            records.append(
+                {k: str(v) if isinstance(v, UUID) else v for k, v in zip(keys, row, strict=True)}
+            )
+    ids = [UUID(e["user_id"]) for e in tables.get("employees", []) if e.get("user_id")]
     users = session.execute(
         select(models.User.id, models.User.is_active).where(models.User.id.in_(ids))
     ).mappings()
     tables["users"] = [
         {k: str(v) if isinstance(v, UUID) else v for k, v in row.items()} for row in users
     ]
-    return Snapshot(tables, scope)
+    snapshot = Snapshot(tables, scope)
+    if code in {"RC-005", "RC-006"}:
+        # Sum signed receipt quantities in PostgreSQL instead of retaining two ledgers.
+        lines = models.Base.metadata.tables["goods_receipt_items"]
+        receipts = models.Base.metadata.tables["goods_receipts"]
+        qty = lines.c.quantity
+        received = (
+            select(
+                lines.c.purchase_order_item_id,
+                func.sum(case((receipts.c.kind == "return", -qty), else_=qty)),
+            )
+            .select_from(lines.join(receipts, lines.c.goods_receipt_id == receipts.c.id))
+            .where(
+                lines.c.dataset_id == dataset_id,
+                receipts.c.dataset_id == dataset_id,
+                receipts.c.received_at <= scope.as_of,
+            )
+            .group_by(lines.c.purchase_order_item_id)
+            .execution_options(yield_per=1000)
+        )
+        for item_id, quantity in session.execute(received):
+            snapshot.received[str(item_id)] = quantity
+    return snapshot
 
 
 def worker_once(factory: sessionmaker[Session]) -> dict[str, str] | None:
@@ -234,10 +345,10 @@ def worker_once(factory: sessionmaker[Session]) -> dict[str, str] | None:
                 datetime.fromisoformat(sc["as_of"]),
                 sc["department_id"],
             )
-            snapshot = load_snapshot(session, job.dataset_id, scope)
             definition = session.get(models.ControlDefinition, job.control_definition_id)
             if definition is None:
                 raise RuntimeError("Control definition unavailable")
+            snapshot = load_snapshot(session, job.dataset_id, scope, code=definition.code)
             result = execute(snapshot, [definition.code], {definition.code: p["policy"]})[0]
             rows = []
             targets = {

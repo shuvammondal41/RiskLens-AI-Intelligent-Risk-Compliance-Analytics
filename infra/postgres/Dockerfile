@@ -5,8 +5,8 @@ FROM postgres:17.12-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bb
 RUN apk upgrade --no-cache && rm /usr/local/bin/gosu
 
 FROM base AS vector
-# pgvector v0.8.7. Use the server's own pg_config and portable CPU flags.
-ADD https://github.com/pgvector/pgvector.git#f37c13f68b57d2c3472b2214fbcff699d6d34876 /src
+# pgvector v1.0.0. Use the server's own pg_config and portable CPU flags.
+ADD https://github.com/pgvector/pgvector.git#5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc /src
 WORKDIR /src
 RUN apk add --no-cache build-base && \
     make OPTFLAGS="" with_llvm=no && \
