@@ -40,6 +40,16 @@ jobs:
           jq -e '.Metadata.OS.Family and any(.Results[]; .Class == "os-pkgs")' "$NAME.json"
           jq -r '.Results[].Vulnerabilities[]? | [.Severity,.PkgName,.VulnerabilityID,.InstalledVersion,.FixedVersion] | @tsv' "$NAME.json" | sort
           jq -e '[.Results[].Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL")] | length == 0' "$NAME.json"
+      - name: Check the database extension on a fresh isolated cluster
+        if: matrix.image == 'postgres'
+        run: |
+          docker run --rm --network none --entrypoint sh risklens-postgres:check -eu -c '
+            initdb -D /tmp/cluster --no-locale --auth-local=trust --auth-host=reject
+            pg_ctl -D /tmp/cluster -o "-k /tmp -h 127.0.0.1" -w start
+            psql -h /tmp -X -v ON_ERROR_STOP=1 -c "CREATE EXTENSION vector"
+            psql -h /tmp -X -At -v ON_ERROR_STOP=1 -c "SELECT ARRAY[1,2]::halfvec <-> ARRAY[1,2]::halfvec" | grep -x 0
+            pg_ctl -D /tmp/cluster -m fast -w stop
+          '
       - uses: actions/upload-artifact@v4.6.2
         if: always()
         with:
