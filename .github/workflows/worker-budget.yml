@@ -1,0 +1,43 @@
+name: Control worker budget
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/backend-release-blockers]
+    paths:
+      - '.github/workflows/worker-budget.yml'
+      - 'tests/worker_budget.py'
+      - 'backend/app/modules/risk/controls/**'
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - name: Create a private disposable database and import the synthetic ledger
+        run: |
+          python3 infra/create_env.py
+          docker compose build db backend
+          docker compose up -d --wait db
+          docker compose run --rm --no-deps migrate
+          docker compose run --rm --no-deps backend python -m data_generation generate \
+            --transactions 100000 --seed 20261216 --output /tmp/budget --insert-db
+          docker compose exec -T db psql -U risklens_bootstrap -d risklens -v ON_ERROR_STOP=1 -c ANALYZE
+      - name: Run the actual queue on one tenth CPU and 512 MB without swap
+        run: |
+          cat > "$RUNNER_TEMP/budget.yml" <<'CONFIG'
+          services:
+            backend:
+              cpus: 0.1
+              mem_limit: 512000000
+              memswap_limit: 512000000
+          CONFIG
+          docker compose -f docker-compose.yml -f "$RUNNER_TEMP/budget.yml" run --rm --no-deps \
+            -v "$PWD/tests:/workspace/tests:ro" -v "$PWD/docs/release:/workspace/docs/release:ro" \
+            -e ENVIRONMENT=test -e RISK_DISPOSABLE_BENCHMARK=1 backend python -u tests/worker_budget.py
+      - name: Remove the runner's synthetic database
+        if: always()
+        run: if test -f .env; then docker compose down --volumes; fi

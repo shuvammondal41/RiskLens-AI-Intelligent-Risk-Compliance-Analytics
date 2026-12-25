@@ -70,6 +70,22 @@ def main() -> None:
             if sys.argv[1:2] == ["live"]:
                 env["AUTH_SIGNING_KEY"] = secrets.token_hex(32)
                 run(sys.executable, "tests/live_qa.py")
+            elif sys.argv[1:] == ["worker-budget"]:
+                env["AUTH_SIGNING_KEY"] = secrets.token_hex(32)
+                run(
+                    sys.executable,
+                    "-m",
+                    "data_generation",
+                    "generate",
+                    "--seed",
+                    "20261216",
+                    "--transactions",
+                    "100000",
+                    "--output",
+                    directory + "/ledger",
+                    "--insert-db",
+                )
+                run(sys.executable, "tests/worker_budget.py")
             elif sys.argv[1:2] == ["benchmark"]:
                 env["AUTH_SIGNING_KEY"] = secrets.token_hex(32)
                 run(sys.executable, "tests/benchmark.py", *sys.argv[2:])
