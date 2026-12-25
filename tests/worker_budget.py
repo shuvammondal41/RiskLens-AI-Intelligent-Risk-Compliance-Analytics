@@ -29,6 +29,14 @@ def main() -> None:
     )
     if not __debug__ or cfg.environment != "test" or not isolated:
         raise RuntimeError("Use tests/local_qa.py worker-budget on a fresh QA database")
+    if cfg.db_host == "db":
+        # Prove the hosted benchmark is constrained even if Compose defaults change.
+        cgroup = Path("/sys/fs/cgroup")
+        quota, period = map(int, (cgroup / "cpu.max").read_text().split())
+        memory = int((cgroup / "memory.max").read_text())
+        swap = int((cgroup / "memory.swap.max").read_text())
+        print("Worker limits", quota, period, memory, swap, flush=True)
+        assert 10 * quota == period and memory == 512_000_000 and swap == 0
     reference = json.loads(Path("docs/release/scale.json").read_text())
     dataset = UUID(reference["dataset"])
     scope = Scope(date(2025, 1, 1), date(2025, 12, 31), datetime(2025, 12, 31, 23, 59, tzinfo=UTC))

@@ -184,14 +184,22 @@ _LINES = {
     "purchase_order_items": "id purchase_order_id unit_price quantity",
     "invoice_items": "id invoice_id purchase_order_item_id quantity unit_price",
 }
-_SIGNED = {
-    "payments": "id executed_at status created_by_id amount currency",
-    "invoices": _INVOICES + " submitted_by_id",
-    "employees": "id user_id is_active",
-    "approval_records": (
-        "id invoice_id payment_id actor_id decision decided_at authority_amount currency"
-    ),
-}
+_DECISIONS = "id invoice_id payment_id actor_id decision decided_at"
+# Pool only repeated dimensions within one job. Never retain identifiers across jobs.
+_DIMENSIONS = frozenset(
+    {
+        "department_id",
+        "vendor_id",
+        "employee_id",
+        "submitted_by_id",
+        "actor_id",
+        "requester_id",
+        "created_by_id",
+        "currency",
+        "decision",
+        "status",
+    }
+)
 _BANKS = {"vendors": "id", "invoices": _INVOICES + " vendor_id", "vendor_bank_account_history": "*"}
 _ORDERS = "id department_id ordered_at status requester_id"
 _CLAIMS = "id employee_id expense_date amount currency"
@@ -214,9 +222,23 @@ _RULE_INPUTS = {
         "invoices": _INVOICES + " purchase_order_id net_amount",
         "purchase_orders": _ORDER,
     },
-    "RC-007": {**_SIGNED, "employee_identity_events": "*"},
-    "RC-008": _SIGNED,
-    "RC-009": _SIGNED,
+    "RC-007": {
+        **_PAYMENTS,
+        "employees": "id is_active",
+        "approval_records": _DECISIONS,
+        "employee_identity_events": "*",
+    },
+    "RC-008": {
+        "payments": "id executed_at status created_by_id",
+        "invoices": _INVOICES + " submitted_by_id",
+        "employees": "id user_id",
+        "approval_records": _DECISIONS,
+    },
+    "RC-009": {
+        "payments": "id executed_at status amount currency",
+        "employees": "id",
+        "approval_records": _DECISIONS + " authority_amount currency",
+    },
     "RC-010": {
         "purchase_orders": _ORDERS + " currency vendor_id total_amount",
         "invoices": _INVOICES + " purchase_order_id",
@@ -258,6 +280,7 @@ def load_snapshot(
             fields = {**_PAYMENTS, **fields}
     tables: dict[str, list[dict[str, Any]]] = {}
     count = 0
+    dimensions: dict[str, str] = {}
     for name, projection in fields.items():
         table = models.Base.metadata.tables[name]
         columns = list(table.c) if projection == "*" else [table.c[k] for k in projection.split()]
@@ -276,9 +299,14 @@ def load_snapshot(
             count += 1
             if count > 2_000_000:
                 raise ValueError("Snapshot exceeds worker memory bound")
-            records.append(
-                {k: str(v) if isinstance(v, UUID) else v for k, v in zip(keys, row, strict=True)}
-            )
+            record: dict[str, Any] = {}
+            for key, value in zip(keys, row, strict=True):
+                if isinstance(value, UUID):
+                    value = str(value)
+                if key in _DIMENSIONS and isinstance(value, str) and len(dimensions) < 4096:
+                    value = dimensions.setdefault(value, value)
+                record[key] = value
+            records.append(record)
     ids = [UUID(e["user_id"]) for e in tables.get("employees", []) if e.get("user_id")]
     users = session.execute(
         select(models.User.id, models.User.is_active).where(models.User.id.in_(ids))

@@ -85,6 +85,7 @@ def main() -> None:
                     directory + "/ledger",
                     "--insert-db",
                 )
+                run("psql", "-X", "-d", "risklens", "-v", "ON_ERROR_STOP=1", "-c", "ANALYZE")
                 run(sys.executable, "tests/worker_budget.py")
             elif sys.argv[1:2] == ["benchmark"]:
                 env["AUTH_SIGNING_KEY"] = secrets.token_hex(32)
