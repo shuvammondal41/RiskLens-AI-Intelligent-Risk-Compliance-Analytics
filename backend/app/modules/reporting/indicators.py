@@ -31,16 +31,15 @@ CATALOGUE = {
 }
 
 # Each statement returns code, population, evaluated, numerator and denominator.
-# Share one scoped invoice population across all invoice-based indicators.
-INVOICE_FACTS = """
+# Keep the invoice queries separate to bound each statement at ledger scale.
+# Use literal SQL with bound filters and project only the columns each group needs.
+HEADER = """
 WITH inv AS (
- SELECT id, vendor_id, invoice_date, lower(trim(invoice_number)) ref, gross_amount,
-        net_amount, purchase_order_id, submitted_by_id, due_date
+ SELECT id, vendor_id, invoice_date, lower(trim(invoice_number)) ref, gross_amount, submitted_by_id
  FROM invoices WHERE dataset_id=:ds AND status='posted' AND currency=:ccy
  AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
  AND invoice_date BETWEEN :start AND :end
-)
-, signatures AS (
+), signatures AS (
  SELECT DISTINCT ON (invoice_id) invoice_id, decision, actor_id, authority_amount, currency
  FROM approval_records WHERE dataset_id=:ds AND invoice_id IS NOT NULL AND decided_at<:cut
  ORDER BY invoice_id,decided_at DESC,id DESC
@@ -60,7 +59,17 @@ WITH inv AS (
  FROM inv i JOIN vendors v ON i.vendor_id=v.id LEFT JOIN onboard a ON i.vendor_id=a.vendor_id
  LEFT JOIN signatures s ON i.id=s.invoice_id
 )
-, active AS (
+SELECT code,count(*),count(failed),count(*) FILTER(WHERE failed),count(failed)
+FROM assessed CROSS JOIN LATERAL (VALUES ('K01',dup),('K03',incomplete),
+ ('K08',self),('K09',breach)) t(code,failed) GROUP BY 1
+"""
+BANK = """
+WITH inv AS (
+ SELECT vendor_id
+ FROM invoices WHERE dataset_id=:ds AND status='posted' AND currency=:ccy
+ AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
+ AND invoice_date BETWEEN :start AND :end
+), active AS (
  SELECT DISTINCT ON (vendor_id) vendor_id,status FROM vendor_status_events
  WHERE dataset_id=:ds AND effective_at<:cut AND vendor_id IN (SELECT vendor_id FROM inv)
  ORDER BY vendor_id,effective_at DESC,id DESC
@@ -73,7 +82,15 @@ WITH inv AS (
  SELECT vendor_id, bool_or(token IN (SELECT token FROM tokens WHERE token IS NOT NULL
  GROUP BY token HAVING count(*)>1)) FILTER(WHERE token IS NOT NULL) shared FROM tokens GROUP BY 1
 )
-, received AS (
+SELECT 'K02',count(*),count(shared),count(*) FILTER(WHERE shared),count(shared) FROM flagged
+"""
+MATCH = """
+WITH inv AS (
+ SELECT id, vendor_id, invoice_date, net_amount, purchase_order_id
+ FROM invoices WHERE dataset_id=:ds AND status='posted' AND currency=:ccy
+ AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
+ AND invoice_date BETWEEN :start AND :end
+), received AS (
  SELECT g.purchase_order_item_id,sum(CASE WHEN r.kind='return' THEN
    -g.quantity ELSE g.quantity END) qty
  FROM goods_receipt_items g JOIN goods_receipts r ON r.id=g.goods_receipt_id
@@ -109,7 +126,28 @@ WITH inv AS (
    CASE WHEN bool_and(valid AND agreed>0) THEN bool_or(abs(price-agreed)>0.01*agreed) END variance
  FROM detail GROUP BY 1
 )
-, running AS (
+SELECT code,count(*),count(flag),count(*) FILTER(WHERE flag),count(flag)
+FROM checked CROSS JOIN LATERAL (VALUES ('K04',unauthorized),('K05',failed),('K06',variance))
+ t(code,flag) GROUP BY 1
+"""
+ORDERS = """
+WITH groups AS (
+ SELECT count(*) n,sum(total_amount) total FROM purchase_orders
+ WHERE dataset_id=:ds AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
+ AND ordered_at>=:since AND ordered_at<:cut AND currency=:ccy AND status IN ('approved','closed')
+ AND total_amount>0 AND total_amount<10000 AND requester_id IS NOT NULL
+ GROUP BY vendor_id,requester_id,(ordered_at AT TIME ZONE 'UTC')::date
+)
+SELECT 'K10',coalesce(sum(n),0),coalesce(sum(n),0),
+ coalesce(sum(n) FILTER(WHERE n>=2 AND total>10000),0),coalesce(sum(n),0) FROM groups
+"""
+BALANCES = """
+WITH inv AS (
+ SELECT id, vendor_id, gross_amount, due_date
+ FROM invoices WHERE dataset_id=:ds AND status='posted' AND currency=:ccy
+ AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
+ AND invoice_date BETWEEN :start AND :end
+), running AS (
  SELECT i.id, p.executed_at, i.gross_amount,
     sum(x.amount) OVER(PARTITION BY i.id ORDER BY p.executed_at,p.id,x.id) paid,
     p.currency<>:ccy OR x.amount<0 OR p.vendor_id<>i.vendor_id invalid
@@ -124,32 +162,11 @@ WITH inv AS (
     CASE WHEN NOT invalid THEN (settled_at AT TIME ZONE 'UTC')::date>due_date END late
  FROM inv LEFT JOIN settled USING(id)
 )
-SELECT code,count(*),count(failed),count(*) FILTER(WHERE failed),count(failed)
-FROM assessed CROSS JOIN LATERAL (VALUES ('K01',dup),('K03',incomplete),
- ('K08',self),('K09',breach)) t(code,failed) GROUP BY 1
-UNION ALL
-SELECT 'K02',count(*),count(shared),count(*) FILTER(WHERE shared),count(shared) FROM flagged
-UNION ALL
-SELECT code,count(*),count(flag),count(*) FILTER(WHERE flag),count(flag)
-FROM checked CROSS JOIN LATERAL (VALUES ('K04',unauthorized),('K05',failed),('K06',variance))
- t(code,flag) GROUP BY 1
-UNION ALL
 SELECT 'K11',count(*),count(late),count(*) FILTER(WHERE late),count(late) FROM balance
 UNION ALL SELECT 'K12',count(*),count(remaining),
  sum(CASE WHEN due_date<:end AND remaining>0 THEN remaining ELSE 0 END),NULL FROM balance
 UNION ALL SELECT 'K13',count(*),count(remaining),
  sum(CASE WHEN remaining< -0.01 THEN -remaining ELSE 0 END),NULL FROM balance
-"""
-ORDERS = """
-WITH groups AS (
- SELECT count(*) n,sum(total_amount) total FROM purchase_orders
- WHERE dataset_id=:ds AND (CAST(:dept AS uuid) IS NULL OR department_id=:dept)
- AND ordered_at>=:since AND ordered_at<:cut AND currency=:ccy AND status IN ('approved','closed')
- AND total_amount>0 AND total_amount<10000 AND requester_id IS NOT NULL
- GROUP BY vendor_id,requester_id,(ordered_at AT TIME ZONE 'UTC')::date
-)
-SELECT 'K10',coalesce(sum(n),0),coalesce(sum(n),0),
- coalesce(sum(n) FILTER(WHERE n>=2 AND total>10000),0),coalesce(sum(n),0) FROM groups
 """
 PAYMENTS = """
 WITH allocated AS (
@@ -210,7 +227,7 @@ def calculate(
         cut=datetime.combine(end + timedelta(days=1), time.min, UTC),
     )
     facts = {}
-    for statement in (INVOICE_FACTS, ORDERS, PAYMENTS):
+    for statement in (HEADER, BANK, MATCH, ORDERS, BALANCES, PAYMENTS):
         for code, pop, eligible, num, den in session.execute(text(statement), params):
             facts[code] = (int(pop), int(eligible), num, den)
     items = []
