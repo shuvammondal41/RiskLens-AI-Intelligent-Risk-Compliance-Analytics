@@ -1,13 +1,15 @@
 # syntax=docker/dockerfile:1
 FROM ghcr.io/astral-sh/uv:0.5.9 AS uv
-FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS base
+FROM cgr.dev/chainguard/wolfi-base:latest AS base
+RUN apk upgrade --no-cache && apk add --no-cache python-3.12 libgomp libstdc++ tzdata ca-certificates \
+    && addgroup -S -g 10001 risklens && adduser -S -u 10001 -G risklens risklens
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PATH="/workspace/.venv/bin:$PATH" PYTHONPATH="/workspace/backend:/workspace"
 WORKDIR /workspace
 
 FROM base AS dependencies
 COPY --from=uv /uv /usr/local/bin/uv
-ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy
+ENV UV_PYTHON=/usr/bin/python3.12 UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock ./
 
 FROM dependencies AS production-dependencies
@@ -19,10 +21,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-install-project --all-extras
 
 FROM base AS application
-RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends libgomp1 \
-    && apt-get clean && rm -rf /var/lib/apt/lists/* \
-    && groupadd --gid 10001 risklens && useradd --uid 10001 --gid 10001 --create-home risklens
 COPY alembic.ini ./
 COPY backend ./backend
 COPY data_generation ./data_generation
