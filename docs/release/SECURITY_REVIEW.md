@@ -1,8 +1,10 @@
 # RiskLens AI security review
 
-## Current disposition · 20 December 2026 IST
+**25 December 2026 update.** See the [replacement image and control worker checks](WORKER_REMEDIATION.md). Earlier results below describe the original builds. Production remains on hold.
 
-**Production remains blocked.** The [current advisory inventory](verified-security.json) contains the three ARM64 runtime image IDs, scanned config digests, scanner report hashes, all severity counts and every high or critical package occurrence. Previous scans remain as historical evidence. Use the latest result for release decisions.
+## Earlier disposition · 20 December 2026 IST
+
+**Production remains blocked.** The [December 20 advisory inventory](verified-security.json) contains the three ARM64 runtime image IDs, scanned config digests, scanner report hashes, all severity counts and every high or critical package occurrence. Previous scans remain as historical evidence. Use the latest result for release decisions.
 
 | Image | Critical | High | Medium | Low | Unknown |
 |---|---:|---:|---:|---:|---:|

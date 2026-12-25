@@ -1,5 +1,7 @@
 # Render Free feasibility · Backend on HOLD
 
+**25 December 2026 update.** See the [replacement image and control worker checks](../release/WORKER_REMEDIATION.md). Earlier results below describe the original builds. Production remains on hold.
+
 **Do not create a service.** No Render account, Neon database, public URL or cloud resources were provisioned. The ₹0 design runs only the static frontend. A `render.yaml` blueprint is intentionally omitted because it could create a public web service with unresolved release blockers.
 
 ## Local startup measurement

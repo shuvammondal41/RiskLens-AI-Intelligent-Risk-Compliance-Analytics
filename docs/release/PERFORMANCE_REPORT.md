@@ -1,5 +1,7 @@
 # RiskLens AI performance report
 
+**25 December 2026 update.** See the [replacement image and control worker checks](WORKER_REMEDIATION.md). Earlier results below describe the original builds. Production remains on hold.
+
 ## Measurement conditions
 
 Synthetic seed 20261216, generator 1.1.0, migration 0017. Apple M4 with 10 CPU cores and 16 GiB memory, ARM64 macOS 27.2.1, Python 3.12.13 and PostgreSQL 16.2 with pgvector on a private Unix socket. Benchmarks were native and timing calls used a monotonic clock. Other local work may affect timings. Independent production image probes are separate.

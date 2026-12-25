@@ -1,6 +1,6 @@
 # Risk-control matrix
 
-Implemented registry version 5, with executable Python rules in [engine.py](../../backend/app/modules/risk/controls/engine.py) and versioned policy metadata in [registry.py](../../backend/app/modules/risk/controls/registry.py). This is original illustrative policy for synthetic data, not client policy or an assurance conclusion.
+Implemented registry version 6, with executable Python rules in [engine.py](../../backend/app/modules/risk/controls/engine.py) and versioned policy metadata in [registry.py](../../backend/app/modules/risk/controls/registry.py). This is original illustrative policy for synthetic data, not client policy or an assurance conclusion.
 
 All twenty are automated **detective tests**; several test business processes that would ordinarily contain preventive controls. Every rule accepts dataset, UTC inclusive reporting dates, department scope and an explicit as-of timestamp. Operational facts alone enter detection; ground truth is opened only by the separate evaluator after detection finishes. See [execution, API and limitations](../controls.md).
 

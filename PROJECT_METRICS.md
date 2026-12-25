@@ -1,5 +1,9 @@
 # RiskLens AI verified project metrics
 
+[25 December 2026 worker benchmark](docs/release/WORKER_REMEDIATION.md#final-constrained-run) · In a separate run at `874f8df`, one worker completed all 20 controls on 100,000 synthetic invoices in 652.692 seconds. Peak process RSS was 440,721,408 bytes under a 512,000,000-byte limit with 0.1 CPU and no swap. All 7,175 flags matched independent SQL. Generation, ingestion and the database ran separately.
+
+## Historical audit
+
 Collected 2026-12-19 UTC from synthetic records. [Aggregate evidence](docs/release/evidence.json) · [Raw timings](docs/release/scale.json) · [Inventory](docs/release/inventory.md) · [Reproduction](docs/release/README.md)
 
 ## Financial population and coverage

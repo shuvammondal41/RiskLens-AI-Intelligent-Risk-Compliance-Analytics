@@ -233,3 +233,9 @@ Available selected suite: 753 passes/five skips. Migration 0012 is additive with
 ## Repository maintenance · 25 December 2026 IST
 
 No new architectural decision. Keep measurements and their original checksums at the [audited revision](../release/README.md#render-retained-results). A change to typed Python code requires a fresh run before attributing those results to a later revision.
+
+## Backend remediation · 25 December 2026 IST
+
+- ADR-098 selects digest-pinned Wolfi for the Python runtime and Alpine for the frontend and PostgreSQL. Rebuild pgvector 1.0.0 from its pinned source commit. A database move requires a separate volume and a validated logical restore.
+- ADR-099 advances control definitions to version 6. Fetch rule-specific data for a single queued control. Preserve cross-period records needed to evaluate totals and duplicates. Compare full and projected evidence at two authorization scopes.
+- ADR-100 keeps benchmark generation, loading, reference SQL and worker memory accounting separate. The isolated queue test cannot certify combined API, database and worker hosting.

@@ -1,5 +1,7 @@
 # RiskLens AI release assessment
 
+**25 December 2026 update.** See the [replacement image and control worker checks](docs/release/WORKER_REMEDIATION.md). Earlier results below describe the original builds. Production remains on hold.
+
 **20 December 2026 IST · Hold production.** Phase 6 remains open. Limit use to isolated demonstrations with synthetic data. [Final audit](docs/release/FINAL_AUDIT_REPORT.md) · [Measured results](PROJECT_METRICS.md) · [Repeat the checks](docs/release/README.md)
 
 ## Decision by priority

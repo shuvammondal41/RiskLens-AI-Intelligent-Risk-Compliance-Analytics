@@ -98,7 +98,14 @@ The subsequent review built development and production layouts from a clean loca
 
 ## Upgrade considerations
 
-Drain queued jobs before switching to registry version 5. The new control implementation digest invalidates old queued work. Keep prior successful runs as evidence. Re-evaluate any model relying on the previous label join. The backend and optional anomalies worker mount the same read-only directory at `/models`. Set `RISK_MODEL_DIR` to a trusted operator-controlled directory containing artifact-key subdirectories. Provision it before startup and check read access for UID 10001. Keep credentials and uploaded files outside this directory.
+**Use a fresh volume for the Alpine PostgreSQL image.** The database user changed
+from Debian UID 999 to Alpine UID 70. Do not attach an existing Debian cluster
+to this image. Keep the prior volume and image intact, start a separate Compose
+project with a new volume and restore a logical backup in isolation. Verify
+pgvector, collation and index behavior, role grants and reconciled totals before
+any cutover. Roll back by reconnecting the previous stack to its untouched volume.
+
+Drain queued jobs before switching to registry version 6. The new control implementation digest invalidates old queued work. Keep prior successful runs as evidence. Re-evaluate any model relying on the previous label join. The backend and optional anomalies worker mount the same read-only directory at `/models`. Set `RISK_MODEL_DIR` to a trusted operator-controlled directory containing artifact-key subdirectories. Provision it before startup and check read access for UID 10001. Keep credentials and uploaded files outside this directory.
 
 ## Final local verification
 

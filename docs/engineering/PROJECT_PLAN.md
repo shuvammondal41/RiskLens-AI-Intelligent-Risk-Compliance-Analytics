@@ -164,3 +164,7 @@ Phase 6 stays open. Production remains on HOLD. [Local verification and pending 
 ## GitHub review · 25 December 2026 IST
 
 Organized the technical guides by subject, added an invoice investigation to the quickstart and separated archived measurements from current CI. Corrected the ML threshold typing and the scikit-learn import boundary. Frontend tests now wait for initial route focus and allow for lazy imports on shared runners. These maintenance changes leave Phase 6 in review. The [release assessment](../../RELEASE_READINESS.md) still applies.
+
+## Backend remediation · 25 December 2026 IST
+
+The [remediation report](../release/WORKER_REMEDIATION.md) records the two-architecture image audit, application scan and worker verification. Retain the earlier reports as historical results. No hosted backend rollout is part of this work.
