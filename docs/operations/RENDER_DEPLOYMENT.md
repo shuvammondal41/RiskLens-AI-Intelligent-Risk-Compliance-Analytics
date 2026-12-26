@@ -1,8 +1,27 @@
-# Render Free feasibility · Backend on HOLD
+# Render backend preparation · Singapore
+
+**26 December 2026 · review only.** The [Blueprint](../../infra/render/render.yaml) targets a single Free Docker web service from the `prepare/render-backend` branch. Keep automatic sync and automatic deploys off. Review the exact commit before any first sync. No approval for deployment or public business access is implied.
+
+## Demo database
+
+The Singapore database has schema 0017 and pgvector. The [five-minute scenario](../portfolio/DEMO_SCRIPT.md) uses generator 1.1.0, seed 42, 2025 USD and the explicit 2.5% missing-order setting. The single completed import reconciled 120 posted invoices and USD 290,981.7100 in both the ledger and the reporting view. Three invoices lack a purchase order. This count comes from source records. Running a control and reviewing its findings are separate steps.
+
+Dataset `11673181-b530-5812-a46f-69f193e20b9e` has output checksum `c27382c13c19992d535a85543cfd976fa6d7dfd07dea56ee3d097a5323a2ae04`. The import excludes login accounts, policy seeding and ground-truth labels. Keep the independent 100,000-invoice Vercel snapshot unchanged. Do not rerun the import on startup.
+
+## Before a separately authorized trial
+
+1. Review the proposed creation of one Singapore web service. Confirm the repository branch, Free plan, restricted Docker command, no disks, no workers, no database creation and no changes to existing resources. Validate with `render blueprints validate infra/render/render.yaml` where the authenticated CLI is available.
+2. Keep the three manual inputs in Render's secret settings. Use the Singapore project's direct Neon hostname for `DB_HOST`, the raw `risklens_app` credential for `DB_PASSWORD` and a fresh 32-byte random secret encoded as 64 lowercase hexadecimal characters for `AUTH_SIGNING_KEY`. Verify the exact project and branch in Neon because region validation alone cannot identify a project. Never supply migration or owner credentials.
+3. Keep the [restricted entry point](../../backend/app/render_probe.py). It runs the existing FastAPI lifespan and routes only exact GET requests for liveness and readiness. The image's default command starts the full API and must never substitute for the Blueprint command. No Vercel integration, migrations, training, external inference or jobs run in this trial.
+4. After approval and startup, verify HTTPS, the image CA bundle, hostname verification and the direct database connection. Confirm `GET /api/v1/health` returns 200 without touching Neon. Check `GET /api/v1/ready` separately for a 200 after compute wake-up. It checks pgvector and the schema revision. A 503 calls for investigation. Check that `/docs`, `/api/v1/auth/me` and POST requests return 404. Suspend the service if any business route responds or validation fails.
+
+Render ingress would be public, including readiness. Manual readiness requests can wake Neon and consume the free allowance. A local test cannot verify Render-to-Neon TLS, runtime memory, availability or recovery. Keep the full API private and the [release hold](../../RELEASE_READINESS.md) in effect.
+
+## Historical feasibility notes
 
 **25 December 2026 update.** See the [replacement image and control worker checks](../release/WORKER_REMEDIATION.md). Earlier results below describe the original builds. Production remains on hold.
 
-**Do not create a service.** No Render account, Neon database, public URL or cloud resources were provisioned. The ₹0 design runs only the static frontend. A `render.yaml` blueprint is intentionally omitted because it could create a public web service with unresolved release blockers.
+The original feasibility study covered only the local stack and static frontend. The following historical configuration describes the full application. Use the restricted entry point above for any Render trial.
 
 ## Local startup measurement
 

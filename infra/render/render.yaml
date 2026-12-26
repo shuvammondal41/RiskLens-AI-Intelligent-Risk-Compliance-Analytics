@@ -1,0 +1,40 @@
+# Review-only until an operator approves the first sync. No migrations or workers.
+services:
+  - type: web
+    name: risklens-api-probe
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: prepare/render-backend
+    autoDeployTrigger: 'off'
+    dockerContext: .
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: uvicorn app.render_probe:create_probe --factory --host 0.0.0.0 --port 10000 --workers 1 --no-proxy-headers --no-access-log
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        value: '["https://risklens-ai-portfolio.vercel.app"]'
+      - key: RAG_PROVIDER
+        value: offline
+      - key: RAG_ALLOW_EXTERNAL
+        value: "false"
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        value: risklens
+      - key: DB_USER
+        value: risklens_app
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_PASSWORD
+        sync: false
+      - key: AUTH_SIGNING_KEY
+        sync: false
+      - key: PGSSLMODE
+        value: verify-full
+      - key: PGSSLROOTCERT
+        value: /etc/ssl/certs/ca-certificates.crt

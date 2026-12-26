@@ -168,3 +168,7 @@ Organized the technical guides by subject, added an invoice investigation to the
 ## Backend remediation · 25 December 2026 IST
 
 The [remediation report](../release/WORKER_REMEDIATION.md) records the two-architecture image audit, application scan and worker verification. Retain the earlier reports as historical results. No hosted backend rollout is part of this work.
+
+## Singapore demo and Render preparation · 26 December 2026 IST
+
+The [five-minute demo](../portfolio/DEMO_SCRIPT.md) ledger was loaded once in Singapore and reconciled to the reporting view. The [Render trial](../operations/RENDER_DEPLOYMENT.md) limits ingress to two operational checks. Local verification covered the database-backed readiness handler and denied routes. Hosted startup, TLS from Render, resource use and recovery remain unverified. Keep business routes private and the static portfolio independent.

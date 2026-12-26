@@ -239,3 +239,7 @@ No new architectural decision. Keep measurements and their original checksums at
 - ADR-098 selects digest-pinned Wolfi for the Python runtime and Alpine for the frontend and PostgreSQL. Rebuild pgvector 1.0.0 from its pinned source commit. A database move requires a separate volume and a validated logical restore.
 - ADR-099 advances control definitions to version 6. Fetch rule-specific data for a single queued control. Preserve cross-period records needed to evaluate totals and duplicates. Compare full and projected evidence at two authorization scopes.
 - ADR-100 keeps benchmark generation, loading, reference SQL and worker memory accounting separate. The isolated queue test cannot certify combined API, database and worker hosting.
+
+## Render preparation · 26 December 2026 IST
+
+- ADR-101 keeps the existing API and worker commands private. The Singapore connectivity plan uses a separate ASGI entry point that passes only liveness and readiness GET requests to the same application. Require production settings, the direct Singapore Neon endpoint, verified TLS and the runtime role. Manual approval separates planning from deployment.
